@@ -1,0 +1,983 @@
+[
+  {
+    "file_name": "1247_CTSRP_contact list_GS-US-334-0110_PRA v1 0.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2821,
+    "document_type": "CTSRP_CONTACT_LIST",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "CTSRP Contact List model document v7.3_26Feb2026.docx",
+        "score": 0.0896
+      }
+    ],
+    "metadata": {
+      "document_type": "CTSRP_CONTACT_LIST",
+      "agreement_title": "CLINICAL TRIAL SAFETY REPORTING PROCEDURE",
+      "effective_date": "18 June 2012",
+      "version": "1.0",
+      "organization": [
+        "PRA",
+        "Gilead Sciences, Inc"
+      ],
+      "products": [],
+      "protocol": [
+        "GS-US-334-0110"
+      ],
+      "territory": []
+    }
+  },
+  {
+    "file_name": "1248_CTSRP GS-US-312-0117 v1 0 sigs.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "1249_Contacts_List_DSPH_PPD_Clinops_GS-US-312-0117 10May12.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2831,
+    "document_type": "CTSRP_CONTACT_LIST",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "CTSRP Contact List model document v7.3_26Feb2026.docx",
+        "score": 0.0933
+      }
+    ],
+    "metadata": {
+      "document_type": "CTSRP_CONTACT_LIST",
+      "agreement_title": "CLINICAL TRIAL SAFETY REPORTING PROCEDURE",
+      "effective_date": "10 May 2012",
+      "version": "2.0",
+      "organization": [
+        "PPD",
+        "Gilead Sciences, Inc"
+      ],
+      "products": [],
+      "protocol": [
+        "GS-US-312-0117"
+      ],
+      "territory": []
+    }
+  },
+  {
+    "file_name": "1250_CTSRP GS-US-259-0147_V1 0 sigs.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "1251_CTSRP GX-US-174-0196 v1 0.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "1252_Contact list 174-0196 25May2012.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2757,
+    "document_type": "CTSRP_CONTACT_LIST",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "CTSRP Contact List model document v7.3_26Feb2026.docx",
+        "score": 0.0984
+      }
+    ],
+    "metadata": {
+      "document_type": "CTSRP_CONTACT_LIST",
+      "agreement_title": "CLINICAL TRIAL SAFETY REPORTING PROCEDURE",
+      "effective_date": "25 May 2012",
+      "version": "2.0",
+      "organization": [
+        "Klinera Global Services",
+        "Gilead Sciences, Inc"
+      ],
+      "products": [],
+      "protocol": [
+        "GX-US-174-0196"
+      ],
+      "territory": []
+    }
+  },
+  {
+    "file_name": "1253_BMS Amendment 21JUNE12.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "1254_BMS Amendment 21JUNE12 notification email.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2733,
+    "document_type": "PVA_CONTACT_LIST",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx",
+        "score": 0.1107
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_CONTACT_LIST",
+      "agreement_title": null,
+      "effective_date": null,
+      "version": null,
+      "organization": [],
+      "products": [],
+      "protocol": [
+        "AI444040"
+      ],
+      "territory": []
+    }
+  },
+  {
+    "file_name": "1255_Pharmasset - BMS SDEA 06-21-2011 FINAL.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "1256_CTSRP GS-US-334-0110 sigs.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "1258_15July12_LF Asia Group-Thailand PVA v2.0.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 63601,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.3826
+      },
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.346
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.3314
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "PHARMACOVIGILANCE AGREEMENT",
+      "effective_date": "15thJuly2012",
+      "version": "2.0",
+      "organization": [
+        "Gilead Sciences Inc",
+        "LFAsia(Thailand) Limited",
+        "LFAsia Group"
+      ],
+      "products": [
+        "AMBISOME",
+        "ATRIPLA",
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": [
+        "Thailand"
+      ]
+    }
+  },
+  {
+    "file_name": "130_Aspen SDEA for TDF TDV effect 17Mar08.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "131_Aspen SDEA Contact List Version 1.0 17 March 08.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2602,
+    "document_type": "SDEA_CONTACT_LIST",
+    "template": null,
+    "template_status": "NO_FAMILY_TEMPLATES",
+    "template_candidates": [],
+    "metadata": {
+      "document_type": "SDEA_CONTACT_LIST",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": "17 March 2008",
+      "version": "1.0",
+      "organization": [
+        "Gilead Sciences Inc",
+        "Aspen Pharmacare Holdings Limited"
+      ],
+      "products": [
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "132_Fujisawa SDE Agreement Executed 07 Jan 2005.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "133_BMS-Merck-Gilead SDEA for Atripla effective 14Jan08.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "135_Atripla SDEA Contact List Version 2.0 FINAL 21 Mar 08.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 5489,
+    "document_type": "SDEA_CONTACT_LIST",
+    "template": null,
+    "template_status": "NO_FAMILY_TEMPLATES",
+    "template_candidates": [],
+    "metadata": {
+      "document_type": "SDEA_CONTACT_LIST",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": null,
+      "version": "2.0",
+      "organization": [],
+      "products": [
+        "ATRIPLA"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "136_CSC Pharmaceuticals SDEA multiple products effective 17 Sept 07.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "137_CSC Pharmaceuticals SDEA Summary multiple products effective 17 Sept 07.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 14554,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.5055
+      },
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.4988
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.4435
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "SAFETY DATA EXCHANGE AGREEMENT",
+      "effective_date": "17 September 2007",
+      "version": "1.0",
+      "organization": [
+        "Gilead Sciences Int Ltd",
+        "CSC Pharmaceuticals Handels GmbH (CSC (Distributor))"
+      ],
+      "products": [
+        "AMBISOME",
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": [
+        "Bulgaria",
+        "Czech Republic",
+        "Poland",
+        "Romania",
+        "Slovakia"
+      ]
+    }
+  },
+  {
+    "file_name": "138_SDEAgreementGileadDainipponSumitomo27April06 Signed.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "139_Diatos SDEA for Dx v3.0 effect 17Mar08.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "140_Delta SDEA v1.0 01May07.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 64463,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.5668
+      },
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.5499
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.5091
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": "1st May, 2007",
+      "version": "1.0",
+      "organization": [
+        "Gilead Sciences Inc",
+        "Delta Medical Promotions AG"
+      ],
+      "products": [
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "141_DELTA SDEA Summary v2.0 30Oct07.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 10567,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.4691
+      },
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.4588
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.4047
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "SAFETY DATA EXCHANGE AGREEMENT",
+      "effective_date": null,
+      "version": "2.0",
+      "organization": [
+        "Gilead Sciences Inc",
+        "Delta Medical Promotions AG"
+      ],
+      "products": [
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": [
+        "Armenia",
+        "Azerbaijan",
+        "Belarus",
+        "Georgia",
+        "Kazakhstan",
+        "Kyrgyzstan",
+        "Moldova",
+        "Tajikistan",
+        "Turkmenistan",
+        "Ukraine",
+        "Uzbekistan"
+      ]
+    }
+  },
+  {
+    "file_name": "sample_agreement1.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 10488,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.4993
+      },
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.4722
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.4437
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "SAFETY DATA EXCHANGE AGREEMENT",
+      "effective_date": "28th November 2007",
+      "version": "1.0",
+      "organization": [
+        "Gilead Sciences International Ltd",
+        "Droguerie Mercury S.A.L"
+      ],
+      "products": [
+        "AMBISOME"
+      ],
+      "protocol": null,
+      "territory": [
+        "Lebanon"
+      ]
+    }
+  },
+  {
+    "file_name": "sample_agreement10.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement11.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement12.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 27282,
+    "document_type": "CTSRP_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "CTSRP Model Doc v7.9_20Jan2026.docx",
+        "score": 0.3956
+      },
+      {
+        "template": "CTSRP Model Doc v9.0_DRAFT.docx",
+        "score": 0.3679
+      }
+    ],
+    "metadata": {
+      "document_type": "CTSRP_AGREEMENT",
+      "agreement_title": "CLINICAL TRIAL SAFETY REPORTING PROCEDURE",
+      "effective_date": "07 March 2011",
+      "version": "2.0",
+      "organization": [
+        "Gilead Sciences, Inc",
+        "PSI CRO AG"
+      ],
+      "products": [
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": [
+        "GS-US-174-0121",
+        "GS-US-174-0115"
+      ],
+      "territory": []
+    }
+  },
+  {
+    "file_name": "sample_agreement13.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 4600,
+    "document_type": "SDEA_CONTACT_LIST",
+    "template": null,
+    "template_status": "NO_FAMILY_TEMPLATES",
+    "template_candidates": [],
+    "metadata": {
+      "document_type": "SDEA_CONTACT_LIST",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": "10 June 2011",
+      "version": "7.0",
+      "organization": [
+        "Gilead Sciences International Ltd",
+        "CSC Pharmaceuticals S.A"
+      ],
+      "products": [
+        "AMBISOME",
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "sample_agreement14.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 3967,
+    "document_type": "SDEA_CONTACT_LIST",
+    "template": null,
+    "template_status": "NO_FAMILY_TEMPLATES",
+    "template_candidates": [],
+    "metadata": {
+      "document_type": "SDEA_CONTACT_LIST",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": "10 June 2011",
+      "version": "6.0",
+      "organization": [
+        "Gilead Sciences International Ltd",
+        "Droguerie Mercury S.A.L"
+      ],
+      "products": [
+        "AMBISOME"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "sample_agreement15.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 4154,
+    "document_type": "SDEA_CONTACT_LIST",
+    "template": null,
+    "template_status": "NO_FAMILY_TEMPLATES",
+    "template_candidates": [],
+    "metadata": {
+      "document_type": "SDEA_CONTACT_LIST",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": "10 June 2011",
+      "version": "4.0",
+      "organization": [
+        "Gilead Sciences International Ltd",
+        "Fresenius Kabi Hungary Kft"
+      ],
+      "products": [
+        "AMBISOME",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "sample_agreement16.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 5024,
+    "document_type": "SDEA_CONTACT_LIST",
+    "template": null,
+    "template_status": "NO_FAMILY_TEMPLATES",
+    "template_candidates": [],
+    "metadata": {
+      "document_type": "SDEA_CONTACT_LIST",
+      "agreement_title": "Safety Data Exchange Agreement",
+      "effective_date": "10 June 2011",
+      "version": "7.0",
+      "organization": [
+        "Gilead Sciences Inc",
+        "Gador S.A"
+      ],
+      "products": [
+        "AMBISOME",
+        "ATRIPLA",
+        "TRUVADA",
+        "VIREAD"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "sample_agreement17.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement18.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement19.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement2.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement20.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 11733,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.515
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.4474
+      },
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.4364
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "FIRST AMENDED & RESTATED SAFETY DATA EXCHANGE AGREEMENT",
+      "effective_date": "14 January 2008",
+      "version": null,
+      "organization": [
+        "Gilead Sciences Inc",
+        "Bristol-Myers Squibb Company",
+        "Merck & Co",
+        "Bristol-Myers Squibb & Gilead Sciences, LLC",
+        "Bristol-Myers Squibb and Gilead Sciences Limited"
+      ],
+      "products": [
+        "ATRIPLA"
+      ],
+      "protocol": null,
+      "territory": []
+    }
+  },
+  {
+    "file_name": "sample_agreement3.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement4.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement5.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement6.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement7.PDF",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement8.pdf",
+    "status": "SKIPPED",
+    "reason": "NO_EXTRACTABLE_TEXT",
+    "text_length": 0,
+    "document_type": null,
+    "template": null,
+    "template_status": "NOT_VERIFIED",
+    "template_candidates": [],
+    "metadata": {}
+  },
+  {
+    "file_name": "sample_agreement9.pdf",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 28907,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.4616
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.4089
+      },
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.4035
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "PHARMACOVIGILANCE AGREEMENT",
+      "effective_date": null,
+      "version": null,
+      "organization": [],
+      "products": [],
+      "protocol": [
+        "GS-US-196-0103",
+        "GS-196-0103"
+      ],
+      "territory": []
+    }
+  },
+  {
+    "file_name": "TEST_CTSRP_GS-US-555-0101.docx",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2145,
+    "document_type": "CTSRP_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "CTSRP Model Doc v7.9_20Jan2026.docx",
+        "score": 0.3076
+      },
+      {
+        "template": "CTSRP Model Doc v9.0_DRAFT.docx",
+        "score": 0.265
+      }
+    ],
+    "metadata": {
+      "document_type": "CTSRP_AGREEMENT",
+      "agreement_title": "CLINICAL TRIAL SAFETY REPORTING PROCEDURE",
+      "effective_date": "15 October 2026",
+      "version": "1.0",
+      "organization": [
+        "Gilead Sciences, Inc",
+        "Northstar Clinical Research LLC"
+      ],
+      "products": [
+        "Testavir (fictional product)"
+      ],
+      "protocol": [
+        "GS-US-555-0101"
+      ],
+      "territory": [
+        "Canada"
+      ]
+    }
+  },
+  {
+    "file_name": "TEST_DISTRIBUTOR_PVA_WESTHAVEN.docx",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 2465,
+    "document_type": "PVA_AGREEMENT",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+        "score": 0.442
+      },
+      {
+        "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+        "score": 0.3777
+      },
+      {
+        "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+        "score": 0.321
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_AGREEMENT",
+      "agreement_title": "PHARMACOVIGILANCE AGREEMENT",
+      "effective_date": "20 November 2026",
+      "version": "1.0",
+      "organization": [
+        "Gilead Sciences, Inc.",
+        "Westhaven Distribution Ltd"
+      ],
+      "products": [
+        "Fictionavir",
+        "Samplevir (fictional)"
+      ],
+      "protocol": null,
+      "territory": [
+        "Ireland"
+      ]
+    }
+  },
+  {
+    "file_name": "TEST_PVA_CONTACT_LIST_CEDARBRIDGE.docx",
+    "status": "PROCESSED",
+    "reason": "",
+    "text_length": 1398,
+    "document_type": "PVA_CONTACT_LIST",
+    "template": null,
+    "template_status": "UNVERIFIED_CANDIDATE",
+    "template_candidates": [
+      {
+        "template": "FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx",
+        "score": 0.1371
+      }
+    ],
+    "metadata": {
+      "document_type": "PVA_CONTACT_LIST",
+      "agreement_title": "PHARMACOVIGILANCE AGREEMENT",
+      "effective_date": "18 November 2026",
+      "version": "2.0",
+      "organization": [
+        "Gilead Sciences International Ltd",
+        "Cedarbridge Distribution Ltd"
+      ],
+      "products": [
+        "Samplevir (fictional)"
+      ],
+      "protocol": null,
+      "territory": [
+        "Ireland"
+      ]
+    }
+  }
+]

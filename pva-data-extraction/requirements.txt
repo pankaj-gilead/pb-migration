@@ -1,0 +1,17 @@
+python-docx
+pdfplumber
+scikit-learn
+numpy
+pdf2image
+pytesseract
+pillow
+pymupdf
+
+
+# Preliminary runtime dependencies based on available pipeline scripts.
+# Verify against actual imports in src/utils/pdf_parser.py and
+# src/utils/docx_parser.py before freezing a reproducible release.
+python-docx
+scikit-learn
+PyMuPDF
+# If pdf_parser.py imports pypdf instead of fitz, use pypdf accordingly.

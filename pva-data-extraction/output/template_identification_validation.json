@@ -1,0 +1,75 @@
+{
+  "test_type": "SYNTHETIC_RANKING_ONLY",
+  "warning": "Synthetic fixtures are not exact completed copies of source templates. PASS does not prove originating-template identification.",
+  "cases": [
+    {
+      "file": "TEST_CTSRP_GS-US-555-0101.docx",
+      "expected_family": "CTSRP_AGREEMENT",
+      "detected_family": "CTSRP_AGREEMENT",
+      "family_result": "PASS",
+      "expected_template": "CTSRP Model Doc v7.9_20Jan2026.docx",
+      "expected_template_in_repository": true,
+      "top_template": "CTSRP Model Doc v7.9_20Jan2026.docx",
+      "top_score": 0.3076,
+      "expected_template_rank": 1,
+      "ranking_result": "PASS",
+      "top_candidates": [
+        {
+          "template": "CTSRP Model Doc v7.9_20Jan2026.docx",
+          "score": 0.3076
+        },
+        {
+          "template": "CTSRP Model Doc v9.0_DRAFT.docx",
+          "score": 0.265
+        }
+      ],
+      "error": null
+    },
+    {
+      "file": "TEST_PVA_CONTACT_LIST_CEDARBRIDGE.docx",
+      "expected_family": "PVA_CONTACT_LIST",
+      "detected_family": "PVA_CONTACT_LIST",
+      "family_result": "PASS",
+      "expected_template": "FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx",
+      "expected_template_in_repository": true,
+      "top_template": "FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx",
+      "top_score": 0.1371,
+      "expected_template_rank": 1,
+      "ranking_result": "PASS",
+      "top_candidates": [
+        {
+          "template": "FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx",
+          "score": 0.1371
+        }
+      ],
+      "error": null
+    },
+    {
+      "file": "TEST_DISTRIBUTOR_PVA_WESTHAVEN.docx",
+      "expected_family": "PVA_AGREEMENT",
+      "detected_family": "PVA_AGREEMENT",
+      "family_result": "PASS",
+      "expected_template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+      "expected_template_in_repository": true,
+      "top_template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+      "top_score": 0.442,
+      "expected_template_rank": 1,
+      "ranking_result": "PASS",
+      "top_candidates": [
+        {
+          "template": "FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx",
+          "score": 0.442
+        },
+        {
+          "template": "FINAL Non-Distributor PVA Model Document v20.0 effective 07 June 2023.docx",
+          "score": 0.3777
+        },
+        {
+          "template": "FINAL Abbreviated PVA Model Document v7.0 effective 05 July 2023.docx",
+          "score": 0.321
+        }
+      ],
+      "error": null
+    }
+  ]
+}
