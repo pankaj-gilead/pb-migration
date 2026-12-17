@@ -268,6 +268,25 @@ def classify_document(document_path):
         document_path
     )
 
+    # DOCX titles must be read in document order. The old parser combines
+    # headings from throughout the document before paragraphs, causing
+    # references to ACRD/Contact List to override the actual title.
+    title_hint = None
+    if os.path.splitext(document_path)[1].lower() == ".docx":
+        from docx import Document
+        doc = Document(document_path)
+        title_hint = next((p.text.strip() for p in doc.paragraphs if p.text.strip()), None)
+
+    return classify_text(text, title_hint)
+
+
+def classify_text(text, title_hint=None):
+    """Classify already-extracted text (used for in-memory SharePoint content).
+
+    `text` must be built the same way as get_document_text(); `title_hint`
+    is the first non-empty DOCX paragraph, or None for other formats.
+    """
+
     normalized_text = normalize_text(text)
 
     all_scores, all_matches = (
@@ -286,15 +305,6 @@ def classify_document(document_path):
             "all_scores": all_scores,
             "classification_method": "NONE"
         }
-
-    # DOCX titles must be read in document order. The old parser combines
-    # headings from throughout the document before paragraphs, causing
-    # references to ACRD/Contact List to override the actual title.
-    title_hint = None
-    if os.path.splitext(document_path)[1].lower() == ".docx":
-        from docx import Document
-        doc = Document(document_path)
-        title_hint = next((p.text.strip() for p in doc.paragraphs if p.text.strip()), None)
 
     title_family, title_matches = detect_title_family(text, title_hint)
 

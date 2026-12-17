@@ -292,10 +292,12 @@ def structure_score(template):
 def fingerprint_match(
         document_text,
         family,
-        top_n=10
+        top_n=10,
+        repository=None
 ):
 
-    repository = load_repository()
+    if repository is None:
+        repository = load_repository()
 
     candidates = [
 

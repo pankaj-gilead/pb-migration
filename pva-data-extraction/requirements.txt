@@ -15,3 +15,11 @@ python-docx
 scikit-learn
 PyMuPDF
 # If pdf_parser.py imports pypdf instead of fitz, use pypdf accordingly.
+
+# Verified imports for the unified local/SharePoint pipeline
+# (src/processing/document_pipeline.py). Minimum versions = versions tested.
+pypdf>=7.4            # src/utils/pdf_parser.py and src/utils/content_parser.py import pypdf
+openpyxl>=3.1         # XLSX parsing
+requests>=2.32        # SharePoint REST and token requests
+python-dotenv>=1.0    # Optional: loads a local .env with non-secret settings
+pytest>=8             # Tests only: python -m pytest tests

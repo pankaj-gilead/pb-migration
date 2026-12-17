@@ -27,10 +27,50 @@ MIN_PDF_TEXT_LENGTH = 1000  # Existing typed-PDF heuristic; not proof of scan st
 # Provenance is unverified until independently validated against known originals.
 EXACT_TEMPLATE_IDENTIFICATION_VERIFIED = False
 
-# Future integration settings only. No secrets, tokens, or passwords here.
-SHAREPOINT_ENABLED = False
+
+def _load_env_file():
+    """Load a local .env file if python-dotenv is installed. Optional."""
+    env_file = Path(os.getenv("PVA_ENV_FILE", str(PROJECT_ROOT / ".env")))
+    if not env_file.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv(env_file, override=False)
+
+
+_load_env_file()
+
+
+def _int_env(name, default):
+    try:
+        return int(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+
+
+# SharePoint read-only ingestion. No secrets, tokens, or passwords here:
+# authentication uses a certificate installed in the Windows Certificate Store.
+SHAREPOINT_ENABLED = os.getenv("PVA_SHAREPOINT_ENABLED", "false").strip().lower() in ("1", "true", "yes")
 SHAREPOINT_SITE_URL = os.getenv("PVA_SHAREPOINT_SITE_URL", "")
 SHAREPOINT_LIBRARY = os.getenv("PVA_SHAREPOINT_LIBRARY", "")
+SHAREPOINT_FOLDER = os.getenv("PVA_SHAREPOINT_FOLDER", "")
+SHAREPOINT_TENANT_ID = os.getenv("PVA_TENANT_ID", "")
+SHAREPOINT_CLIENT_ID = os.getenv("PVA_CLIENT_ID", "")
+SHAREPOINT_CERT_THUMBPRINT = os.getenv("PVA_CERT_THUMBPRINT", "")
+SHAREPOINT_CERT_STORE = os.getenv("PVA_CERT_STORE", r"Cert:\CurrentUser\My")
+SHAREPOINT_PAGE_SIZE = _int_env("PVA_SHAREPOINT_PAGE_SIZE", 500)
+SHAREPOINT_ID_WINDOW = _int_env("PVA_SHAREPOINT_ID_WINDOW", 4000)  # Below the 5,000 list-view threshold.
+SHAREPOINT_MAX_RETRIES = _int_env("PVA_SHAREPOINT_MAX_RETRIES", 5)
+SHAREPOINT_TIMEOUT_SECONDS = _int_env("PVA_SHAREPOINT_TIMEOUT", 60)
+
+# Unified pipeline (src/processing/document_pipeline.py).
+PIPELINE_SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".xlsx", ".txt", ".csv")
+MAX_FILE_MB = _int_env("PVA_MAX_FILE_MB", 50)
+MAX_TEXT_CHARS = _int_env("PVA_MAX_TEXT_CHARS", 300000)
+PIPELINE_OUTPUT_FOLDER = Path(os.getenv("PVA_PIPELINE_OUTPUT_FOLDER", str(OUTPUT_FOLDER / "pipeline_runs")))
+PIPELINE_STATE_FILE = Path(os.getenv("PVA_PIPELINE_STATE_FILE", str(PIPELINE_OUTPUT_FOLDER / "processing_state.json")))
 
 
 def show_configuration():
@@ -43,6 +83,12 @@ def show_configuration():
     print(f"Supported extensions: {', '.join(SUPPORTED_EXTENSIONS)}")
     print(f"Minimum PDF text length: {MIN_PDF_TEXT_LENGTH}")
     print(f"SharePoint enabled: {SHAREPOINT_ENABLED}")
+    print(f"SharePoint site: {SHAREPOINT_SITE_URL or '(not set)'}")
+    print(f"SharePoint library: {SHAREPOINT_LIBRARY or '(not set)'}")
+    print(f"SharePoint tenant/client configured: {bool(SHAREPOINT_TENANT_ID and SHAREPOINT_CLIENT_ID)}")
+    print(f"Certificate thumbprint configured: {bool(SHAREPOINT_CERT_THUMBPRINT)}")
+    print(f"Pipeline output: {PIPELINE_OUTPUT_FOLDER}")
+    print(f"Max file size (MB): {MAX_FILE_MB}")
     print(f"Exact template provenance verified: {EXACT_TEMPLATE_IDENTIFICATION_VERIFIED}")
 
 

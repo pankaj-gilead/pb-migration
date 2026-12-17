@@ -1,0 +1,104 @@
+# Milestones & Action Tracker — SharePoint Metadata Extractor Integration
+
+Branch: `feature/shiva-sharepoint-metadata-extractor` · Owner: Shiva · Last updated: 17 Dec 2026
+
+Legend: ✅ Done · 🟡 In progress / partial · ⬜ Not started · ⛔ Blocked (needs someone else)
+
+Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
+
+---
+
+## Summary
+
+| # | Milestone | Status | Evidence |
+|---|---|---|---|
+| M1 | Certificate authentication (Windows Certificate Store) | ✅ Done | Graph and SharePoint tokens obtained; `Sites.Selected` in SharePoint token |
+| M2 | SharePoint REST access to `<dev-site>` | ✅ Done | Web, lists, libraries, listing, download all HTTP 200 |
+| M3 | In-memory parsing (PDF, DOCX, XLSX, TXT, CSV) | ✅ Done | ReferenceLibrary: 19 processed / 24 OCR-required / 2 unsupported |
+| M4 | Large-library inventory (list-view threshold) | ✅ Done | `SdeaLibrary`: {library files} files listed with ID-range queries |
+| M5 | Integration into `pb-migration` on personal branch | ✅ Done | Branch created locally from `main` (5e683d0), no upstream set |
+| M6 | Unified pipeline: local + SharePoint, same output schema | ✅ Done | `python -m src.processing.document_pipeline` |
+| M7 | Classification vs template matching separated | ✅ Done | `template_match_service.py` |
+| M8 | Field-level metadata with evidence and review status | ✅ Done | `business_metadata.py` (27 fields) |
+| M9 | Automated tests | ✅ Done | 46 pytest tests passing; bulk-processor output unchanged |
+| M10 | Permission metadata | ⛔ Blocked | HTTP 403 reading role assignments with current grant |
+| M11 | <project-site> `Templates Folder` access | ⛔ Blocked | HTTP 403 on site |
+| M12 | OCR for scanned PDFs | ⬜ Not started | 24/45 ReferenceLibrary need OCR (out of scope for now) |
+| M13 | Verified template provenance & metadata accuracy | 🟡 Partial | Candidates ranked; not verified against genuine known pairs |
+| M14 | Code review, push, pull request | ⬜ Not started | Waiting for your approval — nothing has been pushed |
+
+---
+
+## ✅ Done — available now
+
+### Authentication & access
+- [x] Windows-certificate client assertion signing (no private-key export, no secrets) — `src/sharepoint/windows_cert_signer.ps1`
+- [x] Token acquisition with caching, expiry refresh, and one automatic retry on HTTP 401 — `src/sharepoint/auth.py`
+- [x] Clear authorization errors: HTTP 403 reported as "needs site-level Sites.Selected grant", never bypassed or retried
+
+### SharePoint source (Mode A)
+- [x] Library enumeration and file discovery with ID-range windows (threshold-safe) — `src/sharepoint/client.py`
+- [x] Fixed prototype bug: HTTP 400 caused by `File_x0020_Size`; now uses `File/Length` with automatic minimal-field fallback
+- [x] Retry with exponential backoff, `Retry-After` honored, throttling detected
+- [x] Nested folders, folder scoping (`--folder`), system `Forms/` files excluded, duplicate IDs removed
+- [x] File metadata: name, extension, URL, site, library, folder, size, created/modified, created/modified by, unique ID, version
+- [x] Custom SharePoint columns (`--include-fields`) — verified 45/45
+- [x] Content downloaded into memory only, with a size limit; originals never saved
+
+### Local source (Mode B)
+- [x] Recursive folder scan with relative paths — `src/ingestion/local_source.py`
+- [x] Same parser, classifier, matcher, and extractor as SharePoint mode
+
+### Processing
+- [x] In-memory parser for PDF/DOCX/XLSX/TXT/CSV; scanned PDFs flagged `ocr_required` — `src/utils/content_parser.py`
+- [x] Existing repository classifier and template matcher reused (no behavior change)
+- [x] Template result: best candidate, alternatives, score, margin, confidence level, evidence, rule set, review flag
+- [x] Business, SDEA, and additional fields with value, source, evidence, method, confidence, review status
+- [x] Effective date vs execution date vs related-agreement date kept separate (Fujisawa regression test)
+- [x] Duplicate-content detection (SHA-256), incremental mode, partial results saved per document
+- [x] One failing file never stops the run
+
+### Reporting, config, safety
+- [x] JSON + CSV + JSONL per run in `output/pipeline_runs/` (git-ignored)
+- [x] `.env.example`, `PVA_*` settings, `.gitignore` for secrets, certificates, and generated results
+- [x] `requirements.txt` updated with verified imports
+- [x] 46 automated tests with synthetic fixtures only
+
+---
+
+## 🟡 In progress / partially done
+
+| Item | What is done | What remains | Next action |
+|---|---|---|---|
+| Template provenance (M13) | Candidates ranked within family; synthetic exact-match tests pass | Validate against real document/template pairs; calibrate confidence thresholds | Collect 10–20 confirmed pairs from the business |
+| Metadata accuracy | Rules + evidence on all fields; 5 documents manually reviewed previously | Broader manual review; extend `metadata_ground_truth.csv` | Review `results.csv` columns flagged `review_required` |
+| SDEA support | SDEAs detected as document type | No SDEA model template or SDEA family in the template repository | Add SDEA model template(s) to `templates/` and rebuild repository |
+
+---
+
+## ⛔ Blocked — needs someone else
+
+| Item | Blocker | Who can unblock | Ask |
+|---|---|---|---|
+| <project-site> `Templates Folder` (M11) | HTTP 403 on `https://<tenant>.sharepoint.com/teams/<project-site>` | SharePoint / Entra ID admin | Grant app `<app-registration>` **Sites.Selected Read** on the <project-site> site |
+| Permission metadata (M10) | HTTP 403 on `HasUniqueRoleAssignments` / `RoleAssignments` | SharePoint admin | Decide whether permission reporting is needed; if yes, a higher site permission is required |
+| Delegated / service-account access | Not established; not used | Project lead | Confirm whether only app-only certificate access is approved |
+
+---
+
+## ⬜ Next steps (not started)
+
+1. [ ] Review this branch locally (`git diff main`), then approve push.
+2. [ ] Push `feature/shiva-sharepoint-metadata-extractor` and open a pull request (only after approval).
+3. [ ] Request <project-site> site grant (see Blocked).
+4. [ ] Decide on OCR approach for the 24 scanned PDFs (approved local OCR only; no external AI services).
+5. [ ] Add SDEA model templates and a dedicated SDEA family.
+6. [ ] Remove tracked `__pycache__/` files and decide on confidential PDFs/reports already committed to `main`.
+7. [ ] Run `SdeaLibrary` full processing in batches with `--incremental` once scope is agreed.
+
+---
+
+## How to update this page
+
+Change the status icon and move the item between sections when it changes.
+Add evidence (command, count, or report name) for every item marked ✅.

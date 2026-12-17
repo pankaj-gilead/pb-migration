@@ -1,0 +1,358 @@
+"""Unified document pipeline for local folders and SharePoint.
+
+Document discovered -> file metadata -> content parsed (in memory) ->
+document classified -> template matched -> business metadata extracted ->
+results validated -> JSON/CSV written.
+
+Run from the pva-data-extraction folder, for example:
+
+    python -m src.processing.document_pipeline --source local --path documents
+    python -m src.processing.document_pipeline --source sharepoint --library ReferenceLibrary
+
+SharePoint mode is read-only and never writes original documents to disk.
+Results are appended to a .jsonl file as each document finishes, so partial
+results survive interruptions.
+"""
+
+import argparse
+import csv
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from config import settings
+from src.extraction.business_metadata import extract_business_metadata, flatten_values, review_summary
+from src.extraction.metadata_extractor import extract_metadata_from_text
+from src.ingestion.local_source import iter_local_documents
+from src.template_matching.template_match_service import classify, load_template_repository, match_template
+from src.utils.content_parser import STATUS_OK, is_supported, parse_content
+
+SCHEMA_VERSION = "1.0"
+CSV_BASE_COLUMNS = [
+    "source", "file_name", "relative_path", "file_extension", "size_bytes", "modified",
+    "document_id", "location_url", "status", "reason", "content_sha256",
+    "document_family", "classification_method", "best_template", "template_status",
+    "template_score", "template_confidence", "template_alternatives", "extraction_rule_set",
+    "fields_requiring_review", "missing_fields", "permissions_status",
+]
+
+
+def log(message):
+    """Print progress; never fail on characters the console cannot encode."""
+    try:
+        print(message, flush=True)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(message.encode(encoding, errors="replace").decode(encoding), flush=True)
+
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+# --------------------------------------------------------------- state
+
+def load_state(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(path, state):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    temp.replace(path)
+
+
+# ------------------------------------------------------------ processing
+
+def new_record(doc):
+    return {
+        "file": doc.describe(),
+        "source_metadata": doc.source_metadata,
+        "permissions": doc.permissions,
+        "processing": {"status": "pending", "reason": "", "original_saved_locally": False},
+        "classification": None,
+        "template_match": None,
+        "legacy_metadata": None,
+        "business_metadata": None,
+        "review": None,
+    }
+
+
+def process_document(doc, repository, max_bytes, seen_hashes):
+    """Process one document. Never raises; failures become statuses."""
+    record = new_record(doc)
+    processing = record["processing"]
+
+    if not is_supported(doc.extension):
+        processing.update(status="unsupported_format", reason=f"Unsupported file type: {doc.extension or '(none)'}")
+        return record
+    if doc.size_bytes is not None and doc.size_bytes > max_bytes:
+        processing.update(status="skipped_size_limit", reason=f"{doc.size_bytes} bytes exceeds limit {max_bytes}")
+        return record
+
+    try:
+        data = doc.load_content()
+    except Exception as exc:
+        status = "access_denied" if type(exc).__name__ == "SharePointAccessDenied" else "download_error"
+        processing.update(status=status, reason=str(exc)[:300])
+        return record
+
+    if len(data) > max_bytes:
+        processing.update(status="skipped_size_limit", reason=f"{len(data)} bytes exceeds limit {max_bytes}")
+        return record
+
+    digest = hashlib.sha256(data).hexdigest()
+    processing["content_sha256"] = digest
+    if digest in seen_hashes:
+        processing.update(status="duplicate_content", duplicate_of=seen_hashes[digest],
+                          reason="Identical content already processed in this run")
+        return record
+    seen_hashes[digest] = doc.relative_path
+
+    parsed = parse_content(data, doc.extension)
+    del data  # Release the original document bytes as early as possible.
+    processing["parse_details"] = parsed.details
+    if parsed.status != STATUS_OK:
+        processing.update(status=parsed.status, reason=parsed.reason)
+        return record
+
+    try:
+        summary, raw_classification = classify(parsed)
+        record["classification"] = summary
+        record["template_match"] = match_template(parsed, summary["family"], summary["method"], repository)
+        legacy = extract_metadata_from_text(parsed.extraction_text, raw_classification,
+                                            is_docx=doc.extension == ".docx")
+        record["legacy_metadata"] = legacy
+        fields = extract_business_metadata(parsed.extraction_text, doc.file_name, raw_classification,
+                                           legacy_metadata=legacy, source_metadata=doc.source_metadata)
+        record["business_metadata"] = fields
+        record["review"] = review_summary(fields)
+        record["review"]["template_review_required"] = record["template_match"]["review_required"]
+        processing["status"] = "processed"
+    except Exception as exc:
+        processing.update(status="error", reason=f"{type(exc).__name__}: {str(exc)[:300]}")
+    return record
+
+
+def csv_row(record):
+    file_info = record["file"]
+    processing = record["processing"]
+    classification = record.get("classification") or {}
+    template = record.get("template_match") or {}
+    review = record.get("review") or {}
+    row = {
+        "source": file_info.get("source"),
+        "file_name": file_info.get("file_name"),
+        "relative_path": file_info.get("relative_path"),
+        "file_extension": file_info.get("file_extension"),
+        "size_bytes": file_info.get("size_bytes"),
+        "modified": file_info.get("modified"),
+        "document_id": file_info.get("document_id"),
+        "location_url": file_info.get("location_url"),
+        "status": processing.get("status"),
+        "reason": processing.get("reason"),
+        "content_sha256": processing.get("content_sha256"),
+        "document_family": classification.get("family"),
+        "classification_method": classification.get("method"),
+        "best_template": template.get("best_template"),
+        "template_status": template.get("status"),
+        "template_score": template.get("score"),
+        "template_confidence": template.get("confidence"),
+        "template_alternatives": [a["template"] for a in template.get("alternatives", [])],
+        "extraction_rule_set": template.get("extraction_rule_set"),
+        "fields_requiring_review": review.get("fields_requiring_review"),
+        "missing_fields": review.get("missing_fields"),
+        "permissions_status": (record.get("permissions") or {}).get("status"),
+    }
+    row.update(flatten_values(record.get("business_metadata") or {}))
+    return {key: _cell(value) for key, value in row.items()}
+
+
+def _cell(value):
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return "; ".join(str(v) for v in value)
+    if isinstance(value, dict):
+        return json.dumps(value, ensure_ascii=False)
+    return str(value)
+
+
+def write_reports(run_dir, run_info, records):
+    run_dir.mkdir(parents=True, exist_ok=True)
+    counts = {}
+    for record in records:
+        status = record["processing"]["status"]
+        counts[status] = counts.get(status, 0) + 1
+    run_info["status_counts"] = counts
+    run_info["document_count"] = len(records)
+
+    json_path = run_dir / "results.json"
+    json_path.write_text(json.dumps({"run": run_info, "documents": records}, indent=2,
+                                    ensure_ascii=False, default=str), encoding="utf-8")
+
+    rows = [csv_row(r) for r in records]
+    columns = list(CSV_BASE_COLUMNS)
+    for row in rows:
+        columns.extend(k for k in row if k not in columns)
+    csv_path = run_dir / "results.csv"
+    with csv_path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+    return json_path, csv_path
+
+
+# ------------------------------------------------------------------- run
+
+def build_sharepoint_source(args, max_bytes):
+    from src.sharepoint.auth import WindowsCertificateTokenProvider
+    from src.sharepoint.client import SharePointClient
+    from src.sharepoint.sp_reader import iter_sharepoint_documents
+
+    site_url = args.site_url or settings.SHAREPOINT_SITE_URL
+    library = args.library or settings.SHAREPOINT_LIBRARY
+    if not site_url or not library:
+        raise SystemExit("SharePoint mode needs --site-url and --library (or PVA_SHAREPOINT_SITE_URL / "
+                         "PVA_SHAREPOINT_LIBRARY).")
+    client = SharePointClient(site_url, WindowsCertificateTokenProvider.from_settings(),
+                              max_retries=settings.SHAREPOINT_MAX_RETRIES,
+                              timeout=settings.SHAREPOINT_TIMEOUT_SECONDS,
+                              page_size=settings.SHAREPOINT_PAGE_SIZE,
+                              id_window=settings.SHAREPOINT_ID_WINDOW, log=log)
+    web = client.web_info()
+    log(f"SharePoint site access: PASS ({web.get('Title')})")
+    documents = iter_sharepoint_documents(
+        client, library, folder=args.folder if args.folder is not None else settings.SHAREPOINT_FOLDER,
+        strategy=args.strategy, include_fields=args.include_fields,
+        include_permissions=args.include_permissions, max_bytes=max_bytes)
+    return documents, f"sharepoint|{site_url.rstrip('/').casefold()}|{library.casefold()}", client
+
+
+def run(args):
+    started = utc_now()
+    max_bytes = args.max_file_mb * 1024 * 1024
+    output_root = Path(args.output) if args.output else settings.PIPELINE_OUTPUT_FOLDER
+    run_dir = output_root / f"{args.source}_{started.strftime('%Y%m%d_%H%M%S')}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    partial_path = run_dir / "results.partial.jsonl"
+
+    run_info = {
+        "schema_version": SCHEMA_VERSION,
+        "started_at_utc": started.isoformat(),
+        "source": args.source,
+        "list_only": args.list_only,
+        "incremental": args.incremental,
+        "max_file_mb": args.max_file_mb,
+        "exact_template_identification_verified": settings.EXACT_TEMPLATE_IDENTIFICATION_VERIFIED,
+        "errors": [],
+    }
+
+    client = None
+    try:
+        if args.source == "local":
+            root = Path(args.path or settings.DOCUMENT_FOLDER)
+            documents = iter_local_documents(root, recursive=not args.no_recursive)
+            state_key = f"local|{root.resolve()}".casefold()
+            run_info["root"] = str(root.resolve())
+        else:
+            documents, state_key, client = build_sharepoint_source(args, max_bytes)
+            run_info["site_url"] = client.site_url
+            run_info["library"] = args.library or settings.SHAREPOINT_LIBRARY
+    except Exception as exc:
+        run_info["errors"].append(f"{type(exc).__name__}: {str(exc)[:400]}")
+        log(f"SOURCE UNAVAILABLE: {type(exc).__name__}: {str(exc)[:300]}")
+        write_reports(run_dir, run_info, [])
+        return 2
+
+    repository = None if args.list_only else load_template_repository()
+    if not args.list_only and repository is None:
+        log("Warning: template repository unavailable; template matching will be skipped.")
+
+    state_file = Path(args.state_file) if args.state_file else settings.PIPELINE_STATE_FILE
+    all_state = load_state(state_file) if args.incremental else {}
+    state = all_state.setdefault(state_key, {})
+
+    records, seen_hashes = [], {}
+    try:
+        with partial_path.open("a", encoding="utf-8") as partial:
+            for index, doc in enumerate(documents, 1):
+                if args.max_files and index > args.max_files:
+                    break
+                previous = state.get(doc.document_id)
+                if args.list_only:
+                    record = new_record(doc)
+                    record["processing"]["status"] = "listed"
+                elif args.incremental and previous and previous.get("change_key") == doc.change_key \
+                        and previous.get("status") == "processed":
+                    record = new_record(doc)
+                    record["processing"].update(status="skipped_unchanged",
+                                                reason=f"Unchanged since {previous.get('processed_at')}")
+                else:
+                    record = process_document(doc, repository, max_bytes, seen_hashes)
+                    if args.incremental:
+                        state[doc.document_id] = {
+                            "change_key": doc.change_key,
+                            "status": record["processing"]["status"],
+                            "sha256": record["processing"].get("content_sha256"),
+                            "processed_at": utc_now().isoformat(),
+                        }
+                records.append(record)
+                partial.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+                partial.flush()
+                log(f"[{index}] {record['processing']['status']}: {doc.relative_path}")
+    except Exception as exc:
+        # e.g. access denied or throttling during enumeration; keep partial results.
+        run_info["errors"].append(f"{type(exc).__name__}: {str(exc)[:400]}")
+        log(f"RUN INTERRUPTED: {type(exc).__name__}: {str(exc)[:300]}")
+    finally:
+        if args.incremental:
+            save_state(state_file, all_state)
+        run_info["finished_at_utc"] = utc_now().isoformat()
+        if client is not None:
+            run_info["sharepoint_requests"] = client.request_count
+        json_path, csv_path = write_reports(run_dir, run_info, records)
+
+    log("\nSUMMARY")
+    for status, count in sorted(run_info["status_counts"].items()):
+        log(f"  {status}: {count}")
+    log(f"JSON: {json_path}")
+    log(f"CSV:  {csv_path}")
+    log("Template candidates are unverified unless stated otherwise; review flagged fields.")
+    return 1 if run_info["errors"] else 0
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description="Local/SharePoint document metadata extraction and template matching.")
+    parser.add_argument("--source", choices=["local", "sharepoint"], default="local")
+    parser.add_argument("--path", help="Local folder (default: config DOCUMENT_FOLDER)")
+    parser.add_argument("--no-recursive", action="store_true", help="Do not search sub-folders (local mode)")
+    parser.add_argument("--site-url", help="SharePoint site URL (default: PVA_SHAREPOINT_SITE_URL)")
+    parser.add_argument("--library", help="SharePoint document library title")
+    parser.add_argument("--folder", help="Folder inside the library, e.g. 'Templates Folder'")
+    parser.add_argument("--strategy", choices=["id-range", "folders"], default="id-range",
+                        help="id-range avoids the list view threshold; folders walks folder endpoints")
+    parser.add_argument("--include-fields", action="store_true", help="Read SharePoint custom column values")
+    parser.add_argument("--include-permissions", action="store_true", help="Try to read item permissions")
+    parser.add_argument("--list-only", action="store_true", help="Discover files without downloading/processing")
+    parser.add_argument("--max-files", type=int, default=0, help="Stop after N documents (0 = no limit)")
+    parser.add_argument("--max-file-mb", type=int, default=settings.MAX_FILE_MB)
+    parser.add_argument("--incremental", action="store_true", help="Skip documents unchanged since last run")
+    parser.add_argument("--state-file", help="Incremental state file path")
+    parser.add_argument("--output", help="Output folder (default: output/pipeline_runs)")
+    return parser
+
+
+def main(argv=None):
+    return run(build_parser().parse_args(argv))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

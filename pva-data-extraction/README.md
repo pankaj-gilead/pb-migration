@@ -2,12 +2,12 @@
 
 ## Purpose
 
-A deterministic Python pipeline for extracting structured metadata from text-based PDF and DOCX agreement-related documents. It classifies document families, produces **unverified** template candidates, and exports results for review. It currently reads from a local folder; SharePoint retrieval is not connected.
+A deterministic Python pipeline for extracting structured metadata from text-based PDF and DOCX agreement-related documents. It classifies document families, produces **unverified** template candidates, and exports results for review. The original bulk processor reads from a local folder; the unified pipeline (`src/processing/document_pipeline.py`) also reads read-only from SharePoint. See [docs/SHAREPOINT_INTEGRATION.md](docs/SHAREPOINT_INTEGRATION.md) and the progress tracker [docs/MILESTONES.md](docs/MILESTONES.md).
 
 ## Scope and limitations
 
-- **Supported:** machine-readable PDFs and DOCX files. PDF text below the configured minimum is skipped as insufficient, rather than assumed to be a scanned document with certainty.
-- **Out of scope:** scanned/image-only PDFs, OCR, legacy `.doc` files, SharePoint ingestion, and write-back to SharePoint.
+- **Supported:** machine-readable PDFs and DOCX files (bulk processor); PDF, DOCX, XLSX, TXT and CSV (unified pipeline). PDF text below the configured minimum is skipped as insufficient, rather than assumed to be a scanned document with certainty.
+- **Out of scope:** scanned/image-only PDFs, OCR, legacy `.doc` files, and write-back to SharePoint.
 - **Exact originating template:** **NOT VERIFIED**. A top candidate is a similarity ranking, not proven document provenance.
 - **Accuracy:** automated pipeline checks passed on the local test collection; metadata values were manually reviewed on only five sample documents, not the entire collection.
 - **Synthetic tests:** three dummy DOCX files exercise CTSRP, PVA contact-list, and distributor-PVA processing. They are not authentic agreements or faithful completed copies of source templates.
@@ -23,20 +23,28 @@ pva-data-extraction/
     template_repository.json
     template_signatures.json
   src/
+    ingestion/                 # Common SourceDocument model + local folder source
+    sharepoint/                # Certificate auth, REST client, SharePoint source (read-only)
     utils/
       pdf_parser.py
       docx_parser.py
+      content_parser.py        # In-memory PDF/DOCX/XLSX/TXT/CSV parsing
     template_matching/
       rule_based_family_matcher.py
       template_fingerprint_matcher.py
       template_signature_matcher.py
+      template_match_service.py
     extraction/
       metadata_extractor.py
+      business_metadata.py     # Field-level metadata with evidence
     processing/
       bulk_processor.py
+      document_pipeline.py     # Unified local/SharePoint pipeline CLI
       pipeline_test_runner.py
       template_identification_validator.py
       metadata_accuracy_validator.py
+  tests/                       # pytest suite with synthetic fixtures
+  docs/                        # Integration guide and milestone tracker
   output/                      # Generated reports
   requirements.txt
   README.md
@@ -125,17 +133,26 @@ python config/settings.py
 
 Paths may be overridden with the environment variables defined in that module. Never put credentials in the repository or commit them to source control.
 
-## Future SharePoint integration
+## SharePoint and unified local pipeline
 
-When approved access is available, add a read-only ingestion adapter that authenticates using your organization's approved identity method, downloads files to an approved temporary/local location, and passes them into the existing processing pipeline. Validate file permissions, document IDs, logging, retries, and data handling before enabling any write-back. SharePoint access is **not currently tested**.
+Read-only SharePoint ingestion uses the application certificate installed in the Windows Certificate Store (no secrets). Copy `.env.example` to `.env` and fill in the tenant ID, client ID and certificate thumbprint, then:
+
+```powershell
+python -m pytest tests
+python -m src.processing.document_pipeline --source local --path documents
+python -m src.processing.document_pipeline --source sharepoint --library ReferenceLibrary --list-only
+python -m src.processing.document_pipeline --source sharepoint --library ReferenceLibrary --include-fields
+```
+
+Documents are processed in memory; originals are not saved. Results are written to `output/pipeline_runs/` (git-ignored). Full options, output schema and limitations: [docs/SHAREPOINT_INTEGRATION.md](docs/SHAREPOINT_INTEGRATION.md).
 
 ## Release checklist
 
 - [x] Local text PDF and DOCX processing baseline demonstrated.
 - [x] Batch CSV and JSON generation demonstrated.
 - [x] Selected regression checks passed.
-- [ ] Confirm parser dependency imports and pin tested package versions.
+- [x] Confirm parser dependency imports (pypdf, python-docx, openpyxl) — see `requirements.txt`.
 - [ ] Independently verify exact originating templates with genuine known pairs.
 - [ ] Broaden metadata accuracy review if required for production.
-- [ ] Test SharePoint read-only ingestion after access approval.
+- [x] Test SharePoint read-only ingestion (`<dev-site>`; <project-site> still returns HTTP 403).
 - [ ] Review handling of sensitive document data and generated reports.

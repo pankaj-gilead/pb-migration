@@ -1,0 +1,20 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets and credentials - never commit
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Generated pipeline results (may contain confidential extracted metadata)
+pva-data-extraction/output/pipeline_runs/
+*.partial.jsonl
+processing_state.json

@@ -798,6 +798,20 @@ def extract_metadata(document_path):
         )
     )
 
+    return extract_metadata_from_text(
+        text,
+        classification,
+        is_docx=document_path.lower().endswith(".docx")
+    )
+
+
+def extract_metadata_from_text(text, classification, is_docx=False):
+    """Extract metadata from already-extracted text without reading a file.
+
+    `text` must be built the same way as get_document_text(); `classification`
+    is the result of classify_document() or classify_text().
+    """
+
     metadata = {
 
         "document_type":
@@ -828,7 +842,7 @@ def extract_metadata(document_path):
         # Supplement metadata from DOCX labeled fields.
     # Preserve values already extracted successfully.
 
-    if document_path.lower().endswith(".docx"):
+    if is_docx:
 
         docx_metadata = extract_docx_metadata(text)
 
