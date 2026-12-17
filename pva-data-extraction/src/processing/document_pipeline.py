@@ -26,6 +26,7 @@ from config import settings
 from src.extraction.business_metadata import extract_business_metadata, flatten_values, review_summary
 from src.extraction.metadata_extractor import extract_metadata_from_text
 from src.ingestion.local_source import iter_local_documents
+from src.processing.html_report import render_run_report
 from src.template_matching.template_match_service import classify, load_template_repository, match_template
 from src.utils.content_parser import STATUS_OK, is_supported, parse_content
 
@@ -91,7 +92,10 @@ def process_document(doc, repository, max_bytes, seen_hashes):
     processing = record["processing"]
 
     if not is_supported(doc.extension):
-        processing.update(status="unsupported_format", reason=f"Unsupported file type: {doc.extension or '(none)'}")
+        detail = f"Unsupported file type: {doc.extension}" if doc.extension else "File name has no extension"
+        if doc.size_bytes == 0:
+            detail += "; file is empty (0 bytes)"
+        processing.update(status="unsupported_format", reason=detail)
         return record
     if doc.size_bytes is not None and doc.size_bytes > max_bytes:
         processing.update(status="skipped_size_limit", reason=f"{doc.size_bytes} bytes exceeds limit {max_bytes}")
@@ -207,6 +211,8 @@ def write_reports(run_dir, run_info, records):
         writer = csv.DictWriter(handle, fieldnames=columns)
         writer.writeheader()
         writer.writerows(rows)
+
+    (run_dir / "report.html").write_text(render_run_report(run_info, records), encoding="utf-8")
     return json_path, csv_path
 
 
@@ -325,6 +331,7 @@ def run(args):
         log(f"  {status}: {count}")
     log(f"JSON: {json_path}")
     log(f"CSV:  {csv_path}")
+    log(f"HTML: {json_path.parent / 'report.html'}  (open in Edge, or run: python demo/server.py)")
     log("Template candidates are unverified unless stated otherwise; review flagged fields.")
     return 1 if run_info["errors"] else 0
 

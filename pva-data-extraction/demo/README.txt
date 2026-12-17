@@ -16,3 +16,12 @@ Template candidates are unverified, not confirmed originating templates.
 Do not share the dashboard or confidential output outside approved channels.
 
 Template files must be in templates/downloaded_templates/. Matching is by exact filename (including extension), searched recursively in that folder.
+
+PIPELINE RUNS (unified local/SharePoint pipeline)
+1. Run: python -m src.processing.document_pipeline --source local --path documents
+   (or --source sharepoint ...; see docs/SHAREPOINT_INTEGRATION.md)
+2. Start: python demo/server.py
+3. Open http://127.0.0.1:8765/runs (also linked from the dashboard sidebar).
+   Each run's report.html shows status counts, what each status means, every document,
+   and per-field metadata with evidence, confidence and review status.
+   report.html also opens directly from disk without the server.

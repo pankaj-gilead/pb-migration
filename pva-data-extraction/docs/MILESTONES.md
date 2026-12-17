@@ -20,12 +20,14 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 | M6 | Unified pipeline: local + SharePoint, same output schema | ✅ Done | `python -m src.processing.document_pipeline` |
 | M7 | Classification vs template matching separated | ✅ Done | `template_match_service.py` |
 | M8 | Field-level metadata with evidence and review status | ✅ Done | `business_metadata.py` (27 fields) |
-| M9 | Automated tests | ✅ Done | 46 pytest tests passing; bulk-processor output unchanged |
+| M9 | Automated tests | ✅ Done | 47 pytest tests passing; bulk-processor output unchanged |
 | M10 | Permission metadata | ⛔ Blocked | HTTP 403 reading role assignments with current grant |
 | M11 | <project-site> `Templates Folder` access | ⛔ Blocked | HTTP 403 on site |
-| M12 | OCR for scanned PDFs | ⬜ Not started | 24/45 ReferenceLibrary need OCR (out of scope for now) |
+| M12 | OCR for scanned PDFs | 🟡 Feasibility proven | `ocr` repo's Windows OCR read 24/24 scanned PDFs locally; integration awaits approval ([evaluation](./OCR_REPO_EVALUATION.md)) |
 | M13 | Verified template provenance & metadata accuracy | 🟡 Partial | Candidates ranked; not verified against genuine known pairs |
 | M14 | Code review, push, pull request | ⬜ Not started | Waiting for your approval — nothing has been pushed |
+| M15 | Frontend for results | ✅ Done | `report.html` per run + "Pipeline runs" page in `python demo/server.py` |
+| M16 | Change log & code origin documented | ✅ Done | [CHANGES_AND_CODE_ORIGIN.md](./CHANGES_AND_CODE_ORIGIN.md) |
 
 ---
 
@@ -59,10 +61,12 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 - [x] One failing file never stops the run
 
 ### Reporting, config, safety
-- [x] JSON + CSV + JSONL per run in `output/pipeline_runs/` (git-ignored)
+- [x] JSON + CSV + JSONL + **visual HTML report** per run in `output/pipeline_runs/` (git-ignored)
+- [x] Local dashboard: `python demo/server.py` → http://127.0.0.1:8765/runs lists every run and opens its report
+- [x] Unsupported files explained in plain words (e.g. `1257_` and `1259_`: "File name has no extension; file is empty (0 bytes)")
 - [x] `.env.example`, `PVA_*` settings, `.gitignore` for secrets, certificates, and generated results
 - [x] `requirements.txt` updated with verified imports
-- [x] 46 automated tests with synthetic fixtures only
+- [x] 47 automated tests with synthetic fixtures only
 
 ---
 
@@ -91,7 +95,8 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 1. [ ] Review this branch locally (`git diff main`), then approve push.
 2. [ ] Push `feature/shiva-sharepoint-metadata-extractor` and open a pull request (only after approval).
 3. [ ] Request <project-site> site grant (see Blocked).
-4. [ ] Decide on OCR approach for the 24 scanned PDFs (approved local OCR only; no external AI services).
+4. [ ] Approve OCR integration using the Windows OCR bridge from the `ocr` repo (local only, no external services) — see [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md).
+5. [ ] Ask the SharePoint owner whether the empty files `1257_` and `1259_` in ReferenceLibrary are placeholders that should hold documents.
 5. [ ] Add SDEA model templates and a dedicated SDEA family.
 6. [ ] Remove tracked `__pycache__/` files and decide on confidential PDFs/reports already committed to `main`.
 7. [ ] Run `SdeaLibrary` full processing in batches with `--incremental` once scope is agreed.

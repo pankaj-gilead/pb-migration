@@ -14,8 +14,58 @@ DOCUMENTS = ROOT / 'documents'
 REPOSITORY = ROOT / 'repository'
 TEMPLATES = ROOT / 'templates' / 'downloaded_templates'
 OUTPUT = ROOT / 'output'
+PIPELINE_RUNS = Path(os.getenv('PVA_PIPELINE_OUTPUT_FOLDER', str(OUTPUT / 'pipeline_runs')))
 HOST = '127.0.0.1'
 PORT = int(os.getenv('PVA_DEMO_PORT', '8765'))
+RUN_FILES = {'report.html': 'text/html; charset=utf-8', 'results.csv': 'text/csv; charset=utf-8',
+             'results.json': 'application/json; charset=utf-8'}
+
+
+def list_runs():
+    """Summaries of unified-pipeline runs (src/processing/document_pipeline.py)."""
+    runs = []
+    if not PIPELINE_RUNS.is_dir():
+        return runs
+    for folder in sorted((p for p in PIPELINE_RUNS.iterdir() if p.is_dir()), reverse=True):
+        summary = {'name': folder.name, 'has_report': (folder / 'report.html').is_file()}
+        try:
+            with (folder / 'results.json').open(encoding='utf-8') as handle:
+                run = json.load(handle).get('run', {})
+            summary.update(source=run.get('source'), started=run.get('started_at_utc', '')[:19],
+                           location=run.get('site_url') or run.get('root') or '', library=run.get('library') or '',
+                           counts=run.get('status_counts') or {}, total=run.get('document_count', 0),
+                           errors=len(run.get('errors') or []))
+        except (OSError, ValueError):
+            summary['counts'] = {}
+        runs.append(summary)
+    return runs
+
+
+def runs_page():
+    rows = []
+    for run in list_runs():
+        counts = ', '.join(f'{escape(k)}: {v}' for k, v in sorted(run.get('counts', {}).items())) or '—'
+        link = (f'<a class="btn" href="/runs/{quote(run["name"])}/report.html">Open report</a> '
+                f'<a class="btn" href="/runs/{quote(run["name"])}/results.csv">CSV</a>') if run['has_report'] else 'No report'
+        rows.append(f'<tr><td><b>{escape(run["name"])}</b><br><small>{escape(run.get("started") or "")} UTC</small></td>'
+                    f'<td>{escape(run.get("source") or "")}</td><td>{escape(run.get("location") or "")}'
+                    f'<br><small>{escape(run.get("library") or "")}</small></td><td>{run.get("total", 0)}</td>'
+                    f'<td>{counts}</td><td>{run.get("errors", 0)}</td><td>{link}</td></tr>')
+    body = ''.join(rows) or ('<tr><td colspan="7">No runs yet. Run: python -m src.processing.document_pipeline '
+                             '--source local --path documents</td></tr>')
+    style = ('<style>body{font:14px/1.55 Segoe UI,Arial,sans-serif;background:#f3f6fb;color:#17263d;margin:0}'
+             'header{background:#102a49;color:#fff;padding:22px 34px}header a{color:#bcd4ff}main{padding:24px 34px}'
+             'table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e1e8f2;border-radius:12px}'
+             'th{font-size:11px;text-transform:uppercase;color:#62758e;background:#f8fafd;text-align:left;padding:11px}'
+             'td{padding:11px;border-top:1px solid #edf1f6;vertical-align:top}small{color:#64748b}'
+             '.btn{display:inline-block;border:1px solid #cbd8ea;border-radius:8px;padding:5px 10px;color:#254366;'
+             'text-decoration:none;font-weight:600;margin:2px 0}</style>')
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pipeline runs</title>' + style +
+            '</head><body><header><h1 style="margin:0">Pipeline runs</h1><p style="margin:4px 0 0">Local and '
+            'SharePoint runs from output/pipeline_runs · <a href="/">Back to overview dashboard</a></p></header>'
+            '<main><table><thead><tr><th>Run</th><th>Source</th><th>Location</th><th>Documents</th>'
+            '<th>Status counts</th><th>Run errors</th><th>Open</th></tr></thead><tbody>' + body +
+            '</tbody></table></main></body></html>').encode('utf-8')
 
 
 def find_file(base, name):
@@ -62,6 +112,16 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlsplit(self.path).path)
         if path in ('/', '/index.html'):
             return self.respond(200, (DEMO / 'index.html').read_bytes(), 'text/html; charset=utf-8')
+        if path in ('/runs', '/runs/'):
+            return self.respond(200, runs_page(), 'text/html; charset=utf-8')
+        if path.startswith('/runs/'):
+            parts = path.split('/')
+            if len(parts) != 4 or parts[3] not in RUN_FILES or not parts[2] or parts[2] in ('.', '..'):
+                return self.respond(404, b'Not found')
+            target = PIPELINE_RUNS / parts[2] / parts[3]
+            if not target.is_file() or not target.resolve().is_relative_to(PIPELINE_RUNS.resolve()):
+                return self.respond(404, b'Run file not found')
+            return self.respond(200, target.read_bytes(), RUN_FILES[parts[3]])
         if path == '/api/results':
             csv_path = OUTPUT / 'extraction_results.csv'
             if not csv_path.is_file():

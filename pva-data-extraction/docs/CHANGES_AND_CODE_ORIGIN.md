@@ -1,0 +1,183 @@
+# Code Origin and Changes to Existing Code
+
+Branch: `feature/shiva-sharepoint-metadata-extractor` · Compared against `main` (commit `5e683d0`)
+
+This page answers three questions:
+
+1. Were both sources analysed?
+2. Where did the code come from?
+3. Which existing files were changed, and how?
+
+---
+
+## 1. What was analysed
+
+| Source | Location | What was inspected |
+|---|---|---|
+| SharePoint validator (local folder) | `%USERPROFILE%\Documents\sharepoint-access-validator` | All 10 scripts in `src/`, `requirements.txt`, `.gitignore`, `README.md`, `.env` (setting **names only**, no values were read), and inventory/error reports in `reports/` |
+| `pb-migration` repository | `https://github.com/pankaj-gilead/pb-migration` | README, `config/`, all parsers, classifier, template matchers, metadata extractor, bulk processor, test runner, demo dashboard, template repository (16 model templates), Git history and branches |
+| `ocr` repository | `https://github.com/rajneesh-gilead/ocr` | All extractors, Windows OCR bridge, config, requirements, sample output and log. See [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md) |
+
+Key findings from the analysis are in [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md), sections 1–3.
+
+---
+
+## 2. Where the code came from
+
+Most of the **processing logic that runs** comes from the `pb-migration` repository, which is called unchanged.
+Most of the **SharePoint access method** comes from the validator. The **glue, evidence layer, reporting and
+tests** are new code written in this session by the AI assistant, following both projects' conventions.
+
+| File (new unless noted) | Lines | Origin | Detail |
+|---|---:|---|---|
+| `src/sharepoint/windows_cert_signer.ps1` | 94 | **Copied** from validator | `windows_cert_signer.ps1`; signing logic unchanged, only `-StorePath` parameter added |
+| `src/sharepoint/auth.py` | 120 | **Adapted** from validator | `windows_cert_validator.py` → token request flow kept; hardcoded thumbprint removed; token cache, expiry and safe error messages added |
+| `src/sharepoint/client.py` | 302 | **Adapted** from validator + new | Retry, pagination, file download and permission reading patterns from `sharepoint_metadata_extractor.py` and `inventory_sharepoint_paginated.py`; ID-range enumeration, threshold detection, 401 refresh and HTTP 400 fallback are **new** |
+| `src/sharepoint/sp_reader.py` (existing placeholder) | 118 | **New** | Repo file was an empty stub |
+| `src/utils/content_parser.py` | 237 | **Adapted** from both | PDF/XLSX/TXT/CSV handling and limits from validator's `sharepoint_metadata_extractor.py`; text shapes copied from repo's `pdf_parser.py`, `docx_parser.py`, `metadata_extractor.get_document_text` so results match |
+| `src/ingestion/models.py`, `local_source.py` | 96 | **New** | Common document model for both sources |
+| `src/extraction/business_metadata.py` | 521 | **New**, reuses repo | Calls repo functions `extract_organization`, `extract_product`, `extract_protocol`, `extract_territory`, `extract_agreement_title`, `extract_version`, `extract_effective_date`, `extract_docx_metadata`, `validate_organizations`; adds evidence, confidence, review status and date separation |
+| `src/template_matching/template_match_service.py` | 136 | **New**, reuses repo | Calls repo `classify_text` (rule-based classifier) and `fingerprint_match` (TF-IDF template matcher) |
+| `src/processing/document_pipeline.py` | 365 | **New** | CLI; follows repo's `bulk_processor.py` style and status conventions |
+| `src/processing/html_report.py` | 159 | **New** | Visual style copied from repo's `demo/index.html` |
+| `tests/*.py` | 731 | **New** | 47 tests, synthetic data only |
+
+Repository code **reused by calling it, not copied** (1,870 lines across the three modules): `rule_based_family_matcher.py`,
+`template_fingerprint_matcher.py`, `metadata_extractor.py`, `repository/template_repository.json`.
+
+Validator code **deliberately not reused**: `validator.py` (failing PFX/secret path), `fetch_documents.py`
+and `download_reference_documents.py` (save originals to disk), the six duplicated
+authentication/retry implementations.
+
+---
+
+## 3. Changes to existing files
+
+Every change below is additive or a pure refactor. **The existing bulk processor produces byte-identical
+output before and after** (verified: 21 processed / 24 skipped / 0 errors, JSON compared exactly).
+
+### 3.1 `src/template_matching/rule_based_family_matcher.py`
+
+**Why:** the classifier only accepted a file path; SharePoint content is in memory.
+
+**Change:** body of `classify_document(path)` moved into a new `classify_text(text, title_hint)`.
+`classify_document` now reads the file and calls it.
+
+```python
+# BEFORE
+def classify_document(document_path):
+    text = get_document_text(document_path)
+    normalized_text = normalize_text(text)
+    ...                                    # title hint read inside, classification logic
+
+# AFTER
+def classify_document(document_path):
+    text = get_document_text(document_path)
+    title_hint = <first DOCX paragraph, same code as before>
+    return classify_text(text, title_hint)
+
+def classify_text(text, title_hint=None):  # NEW - same logic, no file access
+    normalized_text = normalize_text(text)
+    ...
+```
+
+**Behavior impact:** none. Only difference: for DOCX files the title paragraph is now read before the
+"no text" check instead of after (no effect on results).
+
+### 3.2 `src/extraction/metadata_extractor.py`
+
+**Why:** same reason — extraction needed to work on text in memory.
+
+```python
+# BEFORE
+def extract_metadata(document_path):
+    text = get_document_text(document_path)
+    classification = classify_document(document_path)
+    metadata = {...}
+    if document_path.lower().endswith(".docx"):
+        ...
+
+# AFTER
+def extract_metadata(document_path):
+    text = get_document_text(document_path)
+    classification = classify_document(document_path)
+    return extract_metadata_from_text(text, classification,
+                                      is_docx=document_path.lower().endswith(".docx"))
+
+def extract_metadata_from_text(text, classification, is_docx=False):   # NEW
+    metadata = {...}                       # unchanged rules
+    if is_docx:
+        ...
+```
+
+**Behavior impact:** none. The existing `print` of the first 3,000 characters in `extract_metadata` was
+left as-is (the new pipeline does not call it).
+
+### 3.3 `src/template_matching/template_fingerprint_matcher.py`
+
+**Why:** it re-read the 700 KB template repository from a relative path on every call.
+
+```python
+# BEFORE
+def fingerprint_match(document_text, family, top_n=10):
+    repository = load_repository()
+
+# AFTER
+def fingerprint_match(document_text, family, top_n=10, repository=None):
+    if repository is None:
+        repository = load_repository()
+```
+
+**Behavior impact:** none for existing callers (new argument is optional).
+
+### 3.4 `src/sharepoint/sp_reader.py`
+
+**Before:** a 3-line placeholder (`"""sp_reader.py"""`). **After:** the SharePoint document source.
+
+### 3.5 `config/settings.py`
+
+**Why:** SharePoint and pipeline settings had to be configurable without secrets.
+
+| Setting | Before | After |
+|---|---|---|
+| `SHAREPOINT_ENABLED` | hardcoded `False` | `PVA_SHAREPOINT_ENABLED` env var, default `False` |
+| `SHAREPOINT_SITE_URL`, `SHAREPOINT_LIBRARY` | env vars | unchanged |
+| New | — | `SHAREPOINT_FOLDER`, `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SHAREPOINT_CERT_THUMBPRINT`, `SHAREPOINT_CERT_STORE`, page size, ID window, retries, timeout |
+| New | — | `PIPELINE_SUPPORTED_EXTENSIONS`, `MAX_FILE_MB`, `MAX_TEXT_CHARS`, `PIPELINE_OUTPUT_FOLDER`, `PIPELINE_STATE_FILE` |
+| New | — | Optional `.env` loading (only if `python-dotenv` is installed); `show_configuration()` prints the new non-sensitive settings |
+
+Existing settings (`DOCUMENT_FOLDER`, `OUTPUT_FOLDER`, `SUPPORTED_EXTENSIONS`, `MIN_PDF_TEXT_LENGTH`, …)
+are unchanged, so the bulk processor still only handles PDF and DOCX.
+
+### 3.6 `demo/server.py` and `demo/index.html`
+
+**Why:** to show the new pipeline results in the existing local dashboard.
+
+- `server.py`: **added** `/runs` (list of pipeline runs) and `/runs/<run>/report.html | results.csv | results.json`.
+  File names are whitelisted and paths are checked to stay inside `output/pipeline_runs`. Existing routes unchanged.
+- `index.html`: **added** one sidebar link, "Pipeline runs". Nothing else changed.
+
+### 3.7 Documentation and dependencies
+
+| File | Change |
+|---|---|
+| `README.md` | Scope text updated (SharePoint now supported read-only), new "SharePoint and unified local pipeline" section, project layout, release checklist ticks |
+| `requirements.txt` | Appended `pypdf`, `openpyxl`, `requests`, `python-dotenv`, `pytest` (existing lines untouched) |
+| `.gitignore` (repo root, new) | Ignores `.venv`, `__pycache__`, `.env`, certificates/keys, `output/pipeline_runs/` |
+
+### 3.8 Not changed
+
+`bulk_processor.py`, `pdf_parser.py`, `docx_parser.py`, all `src/processing/*` validators, the template
+repository JSON files, `documents/`, `templates/`, `output/` (tracked files), and `main.py`.
+
+---
+
+## 4. How to check these claims yourself
+
+```powershell
+cd %USERPROFILE%\Documents\pb-migration
+git diff main --stat                                   # every file changed
+git diff main -- pva-data-extraction/src/template_matching/rule_based_family_matcher.py
+cd pva-data-extraction
+python -m pytest tests                                 # 47 tests
+```

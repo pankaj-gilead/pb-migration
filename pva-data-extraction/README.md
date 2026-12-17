@@ -144,7 +144,7 @@ python -m src.processing.document_pipeline --source sharepoint --library Referen
 python -m src.processing.document_pipeline --source sharepoint --library ReferenceLibrary --include-fields
 ```
 
-Documents are processed in memory; originals are not saved. Results are written to `output/pipeline_runs/` (git-ignored). Full options, output schema and limitations: [docs/SHAREPOINT_INTEGRATION.md](docs/SHAREPOINT_INTEGRATION.md).
+Documents are processed in memory; originals are not saved. Results are written to `output/pipeline_runs/` (git-ignored), including a visual `report.html` per run; `python demo/server.py` lists all runs at http://127.0.0.1:8765/runs. Full options, output schema and limitations: [docs/SHAREPOINT_INTEGRATION.md](docs/SHAREPOINT_INTEGRATION.md). Changes to existing code and code origin: [docs/CHANGES_AND_CODE_ORIGIN.md](docs/CHANGES_AND_CODE_ORIGIN.md). OCR option: [docs/OCR_REPO_EVALUATION.md](docs/OCR_REPO_EVALUATION.md).
 
 ## Release checklist
 

@@ -44,6 +44,25 @@ def test_local_pipeline_end_to_end(tmp_path):
     assert processed["processing"]["original_saved_locally"] is False
     assert (run_dir / "results.csv").is_file() and (run_dir / "results.partial.jsonl").is_file()
     assert report["run"]["status_counts"]["processed"] == 1
+    assert "File name has no extension" not in json.dumps(report)  # legacy.doc has an extension
+    assert next(d for d in report["documents"] if d["file"]["file_name"] == "legacy.doc")[
+        "processing"]["reason"] == "Unsupported file type: .doc"
+
+
+def test_html_report_is_written_and_escapes_embedded_data(tmp_path):
+    from src.processing.html_report import render_run_report
+
+    # Windows forbids "<" and ">" in file names, so render a synthetic record directly.
+    html = render_run_report({"source": "local", "status_counts": {"processed": 1}},
+                             [{"file": {"file_name": "x</script><b>.txt"}, "processing": {"status": "processed"}}])
+    assert "x</script><b>" not in html and "x<\\/script><b>" in html
+
+    (tmp_path / "in").mkdir()
+    (tmp_path / "in" / "1257_").write_bytes(b"")
+    _, report, run_dir = run_pipeline(tmp_path)
+    assert (run_dir / "report.html").is_file()
+    empty = report["documents"][0]
+    assert empty["processing"]["reason"] == "File name has no extension; file is empty (0 bytes)"
 
 
 def test_incremental_run_skips_unchanged_documents(tmp_path):
