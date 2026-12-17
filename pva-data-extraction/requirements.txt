@@ -23,3 +23,4 @@ openpyxl>=3.1         # XLSX parsing
 requests>=2.32        # SharePoint REST and token requests
 python-dotenv>=1.0    # Optional: loads a local .env with non-secret settings
 pytest>=8             # Tests only: python -m pytest tests
+pypdfium2>=4.30       # Renders scanned PDF pages in memory for Windows OCR (src/utils/windows_ocr.py)

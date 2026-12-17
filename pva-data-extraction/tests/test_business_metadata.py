@@ -109,3 +109,29 @@ def test_normalize_date_formats():
     assert normalize_date("June 10, 2004") == "2004-06-10"
     assert normalize_date("17 Sept 2007") == "2007-09-17"
     assert normalize_date("07/03/2011") is None  # ambiguous day/month order
+
+
+OCR_FUJISAWA = """SAFETY DATA EXCHANGE AGREEMENT
+between Product Safety Management Department, Fujisawa and Global Drug Safety, Gilead Sciences Inc.
+This Safety Data Exchange (SDE) Agreement is agreed by Fujisawa Healthcare, Inc. and Gilead
+Sciences Inc. in connection with the Amended and Restated Agreement between them dated
+June IO, 2004 ("Licensing Agreement") and will govern safety data exchange for AmBisome."""
+
+
+def test_ocr_text_dates_departments_alias_and_review():
+    from src.extraction.business_metadata import fix_ocr_digits
+
+    assert fix_ocr_digits("dated June IO, 2004 and 1O March 2008") == "dated June 10, 2004 and 10 March 2008"
+    assert fix_ocr_digits("IO March is not changed without a year") == "IO March is not changed without a year"
+
+    fields = extract_business_metadata(OCR_FUJISAWA, "132_Fujisawa SDE Agreement Executed 07 Jan 2005.pdf",
+                                       CLASSIFICATION, ocr=True)
+    assert fields["related_agreement_date"]["value"] == "2004-06-10"
+    assert fields["effective_date"]["value"] is None
+    assert fields["related_agreement"]["note"] == 'Referred to as "Licensing Agreement"'
+    assert fields["nature_of_relationship"]["value"] == "Licensing"
+    assert not any(o.startswith("Global Drug Safety") for o in fields["organization"]["value"] or [])
+    product = fields["products"]
+    assert product["value"] == ["AmBisome"]
+    assert product["review_status"] == "review_required" and product["confidence"] == "low"
+    assert product["source"] == "document_text (OCR)"

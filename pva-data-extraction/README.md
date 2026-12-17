@@ -7,7 +7,8 @@ A deterministic Python pipeline for extracting structured metadata from text-bas
 ## Scope and limitations
 
 - **Supported:** machine-readable PDFs and DOCX files (bulk processor); PDF, DOCX, XLSX, TXT and CSV (unified pipeline). PDF text below the configured minimum is skipped as insufficient, rather than assumed to be a scanned document with certainty.
-- **Out of scope:** scanned/image-only PDFs, OCR, legacy `.doc` files, and write-back to SharePoint.
+- **OCR:** the unified pipeline reads scanned PDF pages with the OCR engine built into Windows (local only; `--no-ocr` to switch off). The bulk processor does not run OCR.
+- **Out of scope:** legacy `.doc` files and write-back to SharePoint.
 - **Exact originating template:** **NOT VERIFIED**. A top candidate is a similarity ranking, not proven document provenance.
 - **Accuracy:** automated pipeline checks passed on the local test collection; metadata values were manually reviewed on only five sample documents, not the entire collection.
 - **Synthetic tests:** three dummy DOCX files exercise CTSRP, PVA contact-list, and distributor-PVA processing. They are not authentic agreements or faithful completed copies of source templates.
@@ -144,7 +145,7 @@ python -m src.processing.document_pipeline --source sharepoint --library Referen
 python -m src.processing.document_pipeline --source sharepoint --library ReferenceLibrary --include-fields
 ```
 
-Documents are processed in memory; originals are not saved. Results are written to `output/pipeline_runs/` (git-ignored), including a visual `report.html` per run; `python demo/server.py` lists all runs at http://127.0.0.1:8765/runs. Full options, output schema and limitations: [docs/SHAREPOINT_INTEGRATION.md](docs/SHAREPOINT_INTEGRATION.md). Changes to existing code and code origin: [docs/CHANGES_AND_CODE_ORIGIN.md](docs/CHANGES_AND_CODE_ORIGIN.md). OCR option: [docs/OCR_REPO_EVALUATION.md](docs/OCR_REPO_EVALUATION.md).
+Documents are processed in memory; originals are not saved. Scanned PDFs are read with Windows OCR by default (`--no-ocr` to skip); every value taken from OCR text is marked for review. Results are written to `output/pipeline_runs/` (git-ignored), including a visual `report.html` per run. The existing dashboard (`python demo/server.py`, http://127.0.0.1:8765) now has a **data source** selector showing the bulk-processor results or any pipeline run, plus a "Pipeline runs" page. Full options, output schema and limitations: [docs/SHAREPOINT_INTEGRATION.md](docs/SHAREPOINT_INTEGRATION.md). Changes to existing code and code origin: [docs/CHANGES_AND_CODE_ORIGIN.md](docs/CHANGES_AND_CODE_ORIGIN.md). OCR option: [docs/OCR_REPO_EVALUATION.md](docs/OCR_REPO_EVALUATION.md).
 
 ## Release checklist
 

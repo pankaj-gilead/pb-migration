@@ -14,19 +14,19 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 |---|---|---|---|
 | M1 | Certificate authentication (Windows Certificate Store) | ✅ Done | Graph and SharePoint tokens obtained; `Sites.Selected` in SharePoint token |
 | M2 | SharePoint REST access to `<dev-site>` | ✅ Done | Web, lists, libraries, listing, download all HTTP 200 |
-| M3 | In-memory parsing (PDF, DOCX, XLSX, TXT, CSV) | ✅ Done | ReferenceLibrary: 19 processed / 24 OCR-required / 2 unsupported |
+| M3 | In-memory parsing (PDF, DOCX, XLSX, TXT, CSV) | ✅ Done | ReferenceLibrary: 19 processed / 24 OCR-required / 2 unsupported (before OCR) |
 | M4 | Large-library inventory (list-view threshold) | ✅ Done | `SdeaLibrary`: {library files} files listed with ID-range queries |
 | M5 | Integration into `pb-migration` on personal branch | ✅ Done | Branch created locally from `main` (5e683d0), no upstream set |
 | M6 | Unified pipeline: local + SharePoint, same output schema | ✅ Done | `python -m src.processing.document_pipeline` |
 | M7 | Classification vs template matching separated | ✅ Done | `template_match_service.py` |
 | M8 | Field-level metadata with evidence and review status | ✅ Done | `business_metadata.py` (27 fields) |
-| M9 | Automated tests | ✅ Done | 47 pytest tests passing; bulk-processor output unchanged |
+| M9 | Automated tests | ✅ Done | 54 pytest tests passing (one runs real Windows OCR); bulk-processor output unchanged |
 | M10 | Permission metadata | ⛔ Blocked | HTTP 403 reading role assignments with current grant |
 | M11 | <project-site> `Templates Folder` access | ⛔ Blocked | HTTP 403 on site |
-| M12 | OCR for scanned PDFs | 🟡 Feasibility proven | `ocr` repo's Windows OCR read 24/24 scanned PDFs locally; integration awaits approval ([evaluation](./OCR_REPO_EVALUATION.md)) |
+| M12 | OCR for scanned PDFs | ✅ Done | Windows OCR (adapted from `ocr` repo): local 46/48 processed, 0 left needing OCR; Fujisawa 11/11 fields ([details](./OCR_REPO_EVALUATION.md)) |
 | M13 | Verified template provenance & metadata accuracy | 🟡 Partial | Candidates ranked; not verified against genuine known pairs |
 | M14 | Code review, push, pull request | ⬜ Not started | Waiting for your approval — nothing has been pushed |
-| M15 | Frontend for results | ✅ Done | `report.html` per run + "Pipeline runs" page in `python demo/server.py` |
+| M15 | Frontend for results | ✅ Done | Existing repo dashboard (`demo/`) shows any pipeline run via a data-source selector; plus `report.html` per run |
 | M16 | Change log & code origin documented | ✅ Done | [CHANGES_AND_CODE_ORIGIN.md](./CHANGES_AND_CODE_ORIGIN.md) |
 
 ---
@@ -52,7 +52,8 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 - [x] Same parser, classifier, matcher, and extractor as SharePoint mode
 
 ### Processing
-- [x] In-memory parser for PDF/DOCX/XLSX/TXT/CSV; scanned PDFs flagged `ocr_required` — `src/utils/content_parser.py`
+- [x] In-memory parser for PDF/DOCX/XLSX/TXT/CSV — `src/utils/content_parser.py`
+- [x] Scanned PDFs read with Windows OCR (local, batched, in memory); OCR values flagged for review — `src/utils/windows_ocr.py`
 - [x] Existing repository classifier and template matcher reused (no behavior change)
 - [x] Template result: best candidate, alternatives, score, margin, confidence level, evidence, rule set, review flag
 - [x] Business, SDEA, and additional fields with value, source, evidence, method, confidence, review status
@@ -95,7 +96,7 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 1. [ ] Review this branch locally (`git diff main`), then approve push.
 2. [ ] Push `feature/shiva-sharepoint-metadata-extractor` and open a pull request (only after approval).
 3. [ ] Request <project-site> site grant (see Blocked).
-4. [ ] Approve OCR integration using the Windows OCR bridge from the `ocr` repo (local only, no external services) — see [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md).
+4. [x] ~~Approve OCR integration~~ — approved and integrated 17 Dec 2026.
 5. [ ] Ask the SharePoint owner whether the empty files `1257_` and `1259_` in ReferenceLibrary are placeholders that should hold documents.
 5. [ ] Add SDEA model templates and a dedicated SDEA family.
 6. [ ] Remove tracked `__pycache__/` files and decide on confidential PDFs/reports already committed to `main`.

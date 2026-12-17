@@ -40,7 +40,8 @@ tests** are new code written in this session by the AI assistant, following both
 | `src/template_matching/template_match_service.py` | 136 | **New**, reuses repo | Calls repo `classify_text` (rule-based classifier) and `fingerprint_match` (TF-IDF template matcher) |
 | `src/processing/document_pipeline.py` | 365 | **New** | CLI; follows repo's `bulk_processor.py` style and status conventions |
 | `src/processing/html_report.py` | 159 | **New** | Visual style copied from repo's `demo/index.html` |
-| `tests/*.py` | 731 | **New** | 47 tests, synthetic data only |
+| `src/utils/windows_ocr.ps1`, `windows_ocr.py` | 170 | **Adapted** from `rajneesh-gilead/ocr` | Windows OCR calls kept; batching, in-memory rendering and error handling added |
+| `tests/*.py` | 852 | **New** | 54 tests, synthetic data only |
 
 Repository code **reused by calling it, not copied** (1,870 lines across the three modules): `rule_based_family_matcher.py`,
 `template_fingerprint_matcher.py`, `metadata_extractor.py`, `repository/template_repository.json`.
@@ -170,6 +171,23 @@ are unchanged, so the bulk processor still only handles PDF and DOCX.
 `bulk_processor.py`, `pdf_parser.py`, `docx_parser.py`, all `src/processing/*` validators, the template
 repository JSON files, `documents/`, `templates/`, `output/` (tracked files), and `main.py`.
 
+### 3.9 Round 3 — OCR integration and existing dashboard (17 Dec 2026)
+
+| File | Existing? | Change |
+|---|---|---|
+| `src/utils/windows_ocr.ps1` | new | Adapted from `rajneesh-gilead/ocr` `extractors/windows_ocr.ps1`: same Windows OCR calls, but reads **many** page images from stdin in one process and returns a JSON array |
+| `src/utils/windows_ocr.py` | new | Adapted from the same repo's `windows_ocr.py`: renders PDF pages in memory with pypdfium2 (no temp image files), batches 8 pages per PowerShell call, raises `OcrError` instead of crashing |
+| `src/utils/content_parser.py` | new in round 1 | `parse_content(data, ext, ocr_engine=None)`; PDF pages without text are sent to OCR when an engine is given; records `extraction_method`, `ocr_pages`, page-limit and OCR errors |
+| `src/extraction/business_metadata.py` | new in round 1 | `fix_ocr_digits` (e.g. "June IO, 2004" → "June 10, 2004", only inside dates); drops department-prefixed organisations; reads defined-term aliases such as `("Licensing Agreement")`; OCR values downgraded one confidence level and set to `review_required`; related-agreement regex fixed so "…between them dated <date>" keeps the date |
+| `src/processing/document_pipeline.py` | new in round 1 | `--ocr` / `--no-ocr` (default from `PVA_OCR_ENABLED`, on); `extraction_method` column |
+| `config/settings.py` | **existing** | Added `OCR_ENABLED`, `OCR_MAX_PAGES` (100), `OCR_DPI` (300) |
+| `demo/server.py` | **existing** | Added `/api/pipeline-results?run=<name>`: converts a pipeline run into the dashboard's existing row format (`PROCESSED` / `SKIPPED` / `ERROR` plus detailed status) |
+| `demo/index.html` | **existing** | Added a **data source** selector (bulk-processor results or any pipeline run); status pill shows the detailed pipeline status; detail panel adds "Open in SharePoint" and "Open full run report"; SharePoint readiness, OCR panel and sidebar footer now reflect the loaded run instead of fixed text. Bulk-processor view, CSV upload, filters and export are unchanged |
+| `requirements.txt`, `.env.example`, `README.md` | **existing** | `pypdfium2`; OCR settings; OCR scope text |
+
+The bulk processor still does not run OCR, and its output remains identical (re-verified after this
+round: 21/24/0, and the pipeline's family, template and legacy metadata match for all 21 text documents).
+
 ---
 
 ## 4. How to check these claims yourself
@@ -179,5 +197,5 @@ cd %USERPROFILE%\Documents\pb-migration
 git diff main --stat                                   # every file changed
 git diff main -- pva-data-extraction/src/template_matching/rule_based_family_matcher.py
 cd pva-data-extraction
-python -m pytest tests                                 # 47 tests
+python -m pytest tests                                 # 54 tests (one runs real Windows OCR)
 ```

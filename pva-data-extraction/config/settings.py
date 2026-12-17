@@ -72,6 +72,11 @@ MAX_TEXT_CHARS = _int_env("PVA_MAX_TEXT_CHARS", 300000)
 PIPELINE_OUTPUT_FOLDER = Path(os.getenv("PVA_PIPELINE_OUTPUT_FOLDER", str(OUTPUT_FOLDER / "pipeline_runs")))
 PIPELINE_STATE_FILE = Path(os.getenv("PVA_PIPELINE_STATE_FILE", str(PIPELINE_OUTPUT_FOLDER / "processing_state.json")))
 
+# Local OCR for scanned PDFs (Windows built-in OCR engine; nothing leaves this computer).
+OCR_ENABLED = os.getenv("PVA_OCR_ENABLED", "true").strip().lower() in ("1", "true", "yes")
+OCR_MAX_PAGES = _int_env("PVA_OCR_MAX_PAGES", 100)
+OCR_DPI = _int_env("PVA_OCR_DPI", 300)
+
 
 def show_configuration():
     """Print non-sensitive settings for local troubleshooting."""
@@ -89,6 +94,7 @@ def show_configuration():
     print(f"Certificate thumbprint configured: {bool(SHAREPOINT_CERT_THUMBPRINT)}")
     print(f"Pipeline output: {PIPELINE_OUTPUT_FOLDER}")
     print(f"Max file size (MB): {MAX_FILE_MB}")
+    print(f"OCR enabled: {OCR_ENABLED} (max {OCR_MAX_PAGES} pages per document, {OCR_DPI} dpi)")
     print(f"Exact template provenance verified: {EXACT_TEMPLATE_IDENTIFICATION_VERIFIED}")
 
 

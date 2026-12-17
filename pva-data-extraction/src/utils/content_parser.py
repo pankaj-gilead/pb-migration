@@ -8,8 +8,9 @@ produce, so in-memory results stay consistent with bulk_processor:
 - extraction_text:     metadata_extractor.get_document_text()
 - matching_text:       bulk_processor.document_text()
 
-OCR is intentionally not performed. PDFs without a text layer are reported
-as `ocr_required`.
+OCR is optional: when an ocr_engine is passed, PDF pages without a text layer
+are read with Windows OCR (src/utils/windows_ocr.py). Without it, PDFs with no
+text layer are reported as `ocr_required`.
 """
 
 import csv
@@ -45,6 +46,7 @@ class ParsedContent:
     tables: list = field(default_factory=list)
     details: dict = field(default_factory=dict)
     reason: str = ""
+    ocr_used: bool = False
 
     @property
     def has_text(self):
@@ -63,7 +65,7 @@ def _first_line(text):
 
 
 @_parser(".pdf")
-def _parse_pdf(data):
+def _parse_pdf(data, ocr_engine=None):
     from pypdf import PdfReader
 
     try:
@@ -72,33 +74,52 @@ def _parse_pdf(data):
     except Exception as exc:
         raise DocumentParseError(f"Unreadable PDF: {type(exc).__name__}") from exc
 
-    raw = ""
-    page_chars = []
+    page_texts = []
     for page in pages:
         try:
-            page_text = page.extract_text() or ""
+            page_texts.append(page.extract_text() or "")
         except Exception:
-            page_text = ""
-        page_chars.append(len(page_text.strip()))
-        if page_text:
-            raw += page_text + "\n"
+            page_texts.append("")
+    page_chars = [len(t.strip()) for t in page_texts]
+    details = {"page_count": len(pages), "text_pages": sum(1 for c in page_chars if c),
+               "page_text_chars": page_chars, "extraction_method": "embedded_text"}
 
-    text = re.sub(r"\s+", " ", raw)[:MAX_TEXT_CHARS]
-    text_pages = sum(1 for count in page_chars if count)
-    details = {"page_count": len(pages), "text_pages": text_pages, "page_text_chars": page_chars}
-
-    if text_pages == 0:
-        status, reason = STATUS_OCR_REQUIRED, "No text layer on any page"
-    elif len(text.strip()) < MIN_PDF_TEXT_LENGTH:
-        # Existing repository heuristic; may indicate a partially scanned PDF.
-        status, reason = STATUS_INSUFFICIENT_TEXT, f"Less than {MIN_PDF_TEXT_LENGTH} characters of text"
-    else:
-        status, reason = STATUS_OK, ""
+    status, reason, text = _pdf_status(page_texts)
+    if ocr_engine is not None and status in (STATUS_OCR_REQUIRED, STATUS_INSUFFICIENT_TEXT):
+        from config.settings import OCR_MAX_PAGES
+        missing = [i for i, count in enumerate(page_chars) if not count]
+        targets = missing[:OCR_MAX_PAGES]
+        details.update(ocr_pages_attempted=len(targets), ocr_page_limit_reached=len(missing) > len(targets))
+        try:
+            recognized = ocr_engine(data, targets)
+        except Exception as exc:
+            details["ocr_error"] = str(exc)[:200]
+            reason = f"{reason}; OCR failed: {str(exc)[:150]}"
+        else:
+            for index, ocr_text in recognized.items():
+                page_texts[index] = ocr_text
+            details["ocr_pages"] = sorted(i + 1 for i, t in recognized.items() if t.strip())
+            details["extraction_method"] = "windows_ocr" if not details["text_pages"] else "embedded_text+windows_ocr"
+            status, reason, text = _pdf_status(page_texts)
+            if status == STATUS_OCR_REQUIRED:
+                reason = "OCR found no readable text"
 
     return ParsedContent(
         status=status, file_type=".pdf", classification_text=text,
         extraction_text=text, matching_text=text, details=details, reason=reason,
+        ocr_used="windows_ocr" in details["extraction_method"],
     )
+
+
+def _pdf_status(page_texts):
+    raw = "".join(t + "\n" for t in page_texts if t)
+    text = re.sub(r"\s+", " ", raw)[:MAX_TEXT_CHARS]
+    if not any(t.strip() for t in page_texts):
+        return STATUS_OCR_REQUIRED, "No text layer on any page", text
+    if len(text.strip()) < MIN_PDF_TEXT_LENGTH:
+        # Existing repository heuristic; may indicate a partially scanned PDF.
+        return STATUS_INSUFFICIENT_TEXT, f"Less than {MIN_PDF_TEXT_LENGTH} characters of text", text
+    return STATUS_OK, "", text
 
 
 @_parser(".docx")
@@ -221,15 +242,19 @@ def is_supported(extension):
     return extension.lower() in PARSERS
 
 
-def parse_content(data, extension):
-    """Parse document bytes. Never raises for bad input; returns a status instead."""
+def parse_content(data, extension, ocr_engine=None):
+    """Parse document bytes. Never raises for bad input; returns a status instead.
+
+    ocr_engine: optional callable (pdf_bytes, page_indexes) -> {index: text},
+    e.g. src.utils.windows_ocr.ocr_pdf_pages. Used only for PDF pages without text.
+    """
     extension = extension.lower()
     parser = PARSERS.get(extension)
     if parser is None:
         return ParsedContent(status=STATUS_UNSUPPORTED, file_type=extension,
                              reason=f"Unsupported file type: {extension or '(none)'}")
     try:
-        return parser(data)
+        return parser(data, ocr_engine) if extension == ".pdf" else parser(data)
     except DocumentParseError as exc:
         return ParsedContent(status=STATUS_PARSE_ERROR, file_type=extension, reason=str(exc))
     except Exception as exc:

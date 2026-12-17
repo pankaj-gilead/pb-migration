@@ -6,7 +6,7 @@ import os
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit, unquote, quote
+from urllib.parse import urlsplit, unquote, quote, parse_qsl
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO = Path(__file__).resolve().parent
@@ -26,7 +26,9 @@ def list_runs():
     runs = []
     if not PIPELINE_RUNS.is_dir():
         return runs
-    for folder in sorted((p for p in PIPELINE_RUNS.iterdir() if p.is_dir()), reverse=True):
+    folders = [p for p in PIPELINE_RUNS.iterdir() if p.is_dir()]
+    # Folder names are <source>_<YYYYmmdd_HHMMSS>; newest first regardless of source.
+    for folder in sorted(folders, key=lambda p: p.name.split('_', 1)[-1], reverse=True):
         summary = {'name': folder.name, 'has_report': (folder / 'report.html').is_file()}
         try:
             with (folder / 'results.json').open(encoding='utf-8') as handle:
@@ -39,6 +41,72 @@ def list_runs():
             summary['counts'] = {}
         runs.append(summary)
     return runs
+
+
+def run_rows(run_name=None):
+    """Map a pipeline run's results.json into the dashboard's existing row format."""
+    runs = [r for r in list_runs() if r['has_report']]
+    if not runs:
+        return None
+    chosen = next((r for r in runs if r['name'] == run_name), runs[0]) if run_name else runs[0]
+    with (PIPELINE_RUNS / chosen['name'] / 'results.json').open(encoding='utf-8') as handle:
+        report = json.load(handle)
+
+    def text(value):
+        if value is None:
+            return ''
+        if isinstance(value, list):
+            return '; '.join(str(v) for v in value)
+        return str(value)
+
+    rows = []
+    for doc in report.get('documents', []):
+        processing = doc.get('processing') or {}
+        status = processing.get('status', '')
+        meta = {k: (v or {}).get('value') for k, v in (doc.get('business_metadata') or {}).items()}
+        template = doc.get('template_match') or {}
+        file_info = doc.get('file') or {}
+        review = doc.get('review') or {}
+        rows.append({
+            'file_name': file_info.get('file_name', ''),
+            'status': PIPELINE_STATUS_GROUPS.get(status, 'SKIPPED'),
+            'reason': f"{status}: {processing.get('reason')}" if processing.get('reason') else status,
+            'pipeline_status': status,
+            'extraction_method': processing.get('extraction_method', ''),
+            'source': file_info.get('source', ''),
+            'relative_path': file_info.get('relative_path', ''),
+            'location_url': file_info.get('location_url', ''),
+            'document_type': (doc.get('classification') or {}).get('family') or '',
+            'template': '',
+            'template_status': template.get('status', ''),
+            'top_template_candidate': template.get('best_template') or '',
+            'top_candidate_score': text(template.get('score')),
+            'template_confidence': template.get('confidence') or '',
+            'fields_requiring_review': text(review.get('fields_requiring_review')),
+            'agreement_title': text(meta.get('agreement_title')),
+            'type_of_document': text(meta.get('type_of_document')),
+            'third_party_name': text(meta.get('third_party_name')),
+            'effective_date': text(meta.get('effective_date')),
+            'execution_date': text(meta.get('execution_date')),
+            'related_agreement': text(meta.get('related_agreement')),
+            'related_agreement_date': text(meta.get('related_agreement_date')),
+            'version': text(meta.get('agreement_version')),
+            'organization': text(meta.get('organization')),
+            'products': text(meta.get('products')),
+            'territory': text(meta.get('country_territory')),
+            'protocol': text(meta.get('protocol')),
+        })
+    return {'run': chosen, 'rows': rows, 'fields': PIPELINE_FIELDS, 'runs': [r['name'] for r in runs]}
+
+
+PIPELINE_STATUS_GROUPS = {'processed': 'PROCESSED', 'error': 'ERROR', 'parse_error': 'ERROR',
+                          'download_error': 'ERROR', 'access_denied': 'ERROR'}
+PIPELINE_FIELDS = ['file_name', 'status', 'pipeline_status', 'reason', 'extraction_method', 'source',
+                   'relative_path', 'document_type', 'type_of_document', 'template_status',
+                   'top_template_candidate', 'top_candidate_score', 'template_confidence',
+                   'fields_requiring_review', 'agreement_title', 'third_party_name', 'effective_date',
+                   'execution_date', 'related_agreement', 'related_agreement_date', 'version',
+                   'organization', 'products', 'territory', 'protocol']
 
 
 def runs_page():
@@ -114,6 +182,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, (DEMO / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if path in ('/runs', '/runs/'):
             return self.respond(200, runs_page(), 'text/html; charset=utf-8')
+        if path == '/api/pipeline-results':
+            query = dict(parse_qsl(urlsplit(self.path).query))
+            try:
+                payload = run_rows(query.get('run'))
+            except (OSError, ValueError) as exc:
+                return self.respond(500, json.dumps({'error': f'Run unreadable: {type(exc).__name__}'}).encode(),
+                                    'application/json')
+            if payload is None:
+                return self.respond(404, b'{"error":"No pipeline runs yet. Run python -m src.processing.document_pipeline"}',
+                                    'application/json')
+            return self.respond(200, json.dumps(payload, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
         if path.startswith('/runs/'):
             parts = path.split('/')
             if len(parts) != 4 or parts[3] not in RUN_FILES or not parts[2] or parts[2] in ('.', '..'):

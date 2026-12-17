@@ -20,7 +20,7 @@ def write_inputs(root):
 def run_pipeline(tmp_path, *extra):
     out = tmp_path / "out"
     code = main(["--source", "local", "--path", str(tmp_path / "in"), "--output", str(out),
-                 "--state-file", str(tmp_path / "state.json"), *extra])
+                 "--state-file", str(tmp_path / "state.json"), "--no-ocr", *extra])
     run_dir = sorted(out.iterdir())[-1]
     return code, json.loads((run_dir / "results.json").read_text(encoding="utf-8")), run_dir
 

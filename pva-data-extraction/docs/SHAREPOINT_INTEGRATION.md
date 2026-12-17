@@ -126,6 +126,10 @@ python -m src.processing.document_pipeline --source sharepoint --library Referen
 #   --strategy folders                 walk folder endpoints instead of ID ranges
 #   --incremental                      skip files unchanged since the last run
 #   --max-files 10 --max-file-mb 25    limits for trial runs
+#   --no-ocr                           do not OCR scanned PDFs (OCR is on by default)
+
+# Dashboard (existing repo frontend) with a data-source selector and run reports
+python demo/server.py                  # then open http://127.0.0.1:8765
 ```
 
 Results go to `output/pipeline_runs/<source>_<timestamp>/` (`results.json`,
@@ -146,7 +150,7 @@ contains extracted business data.
 
 ## 8. Known limitations
 
-- OCR is out of scope: 24 of 45 ReferenceLibrary (including the Fujisawa SDEA) have no text layer.
+- OCR uses the OCR engine built into Windows (see [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md)). OCR text can contain recognition errors, so every value from OCR text is downgraded one confidence level and marked `review_required`. Handwriting, stamps, and poor scans may still produce no text.
 - Template candidates are unverified; scores are uncalibrated similarity values. In the existing matcher, `business_score` is identical for every template (it only looks at the document) and `structure_score` ignores the document (it only looks at the template), so only text and heading scores actually separate templates.
 - The repository has no SDEA template or `SDEA` family; SDEAs are classified as `PVA_AGREEMENT` and matched against PVA templates.
 - Therapeutic area, active ingredients, and third-party type often rely on reference mappings and are marked `inferred` / `review_required`.

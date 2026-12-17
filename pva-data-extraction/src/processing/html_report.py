@@ -9,8 +9,8 @@ import json
 from html import escape
 
 STATUS_HELP = {
-    "processed": ("ok", "Text extracted, classified, template-matched and metadata extracted."),
-    "ocr_required": ("warn", "PDF has no text layer (scanned/image-only). Needs OCR before extraction."),
+    "processed": ("ok", "Text extracted (embedded or via Windows OCR), classified, template-matched and metadata extracted."),
+    "ocr_required": ("warn", "PDF has no text layer (scanned/image-only) and OCR was off, failed, or found no text."),
     "insufficient_text": ("warn", "PDF has some text but less than the minimum; may be partly scanned."),
     "no_extractable_text": ("warn", "File opened but contained no text."),
     "unsupported_format": ("muted", "File type is not one of PDF, DOCX, XLSX, TXT, CSV (or has no extension)."),
@@ -115,6 +115,9 @@ def render_run_report(run_info, records):
         location += f" / {run_info['library']}"
 
     cards = [("Documents", total, "")]
+    ocr_count = sum(1 for r in records if "windows_ocr" in ((r.get("processing") or {}).get("extraction_method") or ""))
+    if ocr_count:
+        cards.append(("Read with OCR", ocr_count, "warn"))
     for status in ("processed", "ocr_required", "unsupported_format", "parse_error", "error"):
         if counts.get(status):
             cards.append((status.replace("_", " ").capitalize(), counts[status], STATUS_HELP[status][0]))
@@ -142,7 +145,8 @@ def render_run_report(run_info, records):
 <div class="notice"><b>How to read this report.</b> Classification answers "what type of document is this?";
 template matching answers "which known model template is it most similar to?". Template candidates are
 <b>unverified</b> similarity rankings, and confidence levels are rule-based labels, not probabilities.
-Fields marked <i>review_required</i> must be checked against the original document.
+Fields marked <i>review_required</i> must be checked against the original document. Documents read with
+Windows OCR (see <i>extraction method</i>) can contain recognition errors, so all their fields require review.
 Contains confidential extracted data — do not share outside approved channels.</div>
 <div class="cards">{card_html}</div>
 {error_html}

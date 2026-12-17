@@ -20,10 +20,12 @@ import hashlib
 import json
 import sys
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 from config import settings
-from src.extraction.business_metadata import extract_business_metadata, flatten_values, review_summary
+from src.extraction.business_metadata import (extract_business_metadata, fix_ocr_digits, flatten_values,
+                                              review_summary)
 from src.extraction.metadata_extractor import extract_metadata_from_text
 from src.ingestion.local_source import iter_local_documents
 from src.processing.html_report import render_run_report
@@ -33,7 +35,7 @@ from src.utils.content_parser import STATUS_OK, is_supported, parse_content
 SCHEMA_VERSION = "1.0"
 CSV_BASE_COLUMNS = [
     "source", "file_name", "relative_path", "file_extension", "size_bytes", "modified",
-    "document_id", "location_url", "status", "reason", "content_sha256",
+    "document_id", "location_url", "status", "reason", "extraction_method", "content_sha256",
     "document_family", "classification_method", "best_template", "template_status",
     "template_score", "template_confidence", "template_alternatives", "extraction_rule_set",
     "fields_requiring_review", "missing_fields", "permissions_status",
@@ -86,7 +88,7 @@ def new_record(doc):
     }
 
 
-def process_document(doc, repository, max_bytes, seen_hashes):
+def process_document(doc, repository, max_bytes, seen_hashes, ocr_engine=None):
     """Process one document. Never raises; failures become statuses."""
     record = new_record(doc)
     processing = record["processing"]
@@ -120,22 +122,31 @@ def process_document(doc, repository, max_bytes, seen_hashes):
         return record
     seen_hashes[digest] = doc.relative_path
 
-    parsed = parse_content(data, doc.extension)
+    parsed = parse_content(data, doc.extension, ocr_engine=ocr_engine)
     del data  # Release the original document bytes as early as possible.
     processing["parse_details"] = parsed.details
+    processing["extraction_method"] = parsed.details.get("extraction_method", "embedded_text")
     if parsed.status != STATUS_OK:
         processing.update(status=parsed.status, reason=parsed.reason)
         return record
+
+    if parsed.ocr_used:
+        fixed = fix_ocr_digits(parsed.extraction_text)
+        parsed.extraction_text = parsed.classification_text = parsed.matching_text = fixed
+        processing["reason"] = "Text read with Windows OCR; verify values against the original"
 
     try:
         summary, raw_classification = classify(parsed)
         record["classification"] = summary
         record["template_match"] = match_template(parsed, summary["family"], summary["method"], repository)
+        if parsed.ocr_used:
+            record["template_match"]["review_required"] = True
         legacy = extract_metadata_from_text(parsed.extraction_text, raw_classification,
                                             is_docx=doc.extension == ".docx")
         record["legacy_metadata"] = legacy
         fields = extract_business_metadata(parsed.extraction_text, doc.file_name, raw_classification,
-                                           legacy_metadata=legacy, source_metadata=doc.source_metadata)
+                                           legacy_metadata=legacy, source_metadata=doc.source_metadata,
+                                           ocr=parsed.ocr_used)
         record["business_metadata"] = fields
         record["review"] = review_summary(fields)
         record["review"]["template_review_required"] = record["template_match"]["review_required"]
@@ -162,6 +173,7 @@ def csv_row(record):
         "location_url": file_info.get("location_url"),
         "status": processing.get("status"),
         "reason": processing.get("reason"),
+        "extraction_method": processing.get("extraction_method"),
         "content_sha256": processing.get("content_sha256"),
         "document_family": classification.get("family"),
         "classification_method": classification.get("method"),
@@ -282,13 +294,23 @@ def run(args):
     if not args.list_only and repository is None:
         log("Warning: template repository unavailable; template matching will be skipped.")
 
+    ocr_engine = None
+    if args.ocr and not args.list_only:
+        from src.utils import windows_ocr
+        if windows_ocr.is_available():
+            ocr_engine = partial(windows_ocr.ocr_pdf_pages, dpi=settings.OCR_DPI)
+            log(f"OCR: enabled (Windows built-in OCR, up to {settings.OCR_MAX_PAGES} pages per PDF)")
+        else:
+            log("OCR: requested but Windows OCR is not available on this computer; scanned PDFs stay ocr_required")
+    run_info["ocr_enabled"] = ocr_engine is not None
+
     state_file = Path(args.state_file) if args.state_file else settings.PIPELINE_STATE_FILE
     all_state = load_state(state_file) if args.incremental else {}
     state = all_state.setdefault(state_key, {})
 
     records, seen_hashes = [], {}
     try:
-        with partial_path.open("a", encoding="utf-8") as partial:
+        with partial_path.open("a", encoding="utf-8") as partial_file:
             for index, doc in enumerate(documents, 1):
                 if args.max_files and index > args.max_files:
                     break
@@ -302,7 +324,7 @@ def run(args):
                     record["processing"].update(status="skipped_unchanged",
                                                 reason=f"Unchanged since {previous.get('processed_at')}")
                 else:
-                    record = process_document(doc, repository, max_bytes, seen_hashes)
+                    record = process_document(doc, repository, max_bytes, seen_hashes, ocr_engine)
                     if args.incremental:
                         state[doc.document_id] = {
                             "change_key": doc.change_key,
@@ -311,8 +333,8 @@ def run(args):
                             "processed_at": utc_now().isoformat(),
                         }
                 records.append(record)
-                partial.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
-                partial.flush()
+                partial_file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+                partial_file.flush()
                 log(f"[{index}] {record['processing']['status']}: {doc.relative_path}")
     except Exception as exc:
         # e.g. access denied or throttling during enumeration; keep partial results.
@@ -352,6 +374,9 @@ def build_parser():
     parser.add_argument("--max-files", type=int, default=0, help="Stop after N documents (0 = no limit)")
     parser.add_argument("--max-file-mb", type=int, default=settings.MAX_FILE_MB)
     parser.add_argument("--incremental", action="store_true", help="Skip documents unchanged since last run")
+    parser.add_argument("--ocr", dest="ocr", action="store_true", default=settings.OCR_ENABLED,
+                        help="Read scanned PDF pages with Windows OCR (default: PVA_OCR_ENABLED, on)")
+    parser.add_argument("--no-ocr", dest="ocr", action="store_false", help="Do not run OCR")
     parser.add_argument("--state-file", help="Incremental state file path")
     parser.add_argument("--output", help="Output folder (default: output/pipeline_runs)")
     return parser

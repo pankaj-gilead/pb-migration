@@ -3,7 +3,7 @@
 Repository: `https://github.com/rajneesh-gilead/ocr` (branch `main`, commit `41b1b4a`), cloned read-only to
 `%USERPROFILE%\Documents\ocr`. Nothing in that repository was modified.
 
-**Verdict: yes, part of it can be used.** The Windows OCR bridge (`extractors/windows_ocr.py` +
+**Verdict: yes, part of it can be used — and it is now integrated (section 3).** The Windows OCR bridge (`extractors/windows_ocr.py` +
 `windows_ocr.ps1`) works on this machine, needs no new installs, sends nothing outside the computer,
 and recovered readable text from all 24 scanned PDFs that the pipeline currently marks `ocr_required`.
 The rest of the repository is not needed.
@@ -57,7 +57,34 @@ was processed in full; the other 23 on their first 2 pages. The OCR text was the
 | Protocol | Not identified | empty | ✅ |
 | Service line | Pharmacovigilance / Drug Safety | Pharmacovigilance / Drug Safety | ✅ |
 
-## 3. Recommendation
+## 3. Integrated (17 Dec 2026)
+
+Approved and integrated as `src/utils/windows_ocr.py` + `windows_ocr.ps1`; on by default in
+`document_pipeline` (`--no-ocr` to switch off). Changes compared with the original repo code:
+
+- Pages rendered in memory with pypdfium2; no temporary image files.
+- 8 pages per PowerShell call instead of one process per page: **0.6 s/page instead of 1.6 s/page**.
+- Only pages without a text layer are OCR'd; up to 100 pages per PDF (`PVA_OCR_MAX_PAGES`).
+- Failures are recorded per document (`ocr_required` + reason) and never stop the run.
+- Date look-alike correction ("June IO, 2004" → "June 10, 2004"), department-name filtering, and
+  defined-term aliases fixed the two Fujisawa misses listed above.
+- Every value read from OCR text is one confidence level lower and `review_required`.
+
+### Results after integration (local `documents/`, 48 files, 5 min 28 s)
+
+| Status | Before OCR | With OCR |
+|---|---:|---:|
+| processed | 22 | **46** |
+| ocr_required | 24 | **0** |
+| unsupported_format (empty `1257_`, `1259_`) | 2 | 2 |
+
+OCR documents: 4 CTSRP agreements, 20 PVA/SDEA agreements; template confidence 7 medium, 17 low.
+Fujisawa SDEA: **all 11 reference fields correct** (related agreement date 2004-06-10, effective date
+correctly empty, nature of relationship "Licensing" from the defined term).
+
+Original recommendation, kept for reference:
+
+## 4. Recommendation (original)
 
 Integrate only the Windows OCR bridge, as an **optional** step in the existing pipeline:
 

@@ -174,24 +174,65 @@ def _dedupe_dates(candidates):
     return output
 
 
+_OCR_DIGITS = str.maketrans({"I": "1", "l": "1", "|": "1", "O": "0", "o": "0"})
+
+
+def fix_ocr_digits(text):
+    """Correct letters OCR commonly reads instead of digits, only inside dates.
+
+    e.g. "June IO, 2004" -> "June 10, 2004", "1O March 2008" -> "10 March 2008".
+    Tokens must contain at least one real digit or match a month/year pattern,
+    so ordinary words are not changed.
+    """
+    def repair(match):
+        return match.group(1) + match.group(2).translate(_OCR_DIGITS) + match.group(3)
+
+    text = re.sub(r"(\b" + MONTHS + r"\.?\s+)([0-9IlO|]{1,2})(,?\s+\d{4}\b)", repair, text)
+    text = re.sub(r"(\b)([0-9IlO|]{1,2})((?:st|nd|rd|th)?\s+" + MONTHS + r"\.?,?\s+\d{4}\b)",
+                  lambda m: repair(m) if any(c.isdigit() for c in m.group(2)) or len(m.group(2)) == 2
+                  else m.group(0), text)
+    return text
+
+
+def _drop_department_prefixes(organizations):
+    """Remove entries like 'Global Drug Safety, Gilead Sciences, Inc' when the
+    company itself ('Gilead Sciences, Inc') is also in the list."""
+    keys = [o.casefold() for o in organizations]
+    return [org for org, key in zip(organizations, keys)
+            if not any(other != key and key.endswith(", " + other) for other in keys)]
+
+
+def _apply_ocr_review(fields):
+    """Values read from OCR text can contain recognition errors: lower confidence one
+    level and require review for every non-missing field."""
+    lower = {"high": "medium", "medium": "low", "low": "low"}
+    for data in fields.values():
+        if data.get("value") is None:
+            continue
+        data["confidence"] = lower.get(data.get("confidence"), data.get("confidence"))
+        data["review_status"] = "review_required"
+        data["source"] = f"{data.get('source')} (OCR)" if data.get("source") == "document_text" else data.get("source")
+    return fields
+
+
 # --------------------------------------------------------- field rules
 
 def _related_agreement(text):
-    pattern = (r"((?:First\s+)?(?:Amended\s+and\s+Restated|Amended\s*&\s*Restated|License|Licen[cs]ing|"
-               r"Distribution|Supply|Collaboration|Co-Promotion|Master\s+Services|Development)"
-               r"(?:\s+[A-Za-z&]+){0,4}?\s+Agreement)"
-               r"(?:\s*\([^)]{0,80}\))?(?:\s+(?:between|by and between)[^.;]{0,120}?)?"
-               r"(?:\s*,?\s*(?:dated|effective|entered\s+into\s+on|executed\s+on)\s+(?:as\s+of\s+)?(" + DATE + r"))?")
-    best = None
-    for match in re.finditer(pattern, text, re.IGNORECASE):
-        title = _clean(match.group(1))
-        if re.search(r"SAFETY\s+DATA\s+EXCHANGE|PHARMACOVIGILANCE", title, re.IGNORECASE):
-            continue
-        candidate = (title, match.group(2), _evidence(text, match.start(), match.end()))
-        if candidate[1]:
-            return candidate
-        best = best or candidate
-    return best or (None, None, None)
+    title_part = (r"((?:First\s+)?(?:Amended\s+and\s+Restated|Amended\s*&\s*Restated|License|Licen[cs]ing|"
+                  r"Distribution|Supply|Collaboration|Co-Promotion|Master\s+Services|Development)"
+                  r"(?:\s+[A-Za-z&]+){0,4}?\s+Agreement)"
+                  r"(?:\s*\([^)]{0,80}\))?(?:\s+(?:between|by and between)[^.;]{0,120}?)?")
+    date_part = (r"\s*,?\s*(?:dated|effective|entered\s+into\s+on|executed\s+on)\s+(?:as\s+of\s+)?(" + DATE + r")")
+    alias_part = r"(?:\s*\(\s*[\"“”']?([A-Za-z][A-Za-z &\-]{2,60}?)[\"“”']?\s*\))?"
+    # Prefer a reference that carries a date; an optional date group would let the
+    # regex stop early and miss "... between them dated <date>".
+    for pattern in (title_part + date_part + alias_part, title_part + r"()" + alias_part):
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            title = _clean(match.group(1))
+            if re.search(r"SAFETY\s+DATA\s+EXCHANGE|PHARMACOVIGILANCE", title, re.IGNORECASE):
+                continue
+            return title, match.group(2) or None, _evidence(text, match.start(), match.end()), match.group(3)
+    return None, None, None, None
 
 
 def _organizations(text):
@@ -233,9 +274,15 @@ def _snippets(text, pattern, limit):
 
 
 def extract_business_metadata(text, file_name, classification, legacy_metadata=None,
-                              source_metadata=None):
-    """Return {field_name: field_dict} for all FIELD_GROUPS fields."""
+                              source_metadata=None, ocr=False):
+    """Return {field_name: field_dict} for all FIELD_GROUPS fields.
+
+    ocr=True: text came from OCR; date look-alike characters are corrected and
+    every extracted value is downgraded one confidence level and sent to review.
+    """
     text = text or ""
+    if ocr:
+        text = fix_ocr_digits(text)
     legacy_metadata = legacy_metadata or {}
     source_metadata = source_metadata or {}
     family = (classification or {}).get("family")
@@ -285,9 +332,10 @@ def extract_business_metadata(text, file_name, classification, legacy_metadata=N
                                             "filename", stem, "filename_pattern", "low")
 
     # Related / main business agreement ------------------------------------
-    rel_title, rel_date_raw, rel_evidence = _related_agreement(text)
+    rel_title, rel_date_raw, rel_evidence, rel_alias = _related_agreement(text)
     fields["related_agreement"] = field(rel_title, "explicit", "document_text", rel_evidence,
-                                        "related_agreement_pattern", "medium")
+                                        "related_agreement_pattern", "medium",
+                                        note=f'Referred to as "{rel_alias}"' if rel_alias else None)
     rel_date_iso = normalize_date(rel_date_raw)
     fields["related_agreement_date"] = field(rel_date_iso or rel_date_raw, "explicit", "document_text",
                                              rel_evidence, "related_agreement_pattern", "medium")
@@ -346,6 +394,7 @@ def extract_business_metadata(text, file_name, classification, legacy_metadata=N
 
     # Parties ---------------------------------------------------------------
     orgs, org_method, org_type, org_conf = _organizations(text)
+    orgs = _drop_department_prefixes(orgs)
     org_evidence = "; ".join(filter(None, (_evidence_for(text, o) for o in orgs[:3]))) or None
     fields["organization"] = field(orgs, org_type, "document_text", org_evidence, org_method, org_conf)
     fields["agreement_parties"] = field(orgs, org_type, "document_text", org_evidence, org_method, org_conf)
@@ -420,7 +469,7 @@ def extract_business_metadata(text, file_name, classification, legacy_metadata=N
             role = "Distributor"
         elif family and family.startswith("CTSRP") and re.search(r"\bCRO\b", text):
             role = "Contract Research Organization (CRO)"
-        elif rel_title and re.search(r"LICEN", rel_title, re.IGNORECASE):
+        elif re.search(r"LICEN", f"{rel_title or ''} {rel_alias or ''}", re.IGNORECASE):
             role = "Licensing Partner"
         fields["third_party_type"] = field(role, "inferred", "document_text", _evidence_for(text, role),
                                            "role_keywords", "low")
@@ -433,7 +482,7 @@ def extract_business_metadata(text, file_name, classification, legacy_metadata=N
         fields["nature_of_relationship"] = field(value, "explicit", "document_text", evidence, "labelled_fields", "high")
     else:
         nature = None
-        basis = (rel_title or "").upper()
+        basis = f"{rel_title or ''} {rel_alias or ''}".upper()
         for keyword, label in RELATIONSHIP_KEYWORDS:
             if keyword in basis:
                 nature = label
@@ -507,7 +556,7 @@ def extract_business_metadata(text, file_name, classification, legacy_metadata=N
     for group in FIELD_GROUPS.values():
         for name in group:
             ordered[name] = fields.get(name, field())
-    return ordered
+    return _apply_ocr_review(ordered) if ocr else ordered
 
 
 def flatten_values(fields):
