@@ -138,9 +138,6 @@ def process_document(doc, repository, max_bytes, seen_hashes, ocr_engine=None):
     try:
         summary, raw_classification = classify(parsed)
         record["classification"] = summary
-        record["template_match"] = match_template(parsed, summary["family"], summary["method"], repository)
-        if parsed.ocr_used:
-            record["template_match"]["review_required"] = True
         legacy = extract_metadata_from_text(parsed.extraction_text, raw_classification,
                                             is_docx=doc.extension == ".docx")
         record["legacy_metadata"] = legacy
@@ -148,6 +145,11 @@ def process_document(doc, repository, max_bytes, seen_hashes, ocr_engine=None):
                                            legacy_metadata=legacy, source_metadata=doc.source_metadata,
                                            ocr=parsed.ocr_used)
         record["business_metadata"] = fields
+        # The document type decides whether any model template can apply (e.g. no SDEA template exists).
+        record["template_match"] = match_template(parsed, summary["family"], summary["method"], repository,
+                                                  document_type=fields["type_of_document"]["value"])
+        if parsed.ocr_used:
+            record["template_match"]["review_required"] = True
         record["review"] = review_summary(fields)
         record["review"]["template_review_required"] = record["template_match"]["review_required"]
         processing["status"] = "processed"

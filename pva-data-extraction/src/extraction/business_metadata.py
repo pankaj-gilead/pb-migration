@@ -121,7 +121,7 @@ def normalize_date(raw):
     value = re.sub(r"\bSept\b", "Sep", value, flags=re.IGNORECASE)
     value = re.sub(r"(?<=\d)(?=[A-Za-z])|(?<=[A-Za-z])(?=\d)", " ", value)
     value = _clean(value.replace(",", " ").replace(".", " "))
-    for fmt in ("%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y", "%Y-%m-%d"):
+    for fmt in ("%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y", "%Y-%m-%d", "%d %b %y", "%d %B %y"):
         try:
             return datetime.strptime(value, fmt).date().isoformat()
         except ValueError:
@@ -348,8 +348,11 @@ def extract_business_metadata(text, file_name, classification, legacy_metadata=N
                                   r"effective\s+as\s+of|shall\s+(?:become|be)\s+effective(?:\s+on)?)")
     labelled_eff, labelled_eff_evidence = _labelled(text, ["Effective Date of Agreement", "Effective Date"])
     candidates = []
-    if labelled_eff and re.search(DATE, labelled_eff, re.IGNORECASE):
-        candidates.append((re.search(DATE, labelled_eff, re.IGNORECASE).group(0), labelled_eff_evidence))
+    # The date must start the labelled value: in flattened PDF/OCR text the "line" can run on into
+    # e.g. "Supersedes: ... Agreement 17 December 2007", which is not the effective date.
+    labelled_date = re.match(r"\s*(" + DATE + r")", labelled_eff or "", re.IGNORECASE)
+    if labelled_date:
+        candidates.append((labelled_date.group(1), labelled_eff_evidence))
     candidates.extend(effective)
     rejected_note = None
     legacy_eff = legacy_metadata.get("effective_date") or legacy.extract_effective_date(text)

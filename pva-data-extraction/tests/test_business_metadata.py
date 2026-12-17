@@ -89,6 +89,16 @@ def test_multiple_products_and_organizations():
     assert fields["therapeutic_area"]["value_type"] == "inferred"
 
 
+def test_superseded_agreement_date_is_not_taken_as_effective_date():
+    # OCR lost the year after "17 March"; the next date on the flattened line belongs to the
+    # superseded agreement and must not become the effective date.
+    text = ("Effective Date of Agreement: 17 March Version Number: 3.0 Supersedes: "
+            "Safety Data Exchange Agreement 17 December 2007")
+    effective = extract(text, "130_Aspen SDEA for TDF TDV effect 17Mar08.pdf")["effective_date"]
+    assert effective["value"] != "2007-12-17"
+    assert effective["value"] == "2008-03-17" and effective["source"] == "filename"
+
+
 def test_conflicting_effective_dates_require_review():
     text = "Effective Date: 01 May 2007\nThis agreement is effective as of 30 October 2007."
     effective = extract(text)["effective_date"]

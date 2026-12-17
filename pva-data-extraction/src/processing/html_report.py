@@ -77,7 +77,7 @@ function rows(){const q=$('q').value.toLowerCase(),st=$('status').value;
  $('count').textContent=`Showing ${list.length} of ${docs.length} documents. Click a row for full details.`;
  $('rows').innerHTML=list.map(([d,i])=>{const c=d.classification||{},t=d.template_match||{},r=d.review||{};
   return `<tr class="row" data-i="${i}"><td class="fname">${esc(d.file.relative_path||d.file.file_name)}</td><td>${pill(d.processing.status)}</td>
-  <td>${fmt(c.family)}</td><td>${fmt(t.best_template)}</td><td>${t.confidence?`<span class="pill ${t.confidence==='high'?'ok':t.confidence==='medium'?'warn':'muted'}">${esc(t.confidence)}</span>`:'—'}</td>
+  <td>${fmt(c.family)}</td><td>${t.best_template?esc(t.best_template):t.status?`<span class="small">${esc(t.status)}</span>`:'—'}</td><td>${t.confidence?`<span class="pill ${t.confidence==='high'?'ok':t.confidence==='medium'?'warn':'muted'}">${esc(t.confidence)}</span>`:'—'}</td>
   <td>${r.fields_requiring_review?r.fields_requiring_review.length:'—'}</td><td class="ev">${esc(d.processing.reason||'')}</td></tr>`}).join('')||'<tr><td colspan="7" class="small">No documents match.</td></tr>';}
 function detail(i){const d=docs[i],f=d.file,p=d.processing,c=d.classification,t=d.template_match,b=d.business_metadata;
  document.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));const tr=document.querySelector(`tr[data-i="${i}"]`);if(tr)tr.classList.add('sel');
@@ -88,7 +88,7 @@ function detail(i){const d=docs[i],f=d.file,p=d.processing,c=d.classification,t=
  if(p.parse_details&&Object.keys(p.parse_details).length){const pd=Object.assign({},p.parse_details);delete pd.page_text_chars;h+='<h3>Parsing</h3>'+kv(pd);}
  if(d.permissions&&d.permissions.status)h+='<h3>Permissions</h3>'+kv({status:d.permissions.status,inherited:d.permissions.inherited,note:d.permissions.note});
  if(c)h+='<h3>1. Classification — what type of document is this?</h3>'+kv({family:c.family,method:c.method,rule_score:c.rule_score,matched_terms:c.matched_terms});
- if(t){h+='<h3>2. Template matching — which known template is most similar?</h3>'+kv({status:t.status,best_template:t.best_template,score:t.score,score_margin:t.score_margin,confidence:t.confidence,review_required:t.review_required,extraction_rule_set:t.extraction_rule_set,alternatives:(t.alternatives||[]).map(a=>`${a.template} (${a.score})`)});
+ if(t){const cand=a=>`${a.template} (match ${a.match_score}; repository ${a.repository_score})`;h+='<h3>2. Template matching — which known template is most similar?</h3>'+(t.note?`<p class="small"><b>Note:</b> ${esc(t.note)}</p>`:'')+kv({status:t.status,best_template:t.best_template,match_score:t.score,score_margin:t.score_margin,confidence:t.confidence,review_required:t.review_required,extraction_rule_set:t.extraction_rule_set,alternatives:(t.alternatives||[]).map(cand),closest_reference_templates:(t.closest_reference_templates||[]).map(cand),ranking:t.ranking});
   if(t.evidence&&t.evidence.matched_headings&&t.evidence.matched_headings.length)h+=`<p class="small"><b>Matched headings:</b> ${t.evidence.matched_headings.map(esc).join(' · ')}</p>`;}
  if(b){h+='<h3>3. Extracted metadata</h3>';
   for(const [title,names] of groups){h+=`<h3 style="margin-top:12px">${esc(title)}</h3><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Field</th><th>Value</th><th>Type</th><th>Confidence</th><th>Review</th><th>Source / method</th><th>Evidence</th></tr></thead><tbody>`+

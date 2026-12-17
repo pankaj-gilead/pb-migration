@@ -1,6 +1,6 @@
-# Code Origin and Changes to Existing Code
+﻿# Code Origin and Changes to Existing Code
 
-Branch: `feature/shiva-sharepoint-metadata-extractor` · Compared against `main` (commit `5e683d0`)
+Branch: `feature/shiva-sharepoint-metadata-extractor` Â· Compared against `main` (commit `5e683d0`)
 
 This page answers three questions:
 
@@ -18,7 +18,7 @@ This page answers three questions:
 | `pb-migration` repository | `https://github.com/pankaj-gilead/pb-migration` | README, `config/`, all parsers, classifier, template matchers, metadata extractor, bulk processor, test runner, demo dashboard, template repository (16 model templates), Git history and branches |
 | `ocr` repository | `https://github.com/rajneesh-gilead/ocr` | All extractors, Windows OCR bridge, config, requirements, sample output and log. See [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md) |
 
-Key findings from the analysis are in [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md), sections 1–3.
+Key findings from the analysis are in [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md), sections 1â€“3.
 
 ---
 
@@ -31,7 +31,7 @@ tests** are new code written in this session by the AI assistant, following both
 | File (new unless noted) | Lines | Origin | Detail |
 |---|---:|---|---|
 | `src/sharepoint/windows_cert_signer.ps1` | 94 | **Copied** from validator | `windows_cert_signer.ps1`; signing logic unchanged, only `-StorePath` parameter added |
-| `src/sharepoint/auth.py` | 120 | **Adapted** from validator | `windows_cert_validator.py` → token request flow kept; hardcoded thumbprint removed; token cache, expiry and safe error messages added |
+| `src/sharepoint/auth.py` | 120 | **Adapted** from validator | `windows_cert_validator.py` â†’ token request flow kept; hardcoded thumbprint removed; token cache, expiry and safe error messages added |
 | `src/sharepoint/client.py` | 302 | **Adapted** from validator + new | Retry, pagination, file download and permission reading patterns from `sharepoint_metadata_extractor.py` and `inventory_sharepoint_paginated.py`; ID-range enumeration, threshold detection, 401 refresh and HTTP 400 fallback are **new** |
 | `src/sharepoint/sp_reader.py` (existing placeholder) | 118 | **New** | Repo file was an empty stub |
 | `src/utils/content_parser.py` | 237 | **Adapted** from both | PDF/XLSX/TXT/CSV handling and limits from validator's `sharepoint_metadata_extractor.py`; text shapes copied from repo's `pdf_parser.py`, `docx_parser.py`, `metadata_extractor.get_document_text` so results match |
@@ -87,7 +87,7 @@ def classify_text(text, title_hint=None):  # NEW - same logic, no file access
 
 ### 3.2 `src/extraction/metadata_extractor.py`
 
-**Why:** same reason — extraction needed to work on text in memory.
+**Why:** same reason â€” extraction needed to work on text in memory.
 
 ```python
 # BEFORE
@@ -143,11 +143,11 @@ def fingerprint_match(document_text, family, top_n=10, repository=None):
 |---|---|---|
 | `SHAREPOINT_ENABLED` | hardcoded `False` | `PVA_SHAREPOINT_ENABLED` env var, default `False` |
 | `SHAREPOINT_SITE_URL`, `SHAREPOINT_LIBRARY` | env vars | unchanged |
-| New | — | `SHAREPOINT_FOLDER`, `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SHAREPOINT_CERT_THUMBPRINT`, `SHAREPOINT_CERT_STORE`, page size, ID window, retries, timeout |
-| New | — | `PIPELINE_SUPPORTED_EXTENSIONS`, `MAX_FILE_MB`, `MAX_TEXT_CHARS`, `PIPELINE_OUTPUT_FOLDER`, `PIPELINE_STATE_FILE` |
-| New | — | Optional `.env` loading (only if `python-dotenv` is installed); `show_configuration()` prints the new non-sensitive settings |
+| New | â€” | `SHAREPOINT_FOLDER`, `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SHAREPOINT_CERT_THUMBPRINT`, `SHAREPOINT_CERT_STORE`, page size, ID window, retries, timeout |
+| New | â€” | `PIPELINE_SUPPORTED_EXTENSIONS`, `MAX_FILE_MB`, `MAX_TEXT_CHARS`, `PIPELINE_OUTPUT_FOLDER`, `PIPELINE_STATE_FILE` |
+| New | â€” | Optional `.env` loading (only if `python-dotenv` is installed); `show_configuration()` prints the new non-sensitive settings |
 
-Existing settings (`DOCUMENT_FOLDER`, `OUTPUT_FOLDER`, `SUPPORTED_EXTENSIONS`, `MIN_PDF_TEXT_LENGTH`, …)
+Existing settings (`DOCUMENT_FOLDER`, `OUTPUT_FOLDER`, `SUPPORTED_EXTENSIONS`, `MIN_PDF_TEXT_LENGTH`, â€¦)
 are unchanged, so the bulk processor still only handles PDF and DOCX.
 
 ### 3.6 `demo/server.py` and `demo/index.html`
@@ -171,14 +171,14 @@ are unchanged, so the bulk processor still only handles PDF and DOCX.
 `bulk_processor.py`, `pdf_parser.py`, `docx_parser.py`, all `src/processing/*` validators, the template
 repository JSON files, `documents/`, `templates/`, `output/` (tracked files), and `main.py`.
 
-### 3.9 Round 3 — OCR integration and existing dashboard (17 Dec 2026)
+### 3.9 Round 3 â€” OCR integration and existing dashboard (17 Dec 2026)
 
 | File | Existing? | Change |
 |---|---|---|
 | `src/utils/windows_ocr.ps1` | new | Adapted from `rajneesh-gilead/ocr` `extractors/windows_ocr.ps1`: same Windows OCR calls, but reads **many** page images from stdin in one process and returns a JSON array |
 | `src/utils/windows_ocr.py` | new | Adapted from the same repo's `windows_ocr.py`: renders PDF pages in memory with pypdfium2 (no temp image files), batches 8 pages per PowerShell call, raises `OcrError` instead of crashing |
 | `src/utils/content_parser.py` | new in round 1 | `parse_content(data, ext, ocr_engine=None)`; PDF pages without text are sent to OCR when an engine is given; records `extraction_method`, `ocr_pages`, page-limit and OCR errors |
-| `src/extraction/business_metadata.py` | new in round 1 | `fix_ocr_digits` (e.g. "June IO, 2004" → "June 10, 2004", only inside dates); drops department-prefixed organisations; reads defined-term aliases such as `("Licensing Agreement")`; OCR values downgraded one confidence level and set to `review_required`; related-agreement regex fixed so "…between them dated <date>" keeps the date |
+| `src/extraction/business_metadata.py` | new in round 1 | `fix_ocr_digits` (e.g. "June IO, 2004" â†’ "June 10, 2004", only inside dates); drops department-prefixed organisations; reads defined-term aliases such as `("Licensing Agreement")`; OCR values downgraded one confidence level and set to `review_required`; related-agreement regex fixed so "â€¦between them dated <date>" keeps the date |
 | `src/processing/document_pipeline.py` | new in round 1 | `--ocr` / `--no-ocr` (default from `PVA_OCR_ENABLED`, on); `extraction_method` column |
 | `config/settings.py` | **existing** | Added `OCR_ENABLED`, `OCR_MAX_PAGES` (100), `OCR_DPI` (300) |
 | `demo/server.py` | **existing** | Added `/api/pipeline-results?run=<name>`: converts a pipeline run into the dashboard's existing row format (`PROCESSED` / `SKIPPED` / `ERROR` plus detailed status) |
@@ -187,6 +187,45 @@ repository JSON files, `documents/`, `templates/`, `output/` (tracked files), an
 
 The bulk processor still does not run OCR, and its output remains identical (re-verified after this
 round: 21/24/0, and the pipeline's family, template and legacy metadata match for all 21 text documents).
+
+### 3.10 Round 4 â€” template matching corrected (17 Dec 2026)
+
+**Problem reported:** many documents were matched to the wrong template after OCR was added.
+
+**Cause (OCR was not the cause):** OCR made 24 more documents reach the matcher, which exposed two existing issues:
+
+1. The repository matcher's final score (`fingerprint_match`) includes two parts that never compare the
+   document with the template. `business_score` is the same for every template; `structure_score`
+   depends only on the template (Non-Distributor PVA model 1.0, others 0.5). This fixed bonus could
+   outrank the real text similarity. Example: `1258_LF Asia Group-Thailand PVA` (a distributor
+   agreement) is textually closer to the Distributor model (0.121 vs 0.091) but was given Non-Distributor.
+2. There is **no SDEA model template** in the repository. 20 of the 24 OCR'd files and 6 text files are
+   SDEAs (titles confirmed), so they were forced onto whichever PVA template was closest.
+
+OCR quality was checked separately: about 91 % of OCR words are clean dictionary-style words, better than one
+embedded-text PDF (35 %, compressed spacing). Some decorative headers contain noise (e.g. "Iqumjer").
+
+**Fix** (in `template_match_service.py` only; the repository matcher is not edited):
+
+| Change | Effect |
+|---|---|
+| Rank by `0.75 Ã— text_score + 0.25 Ã— heading_score` (document-vs-template evidence only) | Template-only bonus no longer decides the winner; repository score still shown as `repository_score` |
+| Document type checked before matching | SDEAs, agreement summaries and termination documents get `NO_TEMPLATE_FOR_DOCUMENT_TYPE`, no template name, and `closest_reference_templates` for reference |
+| Margin below 0.02 | `AMBIGUOUS_CANDIDATES` |
+| `document_pipeline.py` | Business metadata now extracted before matching so the document type is known |
+| Report and dashboard | Show the template status, note and reference templates |
+
+**Result (local `documents/`, 46 processed):** 13 unverified candidates (6 medium, 7 low confidence plus 2 ambiguous),
+24 `NO_TEMPLATE_FOR_DOCUMENT_TYPE`, 6 `NO_FAMILY_TEMPLATES` (SDEA contact lists), 1 unclassified.
+`1258_LF Asia` now matches the Distributor model; `sample_agreement10` now matches the Abbreviated PVA model.
+
+**Intentional difference:** the existing bulk processor (and the dashboard's "Bulk processor results" view)
+still uses the repository's original ranking, so its template column can differ from pipeline runs.
+
+**Extraction bug found while checking the dashboard:** in flattened PDF/OCR text a labelled value such as
+"Effective Date of Agreement: 17 March â€¦ Supersedes: Safety Data Exchange Agreement 17 December 2007" runs on to
+the superseded agreement's date. The effective date is now only taken when the date *starts* the labelled value;
+otherwise the next rules (and finally the file name, e.g. `17Mar08` â†’ 2008-03-17, now also parsed) apply.
 
 ---
 
@@ -197,5 +236,6 @@ cd %USERPROFILE%\Documents\pb-migration
 git diff main --stat                                   # every file changed
 git diff main -- pva-data-extraction/src/template_matching/rule_based_family_matcher.py
 cd pva-data-extraction
-python -m pytest tests                                 # 54 tests (one runs real Windows OCR)
+python -m pytest tests                                 # 58 tests (one runs real Windows OCR)
 ```
+

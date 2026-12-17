@@ -82,6 +82,8 @@ def run_rows(run_name=None):
             'top_template_candidate': template.get('best_template') or '',
             'top_candidate_score': text(template.get('score')),
             'template_confidence': template.get('confidence') or '',
+            'template_note': template.get('note') or '',
+            'closest_reference_templates': text([c.get('template') for c in template.get('closest_reference_templates') or []]),
             'fields_requiring_review': text(review.get('fields_requiring_review')),
             'agreement_title': text(meta.get('agreement_title')),
             'type_of_document': text(meta.get('type_of_document')),
@@ -103,7 +105,8 @@ PIPELINE_STATUS_GROUPS = {'processed': 'PROCESSED', 'error': 'ERROR', 'parse_err
                           'download_error': 'ERROR', 'access_denied': 'ERROR'}
 PIPELINE_FIELDS = ['file_name', 'status', 'pipeline_status', 'reason', 'extraction_method', 'source',
                    'relative_path', 'document_type', 'type_of_document', 'template_status',
-                   'top_template_candidate', 'top_candidate_score', 'template_confidence',
+                   'top_template_candidate', 'top_candidate_score', 'template_confidence', 'template_note',
+                   'closest_reference_templates',
                    'fields_requiring_review', 'agreement_title', 'third_party_name', 'effective_date',
                    'execution_date', 'related_agreement', 'related_agreement_date', 'version',
                    'organization', 'products', 'territory', 'protocol']

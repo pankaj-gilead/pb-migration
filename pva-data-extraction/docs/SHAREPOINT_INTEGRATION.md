@@ -151,8 +151,8 @@ contains extracted business data.
 ## 8. Known limitations
 
 - OCR uses the OCR engine built into Windows (see [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md)). OCR text can contain recognition errors, so every value from OCR text is downgraded one confidence level and marked `review_required`. Handwriting, stamps, and poor scans may still produce no text.
-- Template candidates are unverified; scores are uncalibrated similarity values. In the existing matcher, `business_score` is identical for every template (it only looks at the document) and `structure_score` ignores the document (it only looks at the template), so only text and heading scores actually separate templates.
-- The repository has no SDEA template or `SDEA` family; SDEAs are classified as `PVA_AGREEMENT` and matched against PVA templates.
+- Template candidates are unverified; scores are uncalibrated similarity values. In the existing matcher, `business_score` is identical for every template (it only looks at the document) and `structure_score` ignores the document (it only looks at the template). The pipeline therefore ranks by text and heading scores only (see [CHANGES_AND_CODE_ORIGIN.md](./CHANGES_AND_CODE_ORIGIN.md) §3.10); the bulk processor still uses the original ranking.
+- The repository has no SDEA template or `SDEA` family; SDEAs are classified as `PVA_AGREEMENT` and reported as `NO_TEMPLATE_FOR_DOCUMENT_TYPE` with the closest PVA templates listed for reference only.
 - Therapeutic area, active ingredients, and third-party type often rely on reference mappings and are marked `inferred` / `review_required`.
 - Permission metadata needs a broader grant than `Sites.Selected` Read.
 - Legacy `.doc` files are not supported.
