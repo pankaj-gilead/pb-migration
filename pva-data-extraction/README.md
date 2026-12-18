@@ -157,3 +157,16 @@ Documents are processed in memory; originals are not saved. To match the SDEA do
 - [ ] Broaden metadata accuracy review if required for production.
 - [x] Test SharePoint read-only ingestion (`<dev-site>`; <project-site> still returns HTTP 403).
 - [ ] Review handling of sensitive document data and generated reports.
+
+## Full run on all registered documents (one command)
+
+`run_register_extraction.ps1` starts the dashboard and then processes every document listed in the register
+(read-only SharePoint, in memory, OCR on, incremental so it can be resumed). Settings come from `.env`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_register_extraction.ps1            # all registered documents
+powershell -ExecutionPolicy Bypass -File .\run_register_extraction.ps1 -MaxFiles 20   # trial run
+```
+
+While it runs, the dashboard shows progress and refreshes every 30 seconds. If the run stops, run the same
+command again; documents already processed are skipped.

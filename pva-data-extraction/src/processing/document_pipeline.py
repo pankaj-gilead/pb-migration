@@ -323,14 +323,24 @@ def run(args):
     run_info["ocr_enabled"] = ocr_engine is not None
 
     register_index = None
+    expected = None
     if args.register:
         try:
             register_index = RegisterIndex(load_register(args.register))
             run_info["register"] = Path(args.register).name
             log(f"Register: {len(register_index.by_id)} documents loaded from {Path(args.register).name}")
+            if args.register_only:
+                expected = len(register_index.by_id)
+                run_info["register_only"] = True
+                run_info["expected_documents"] = expected
         except Exception as exc:
             run_info["errors"].append(f"Register unavailable: {type(exc).__name__}: {str(exc)[:200]}")
             log(f"Register unavailable: {type(exc).__name__}: {str(exc)[:200]}")
+    elif args.register_only:
+        log("--register-only needs --register (or PVA_DOCUMENT_REGISTER)")
+        write_reports(run_dir, run_info, [])
+        return 2
+    (run_dir / "run_info.json").write_text(json.dumps(run_info, indent=2, default=str), encoding="utf-8")
 
     state_file = Path(args.state_file) if args.state_file else settings.PIPELINE_STATE_FILE
     all_state = load_state(state_file) if args.incremental else {}
@@ -339,7 +349,14 @@ def run(args):
     records, seen_hashes = [], {}
     try:
         with partial_path.open("a", encoding="utf-8") as partial_file:
-            for index, doc in enumerate(documents, 1):
+            index = 0
+            for doc in documents:
+                if register_index is not None and args.register_only and \
+                        register_index.lookup(doc.file_name)["status"] in ("NOT_IN_REGISTER",
+                                                                           "NO_DOCUMENT_ID_IN_FILE_NAME"):
+                    run_info["skipped_not_in_register"] = run_info.get("skipped_not_in_register", 0) + 1
+                    continue
+                index += 1
                 if args.max_files and index > args.max_files:
                     break
                 previous = state.get(doc.document_id)
@@ -365,7 +382,8 @@ def run(args):
                     attach_register(record, register_index.lookup(doc.file_name))
                 partial_file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
                 partial_file.flush()
-                log(f"[{index}] {record['processing']['status']}: {doc.relative_path}")
+                log(f"[{index}{'/' + str(expected) if expected else ''}] {record['processing']['status']}: "
+                    f"{doc.relative_path}")
     except Exception as exc:
         # e.g. access denied or throttling during enumeration; keep partial results.
         run_info["errors"].append(f"{type(exc).__name__}: {str(exc)[:400]}")
@@ -410,6 +428,8 @@ def build_parser():
     parser.add_argument("--register", default=str(settings.DOCUMENT_REGISTER_FILE or "") or None,
                         help="Document register .xlsx/.csv (DocumentID, Name, DocumentType); "
                              "attaches register data and checks document type (default: PVA_DOCUMENT_REGISTER)")
+    parser.add_argument("--register-only", action="store_true",
+                        help="Process only files whose DocumentID is in the register (skipped before download)")
     parser.add_argument("--state-file", help="Incremental state file path")
     parser.add_argument("--output", help="Output folder (default: output/pipeline_runs)")
     return parser

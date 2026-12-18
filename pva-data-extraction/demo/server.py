@@ -29,28 +29,57 @@ def list_runs():
     folders = [p for p in PIPELINE_RUNS.iterdir() if p.is_dir()]
     # Folder names are <source>_<YYYYmmdd_HHMMSS>; newest first regardless of source.
     for folder in sorted(folders, key=lambda p: p.name.split('_', 1)[-1], reverse=True):
-        summary = {'name': folder.name, 'has_report': (folder / 'report.html').is_file()}
+        summary = {'name': folder.name, 'has_report': (folder / 'report.html').is_file(), 'in_progress': False}
         try:
-            with (folder / 'results.json').open(encoding='utf-8') as handle:
-                run = json.load(handle).get('run', {})
+            if (folder / 'results.json').is_file():
+                with (folder / 'results.json').open(encoding='utf-8') as handle:
+                    run = json.load(handle).get('run', {})
+            elif (folder / 'run_info.json').is_file():
+                # Run still in progress: count documents written so far to results.partial.jsonl.
+                run = json.loads((folder / 'run_info.json').read_text(encoding='utf-8'))
+                docs = read_partial(folder)
+                counts = {}
+                for doc in docs:
+                    status = (doc.get('processing') or {}).get('status', '')
+                    counts[status] = counts.get(status, 0) + 1
+                run.update(status_counts=counts, document_count=len(docs))
+                summary['in_progress'] = True
+            else:
+                raise ValueError('no run data')
             summary.update(source=run.get('source'), started=run.get('started_at_utc', '')[:19],
                            location=run.get('site_url') or run.get('root') or '', library=run.get('library') or '',
                            counts=run.get('status_counts') or {}, total=run.get('document_count', 0),
-                           errors=len(run.get('errors') or []))
+                           expected=run.get('expected_documents'), errors=len(run.get('errors') or []))
         except (OSError, ValueError):
             summary['counts'] = {}
         runs.append(summary)
     return runs
 
 
+def read_partial(folder):
+    docs = []
+    path = folder / 'results.partial.jsonl'
+    if path.is_file():
+        with path.open(encoding='utf-8') as handle:
+            for line in handle:
+                try:
+                    docs.append(json.loads(line))
+                except ValueError:
+                    pass  # line still being written
+    return docs
+
+
 def run_rows(run_name=None):
-    """Map a pipeline run's results.json into the dashboard's existing row format."""
-    runs = [r for r in list_runs() if r['has_report']]
+    """Map a pipeline run (finished or in progress) into the dashboard's existing row format."""
+    runs = [r for r in list_runs() if r['has_report'] or r['in_progress']]
     if not runs:
         return None
     chosen = next((r for r in runs if r['name'] == run_name), runs[0]) if run_name else runs[0]
-    with (PIPELINE_RUNS / chosen['name'] / 'results.json').open(encoding='utf-8') as handle:
-        report = json.load(handle)
+    if chosen['in_progress']:
+        report = {'documents': read_partial(PIPELINE_RUNS / chosen['name'])}
+    else:
+        with (PIPELINE_RUNS / chosen['name'] / 'results.json').open(encoding='utf-8') as handle:
+            report = json.load(handle)
 
     def text(value):
         if value is None:
@@ -122,10 +151,12 @@ def runs_page():
     for run in list_runs():
         counts = ', '.join(f'{escape(k)}: {v}' for k, v in sorted(run.get('counts', {}).items())) or '—'
         link = (f'<a class="btn" href="/runs/{quote(run["name"])}/report.html">Open report</a> '
-                f'<a class="btn" href="/runs/{quote(run["name"])}/results.csv">CSV</a>') if run['has_report'] else 'No report'
+                f'<a class="btn" href="/runs/{quote(run["name"])}/results.csv">CSV</a>') if run['has_report'] \
+            else ('<b>In progress</b> — open the overview dashboard to watch it' if run.get('in_progress') else 'No report')
+        total = f'{run.get("total", 0)} / {run["expected"]}' if run.get('expected') else run.get('total', 0)
         rows.append(f'<tr><td><b>{escape(run["name"])}</b><br><small>{escape(run.get("started") or "")} UTC</small></td>'
                     f'<td>{escape(run.get("source") or "")}</td><td>{escape(run.get("location") or "")}'
-                    f'<br><small>{escape(run.get("library") or "")}</small></td><td>{run.get("total", 0)}</td>'
+                    f'<br><small>{escape(run.get("library") or "")}</small></td><td>{total}</td>'
                     f'<td>{counts}</td><td>{run.get("errors", 0)}</td><td>{link}</td></tr>')
     body = ''.join(rows) or ('<tr><td colspan="7">No runs yet. Run: python -m src.processing.document_pipeline '
                              '--source local --path documents</td></tr>')
