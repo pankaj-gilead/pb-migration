@@ -6,7 +6,8 @@ pdf2image
 pytesseract
 pillow
 pymupdf
-
+pytesseract 
+Pillow
 
 # Preliminary runtime dependencies based on available pipeline scripts.
 # Verify against actual imports in src/utils/pdf_parser.py and

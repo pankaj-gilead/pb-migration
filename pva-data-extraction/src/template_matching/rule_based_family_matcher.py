@@ -43,6 +43,12 @@ FAMILY_RULES = {
         "SAFETY DATA EXCHANGE AGREEMENT": 10,
         "SDEA CONTACT LIST": 15
     },
+    "SDEA_AGREEMENT": {
+    "SAFETY DATA EXCHANGE AGREEMENT": 15,
+    "SAFETY DATA EXCHANGE": 8,
+    "SDEA": 5,
+    "SAFETY MANAGEMENT": 4,
+},
 
     "CTSRP_AGREEMENT": {
         "CLINICAL TRIAL SAFETY REPORTING": 10,
@@ -177,6 +183,8 @@ def detect_title_family(text, title_hint=None):
                 return "PVA_CONTACT_LIST", [title_hint]
         if has("CLINICAL TRIAL SAFETY REPORTING PROCEDURE") or has("SAFETY REPORTING PROCEDURE"):
             return "CTSRP_AGREEMENT", [title_hint]
+        if has("SAFETY DATA EXCHANGE AGREEMENT"):
+            return "SDEA_AGREEMENT", [title_hint]
         if has("PHARMACOVIGILANCE AGREEMENT"):
             return "PVA_AGREEMENT", [title_hint]
         if has("ALLOCATED COUNTRY RESPONSIBILITY"):
@@ -217,8 +225,11 @@ def detect_title_family(text, title_hint=None):
         return "WORK_ORDER", ["WORK ORDER"]
     if contains("CLINICAL TRIAL SAFETY REPORTING") or contains("SAFETY REPORTING PROCEDURE"):
         return "CTSRP_AGREEMENT", ["CLINICAL TRIAL SAFETY REPORTING"]
-    if contains("PHARMACOVIGILANCE AGREEMENT") or contains("SAFETY DATA EXCHANGE AGREEMENT"):
-        return "PVA_AGREEMENT", ["PHARMACOVIGILANCE / SAFETY AGREEMENT"]
+    if contains("SAFETY DATA EXCHANGE AGREEMENT"):
+        return "SDEA_AGREEMENT", ["SAFETY DATA EXCHANGE AGREEMENT"]
+
+    if contains("PHARMACOVIGILANCE AGREEMENT"):
+        return "PVA_AGREEMENT", ["PHARMACOVIGILANCE AGREEMENT"]
     return None, []
 
 
@@ -262,11 +273,10 @@ def calculate_rule_scores(text):
 # Main Classifier
 # =====================================================
 
-def classify_document(document_path):
+def classify_document(document_path, text=None):
 
-    text = get_document_text(
-        document_path
-    )
+    if text is None:
+        text = get_document_text(document_path)
 
     normalized_text = normalize_text(text)
 
