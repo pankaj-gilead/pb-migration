@@ -170,3 +170,16 @@ powershell -ExecutionPolicy Bypass -File .\run_register_extraction.ps1 -MaxFiles
 
 While it runs, the dashboard shows progress and refreshes every 30 seconds. If the run stops, run the same
 command again; documents already processed are skipped.
+
+## Dashboard pages
+
+Start with `python demo/server.py` and open http://127.0.0.1:8765
+
+| Page | Shows |
+|---|---|
+| `/` Overview | Status counts, document families, document table; choose the bulk-processor results or any pipeline run |
+| `/document` Document journey | Every pipeline step for one document, what happened and why, with the full stored record |
+| `/fields` Field extraction | Which fields were extracted from which document, counts per file, link to template placeholders |
+| `/data-model` Data structures | What is stored per document and per template, and how they are compared |
+| `/runs` Pipeline runs | All runs with links to their HTML report and CSV |
+| `/architecture` Architecture | Workflow, component, data-model and status diagrams |

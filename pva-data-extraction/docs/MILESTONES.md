@@ -20,7 +20,7 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 | M6 | Unified pipeline: local + SharePoint, same output schema | ✅ Done | `python -m src.processing.document_pipeline` |
 | M7 | Classification vs template matching separated | ✅ Done | `template_match_service.py` |
 | M8 | Field-level metadata with evidence and review status | ✅ Done | `business_metadata.py` (27 fields) |
-| M9 | Automated tests | ✅ Done | 64 pytest tests passing (one runs real Windows OCR); bulk-processor output unchanged |
+| M9 | Automated tests | ✅ Done | 65 pytest tests passing (one runs real Windows OCR); bulk-processor output unchanged |
 | M10 | Permission metadata | ⛔ Blocked | HTTP 403 reading role assignments with current grant |
 | M11 | <project-site> `Templates Folder` access | ⛔ Blocked | HTTP 403 on site |
 | M12 | OCR for scanned PDFs | ✅ Done | Windows OCR (adapted from `ocr` repo): local 46/48 processed, 0 left needing OCR; Fujisawa 11/11 fields ([details](./OCR_REPO_EVALUATION.md)) |
@@ -31,6 +31,8 @@ Technical details: [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md)
 | M17 | Validator sync: SDEA register matching | ✅ Done | Ported `match_excel_sharepoint.py`; {register rows}/{register rows} register rows matched live, identical to validator; {unregistered files} SharePoint files not in Active register |
 | M18 | Classifier accuracy vs register | 🟡 Issues found | Register sample of 60 files: 5 consistent, 6 mismatch (e-mails, memos, an MPTL labelled PVA agreement) |
 | M19 | Field extraction screen | ✅ Done | Dashboard `/fields`: field coverage, fields extracted per document, document × field grid, per-field evidence and linked template placeholder; works on runs in progress |
+| M21 | Full run on all registered documents | ✅ Done | 3,370 documents in 63 min, no errors: 2,106 processed (229 OCR), 668 too little text, 466 unsupported (mostly .msg e-mails), 130 duplicates |
+| M22 | Document journey and data structures pages | ✅ Done | Dashboard `/document` (every step for every document, with explanations) and `/data-model` (document and template data structures, how they are compared) |
 | M20 | Architecture diagrams | ✅ Done | [architecture.html](./architecture.html) (dashboard `/architecture`): source projects, workflow, components, sequence, data model and tables, status lifecycle (Mermaid, works offline) |
 
 ---

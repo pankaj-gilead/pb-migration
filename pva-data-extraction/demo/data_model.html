@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data structures | DocFlow</title>
+<link rel="stylesheet" href="/static/docflow.css">
+</head>
+<body><div class="shell">
+<aside class="side"><div class="brand"><div class="logo">D</div>DocFlow</div>
+<a class="nav" href="/">▦ &nbsp;Overview dashboard</a><a class="nav" href="/document">⇢ &nbsp;Document journey</a>
+<a class="nav" href="/fields">▤ &nbsp;Field extraction</a><a class="nav on" href="/data-model">⌗ &nbsp;Data structures</a>
+<a class="nav" href="/runs">☰ &nbsp;Pipeline runs</a><a class="nav" href="/architecture">⧉ &nbsp;Architecture</a></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">Backend data · documents and templates</div><h1>Data structures</h1>
+<p class="sub">What the pipeline stores for every document (from the PDF) and for every model template, and how the two are compared</p></div>
+<div class="tools"><select id="run" aria-label="Pipeline run"></select></div></header>
+
+<section class="panel"><h2>The two sides of the data</h2>
+<div class="flow">
+<div class="box"><h3 style="margin-top:0">From each document (PDF, DOCX…)</h3>
+<p>Built during the run, one record per file, in <code>output/pipeline_runs/&lt;run&gt;/results.json</code>.</p>
+<ul><li><b>File details</b> from SharePoint (name, size, dates, authors, URL)</li><li><b>Text</b> per page (embedded or OCR) — used in memory, not stored</li>
+<li><b>Classification</b>: document family and evidence</li><li><b>27 metadata fields</b>, each with value and evidence</li><li><b>Template match</b> and <b>template field links</b></li><li><b>Register entry</b> and type check</li></ul></div>
+<div class="arrow" aria-hidden="true">⇄</div>
+<div class="box"><h3 style="margin-top:0">From each model template (Word)</h3>
+<p>Built once from the model documents, stored in <code>repository/template_repository.json</code> (<span id="tplCount">16</span> templates).</p>
+<ul><li><b>Template type</b> (family it belongs to)</li><li><b>Headings</b> (section titles)</li><li><b>Placeholders</b>: fill-in instructions such as "Insert Name of CRO"</li>
+<li><b>Keywords</b> and <b>fingerprint text</b> (the template's characteristic wording)</li><li>Paragraph and table counts</li></ul></div></div>
+<h3>How they meet</h3>
+<div class="wrap"><table><thead><tr><th>Document side</th><th>compared with</th><th>Template side</th><th>Result</th></tr></thead><tbody id="compare"></tbody></table></div></section>
+
+<section class="panel" id="docStructure"><h2>Document record — what is stored per document</h2>
+<p class="small" id="exampleNote">Loading an example document…</p>
+<div class="wrap"><table><thead><tr><th>Part / field</th><th>Type</th><th>Meaning</th><th>Example from this run</th></tr></thead><tbody id="docRows"></tbody></table></div>
+<h3>Inside one metadata field</h3>
+<p class="small">Every one of the 27 fields in <code>business_metadata</code> has the same shape:</p>
+<div class="wrap"><table><thead><tr><th>Key</th><th>Meaning</th><th>Possible values</th><th>Example</th></tr></thead><tbody id="fieldRows"></tbody></table></div></section>
+
+<section class="panel"><h2>Template record — what is stored per model template</h2>
+<div class="wrap"><table><thead><tr><th>Key</th><th>Type</th><th>Meaning</th><th>Used for</th></tr></thead><tbody>
+<tr><td><code>template_name</code>, <code>file_name</code></td><td>text</td><td>Name and Word file of the model document</td><td>Shown as the matched template</td></tr>
+<tr><td><code>template_type</code></td><td>text</td><td>Family (PVA_AGREEMENT, CTSRP_AGREEMENT, MPTL…)</td><td>Only templates of the document's family are compared</td></tr>
+<tr><td><code>headings</code></td><td>list</td><td>Section headings of the template</td><td>Heading overlap (25 % of the match score)</td></tr>
+<tr><td><code>fingerprint_text</code></td><td>text</td><td>The template's characteristic wording</td><td>Text similarity (75 % of the match score)</td></tr>
+<tr><td><code>placeholders</code></td><td>list</td><td>Fill-in instructions, e.g. "Add protocol number here"</td><td>Linking extracted fields to template fields</td></tr>
+<tr><td><code>keywords</code></td><td>list</td><td>Distinctive phrases</td><td>Reported only (not used in the new ranking)</td></tr>
+<tr><td><code>paragraph_count</code>, <code>table_count</code></td><td>number</td><td>Size of the template</td><td>Used only by the repository's old score (structure bonus), which is no longer used for ranking</td></tr>
+</tbody></table></div>
+<h3>All model templates</h3>
+<p class="small">Click a template to see its headings, placeholders (with the fields that can fill them), keywords and fingerprint text.</p>
+<div id="templates"></div></section>
+
+<section class="panel"><h2>Field → template placeholder keyword table</h2>
+<p class="small">A field is linked to the shortest placeholder of the matched template that contains one of its keywords (first keyword that matches wins).</p>
+<div class="wrap"><table><thead><tr><th>Field</th><th>Keywords looked for in placeholders</th></tr></thead><tbody id="keywords"></tbody></table></div>
+<h3>Document types without a model template</h3><div class="wrap"><table><tbody id="notpl"></tbody></table></div></section>
+</main></div>
+<script src="/static/data_model.js"></script>
+</body></html>

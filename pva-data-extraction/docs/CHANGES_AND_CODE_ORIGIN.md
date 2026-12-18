@@ -236,7 +236,7 @@ cd %USERPROFILE%\Documents\pb-migration
 git diff main --stat                                   # every file changed
 git diff main -- pva-data-extraction/src/template_matching/rule_based_family_matcher.py
 cd pva-data-extraction
-python -m pytest tests                                 # 64 tests (one runs real Windows OCR)
+python -m pytest tests                                 # 65 tests (one runs real Windows OCR)
 ```
 
 
@@ -297,3 +297,27 @@ Checked against the live full run (1,011 of 3,370 documents at the time): 643 do
 12.6 of 27 fields extracted on average, 52 % of linked template fields filled. Two wrong links found during
 the check (therapeutic area -> "indication" instruction; organization -> a long conditional instruction)
 were fixed by tightening the keywords and preferring the shortest placeholder.
+
+
+---
+
+## 7. Round 8 - document journey, data structures, dashboard fixes (18 Dec 2026)
+
+**Problem reported:** the Field extraction and Architecture pages did not work.
+**Cause:** the dashboard on port 8765 was started at 15:55, before those pages were added (16:14), so it did not
+have them; it also stopped responding because every request re-read the growing 26-35 MB results file.
+
+| File | Existing? | Change |
+|---|---|---|
+| `demo/server.py` | **existing** | Caches parsed run files by size and modification time (requests now under 0.1 s instead of re-reading 35 MB); new routes `/document`, `/data-model`, `/static/<file>`, `/api/document`, `/api/templates`; row index for linking |
+| `demo/document.html`, `demo/static/journey.js` | new | Document journey: 10 steps (source, register, download checks, text/OCR with characters per page, classification with score per family, metadata with evidence, template matching with all candidates and the formula, template fields filled with the template's headings and placeholders, register cross-check, saved). Each step explains what it does and what happened; steps not reached say why. Quick jump to example documents; full JSON record |
+| `demo/data_model.html`, `demo/static/data_model.js` | new | Data structures: document record (19 parts) and field object (9 keys) with real example values; template record keys; all 16 templates with headings, placeholders and the fields that can fill them, keywords, fingerprint text, documents matched; how document data is compared with template data; field-placeholder keyword table |
+| `demo/static/docflow.css` | new | Shared style for the new pages |
+| `demo/index.html`, `demo/fields.html`, `docs/architecture.html` | existing / new | Navigation to the new pages; "Open document journey" links |
+| `src/utils/content_parser.py` | new in round 1 | Bug fix: a PDF was labelled `embedded_text+windows_ocr` even when no page needed OCR (every page already had some text). Now only labelled OCR when OCR produced text, so such documents are no longer treated as OCR documents |
+| `tests/test_ocr.py` | new in round 3 | Test for the label fix |
+
+**Full run on the register (3,370 documents, 63 minutes, no errors):** processed 2,106 (229 with OCR),
+insufficient_text 668, unsupported_format 466 (427 .msg, 35 .eml, 2 .doc, 2 without extension), duplicate_content 130.
+Template status: 1,721 unverified candidate, 167 ambiguous, 140 no template for document type, 29 no family templates,
+49 unclassified. Register type check: 1,364 consistent, 700 mismatch, 42 not comparable.

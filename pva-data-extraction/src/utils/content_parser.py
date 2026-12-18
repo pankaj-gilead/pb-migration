@@ -99,7 +99,8 @@ def _parse_pdf(data, ocr_engine=None):
             for index, ocr_text in recognized.items():
                 page_texts[index] = ocr_text
             details["ocr_pages"] = sorted(i + 1 for i, t in recognized.items() if t.strip())
-            details["extraction_method"] = "windows_ocr" if not details["text_pages"] else "embedded_text+windows_ocr"
+            if details["ocr_pages"]:  # Only label as OCR when OCR actually produced text.
+                details["extraction_method"] = "windows_ocr" if not details["text_pages"] else "embedded_text+windows_ocr"
             status, reason, text = _pdf_status(page_texts)
             if status == STATUS_OCR_REQUIRED:
                 reason = "OCR found no readable text"

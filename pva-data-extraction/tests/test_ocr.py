@@ -66,6 +66,17 @@ def test_ocr_failure_or_empty_result_keeps_ocr_required():
 
     parsed = parse_content(make_blank_pdf(), ".pdf", ocr_engine=lambda d, p: {i: "" for i in p})
     assert parsed.status == "ocr_required" and parsed.reason == "OCR found no readable text"
+    assert not parsed.ocr_used and parsed.details["extraction_method"] == "embedded_text"
+
+
+def test_short_text_pdf_is_not_labelled_as_ocr():
+    from tests.conftest import make_text_pdf
+    calls = []
+    parsed = parse_content(make_text_pdf(["Short e-mail notification"]), ".pdf",
+                           ocr_engine=lambda d, p: calls.append(list(p)) or {})
+    assert parsed.status == "insufficient_text"
+    assert calls == [[]] and not parsed.ocr_used
+    assert parsed.details["extraction_method"] == "embedded_text"
 
 
 def test_ocr_page_limit_is_respected(monkeypatch):

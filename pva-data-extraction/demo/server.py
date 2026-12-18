@@ -26,6 +26,42 @@ from src.template_matching.template_field_map import (extraction_summary, map_fi
                                                       template_for_record)
 
 _REPOSITORY_CACHE = {}
+_FILE_CACHE = {}
+_RESULT_CACHE = {}
+
+
+def cached_json(path):
+    """Parse a JSON file once; re-read only when its size or modification time changes."""
+    stat = path.stat()
+    key = (stat.st_mtime_ns, stat.st_size)
+    hit = _FILE_CACHE.get(path)
+    if hit and hit[0] == key:
+        return hit[1]
+    with path.open(encoding='utf-8') as handle:
+        data = json.load(handle)
+    _FILE_CACHE[path] = (key, data)
+    return data
+
+
+def cached_partial(folder):
+    path = folder / 'results.partial.jsonl'
+    if not path.is_file():
+        return []
+    stat = path.stat()
+    key = (stat.st_mtime_ns, stat.st_size)
+    hit = _FILE_CACHE.get(path)
+    if hit and hit[0] == key:
+        return hit[1]
+    docs = read_partial(folder)
+    _FILE_CACHE[path] = (key, docs)
+    return docs
+
+
+def run_version(chosen):
+    folder = PIPELINE_RUNS / chosen['name']
+    path = folder / ('results.partial.jsonl' if chosen['in_progress'] else 'results.json')
+    stat = path.stat()
+    return (chosen['name'], stat.st_mtime_ns, stat.st_size)
 
 
 def template_repository():
@@ -41,9 +77,8 @@ def template_repository():
 def load_run(runs, run_name):
     chosen = next((r for r in runs if r['name'] == run_name), runs[0]) if run_name else runs[0]
     if chosen['in_progress']:
-        return chosen, {'documents': read_partial(PIPELINE_RUNS / chosen['name'])}
-    with (PIPELINE_RUNS / chosen['name'] / 'results.json').open(encoding='utf-8') as handle:
-        return chosen, json.load(handle)
+        return chosen, {'documents': cached_partial(PIPELINE_RUNS / chosen['name'])}
+    return chosen, cached_json(PIPELINE_RUNS / chosen['name'] / 'results.json')
 
 
 def field_mapping(doc):
@@ -67,6 +102,9 @@ def field_results(run_name=None):
     if not runs:
         return None
     chosen, report = load_run(runs, run_name)
+    key = ('fields',) + run_version(chosen)
+    if key in _RESULT_CACHE:
+        return dict(_RESULT_CACHE[key], run=chosen, runs=[r['name'] for r in runs])
     field_names, docs, stats = [], [], {}
     for index, doc in enumerate(report.get('documents', [])):
         fields = doc.get('business_metadata') or {}
@@ -97,9 +135,88 @@ def field_results(run_name=None):
                      'method': (doc.get('processing') or {}).get('extraction_method', ''),
                      'family': (doc.get('classification') or {}).get('family') or '',
                      'template': template.get('best_template') or '', 'template_status': template.get('status') or '',
+                     'register_check': (doc.get('register') or {}).get('document_type_check') or '',
                      'summary': summary, 'cells': cells})
+    _RESULT_CACHE[key] = {'fields': field_names, 'field_stats': stats, 'documents': docs}
     return {'run': chosen, 'runs': [r['name'] for r in runs], 'fields': field_names, 'field_stats': stats,
             'documents': docs}
+
+
+def template_summary(template, matched_headings=None):
+    """Template repository entry, trimmed for display."""
+    if not template:
+        return None
+    from src.template_matching.template_field_map import FIELD_PLACEHOLDER_KEYWORDS
+    placeholders = [p for p in template.get('placeholders', []) if isinstance(p, str)]
+    linkable = {}
+    for p in placeholders:
+        low = p.casefold()
+        fields = sorted({f for f, kws in FIELD_PLACEHOLDER_KEYWORDS.items() if any(k in low for k in kws)})
+        if fields:
+            linkable[p] = fields
+    matched = set(matched_headings or [])
+    return {
+        'file_name': template.get('file_name'), 'template_name': template.get('template_name'),
+        'template_type': template.get('template_type'), 'paragraph_count': template.get('paragraph_count'),
+        'table_count': template.get('table_count'),
+        'headings': [{'text': h, 'found_in_document': h in matched} for h in template.get('headings', [])],
+        'placeholders': [{'text': p, 'can_link_fields': linkable.get(p, [])} for p in placeholders],
+        'keywords_count': len(template.get('keywords', [])), 'keywords_sample': template.get('keywords', [])[:25],
+        'fingerprint_chars': len(template.get('fingerprint_text', '') or ''),
+        'fingerprint_excerpt': (template.get('fingerprint_text', '') or '')[:1200],
+    }
+
+
+def document_journey(run_name, index):
+    """Everything recorded for one document, plus its matched template, for the journey page."""
+    runs = [r for r in list_runs() if r['has_report'] or r['in_progress']]
+    if not runs:
+        return None
+    chosen, report = load_run(runs, run_name)
+    documents = report.get('documents', [])
+    if not 0 <= index < len(documents):
+        return None
+    doc = documents[index]
+    mapping, summary = field_mapping(doc)
+    repository = template_repository() or []
+    match = doc.get('template_match') or {}
+    family = (doc.get('classification') or {}).get('family')
+    best = template_for_record(doc, repository)
+    return {
+        'run': chosen, 'index': index, 'count': len(documents), 'record': doc,
+        'template_links': mapping, 'extraction_summary': summary,
+        'matched_template': template_summary(best, (match.get('evidence') or {}).get('matched_headings')),
+        'family_templates': [t.get('file_name') for t in repository if family and t.get('template_type') == family],
+    }
+
+
+def templates_overview(run_name=None):
+    """All model templates with structure counts and how often the chosen run matched each."""
+    repository = template_repository() or []
+    matched, scores = {}, {}
+    runs = [r for r in list_runs() if r['has_report'] or r['in_progress']]
+    chosen = None
+    if runs:
+        chosen, report = load_run(runs, run_name)
+        for doc in report.get('documents', []):
+            t = (doc.get('template_match') or {})
+            if t.get('best_template'):
+                matched[t['best_template']] = matched.get(t['best_template'], 0) + 1
+                scores.setdefault(t['best_template'], []).append(float(t.get('score') or 0))
+    out = []
+    for t in repository:
+        s = template_summary(t)
+        name = t.get('file_name')
+        s.update(documents_matched=matched.get(name, 0),
+                 average_match_score=round(sum(scores[name]) / len(scores[name]), 3) if name in scores else None)
+        out.append(s)
+    from src.template_matching.template_field_map import FIELD_PLACEHOLDER_KEYWORDS
+    from src.template_matching.template_match_service import (EXTRACTION_RULE_SETS, DOCUMENT_TYPES_WITHOUT_TEMPLATES,
+                                                              TEXT_WEIGHT, HEADING_WEIGHT)
+    return {'run': chosen, 'runs': [r['name'] for r in runs], 'templates': out,
+            'field_keywords': FIELD_PLACEHOLDER_KEYWORDS, 'rule_sets': EXTRACTION_RULE_SETS,
+            'types_without_templates': DOCUMENT_TYPES_WITHOUT_TEMPLATES,
+            'weights': {'text': TEXT_WEIGHT, 'heading': HEADING_WEIGHT}}
 
 
 def field_detail(run_name, index):
@@ -139,12 +256,11 @@ def list_runs():
         summary = {'name': folder.name, 'has_report': (folder / 'report.html').is_file(), 'in_progress': False}
         try:
             if (folder / 'results.json').is_file():
-                with (folder / 'results.json').open(encoding='utf-8') as handle:
-                    run = json.load(handle).get('run', {})
+                run = cached_json(folder / 'results.json').get('run', {})
             elif (folder / 'run_info.json').is_file():
                 # Run still in progress: count documents written so far to results.partial.jsonl.
-                run = json.loads((folder / 'run_info.json').read_text(encoding='utf-8'))
-                docs = read_partial(folder)
+                run = dict(cached_json(folder / 'run_info.json'))
+                docs = cached_partial(folder)
                 counts = {}
                 for doc in docs:
                     status = (doc.get('processing') or {}).get('status', '')
@@ -182,6 +298,9 @@ def run_rows(run_name=None):
     if not runs:
         return None
     chosen, report = load_run(runs, run_name)
+    key = ('rows',) + run_version(chosen)
+    if key in _RESULT_CACHE:
+        return dict(_RESULT_CACHE[key], run=chosen, runs=[r['name'] for r in runs])
 
     def text(value):
         if value is None:
@@ -199,6 +318,7 @@ def run_rows(run_name=None):
         file_info = doc.get('file') or {}
         review = doc.get('review') or {}
         rows.append({
+            'i': len(rows),
             'file_name': file_info.get('file_name', ''),
             'status': PIPELINE_STATUS_GROUPS.get(status, 'SKIPPED'),
             'reason': f"{status}: {processing.get('reason')}" if processing.get('reason') else status,
@@ -233,6 +353,7 @@ def run_rows(run_name=None):
             'territory': text(meta.get('country_territory')),
             'protocol': text(meta.get('protocol')),
         })
+    _RESULT_CACHE[key] = {'rows': rows, 'fields': PIPELINE_FIELDS}
     return {'run': chosen, 'rows': rows, 'fields': PIPELINE_FIELDS, 'runs': [r['name'] for r in runs]}
 
 
@@ -271,7 +392,7 @@ def runs_page():
              'text-decoration:none;font-weight:600;margin:2px 0}</style>')
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pipeline runs</title>' + style +
             '</head><body><header><h1 style="margin:0">Pipeline runs</h1><p style="margin:4px 0 0">Local and '
-            'SharePoint runs from output/pipeline_runs · <a href="/">Overview dashboard</a> · <a href="/fields">Field extraction</a> · <a href="/architecture">Architecture</a></p></header>'
+            'SharePoint runs from output/pipeline_runs · <a href="/">Overview dashboard</a> · <a href="/document">Document journey</a> · <a href="/fields">Field extraction</a> · <a href="/data-model">Data structures</a> · <a href="/architecture">Architecture</a></p></header>'
             '<main><table><thead><tr><th>Run</th><th>Source</th><th>Location</th><th>Documents</th>'
             '<th>Status counts</th><th>Run errors</th><th>Open</th></tr></thead><tbody>' + body +
             '</tbody></table></main></body></html>').encode('utf-8')
@@ -330,6 +451,29 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/vendor/mermaid.min.js':
             return self.respond(200, (ROOT / 'docs' / 'vendor' / 'mermaid.min.js').read_bytes(),
                                 'text/javascript; charset=utf-8')
+        if path.startswith('/static/'):
+            name = path[len('/static/'):]
+            types = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8'}
+            target = DEMO / 'static' / name
+            if '/' in name or '\\' in name or target.suffix not in types or not target.is_file():
+                return self.respond(404, b'Not found')
+            return self.respond(200, target.read_bytes(), types[target.suffix])
+        if path in ('/document', '/document/'):
+            return self.respond(200, (DEMO / 'document.html').read_bytes(), 'text/html; charset=utf-8')
+        if path in ('/data-model', '/data-model/'):
+            return self.respond(200, (DEMO / 'data_model.html').read_bytes(), 'text/html; charset=utf-8')
+        if path in ('/api/document', '/api/templates'):
+            query = dict(parse_qsl(urlsplit(self.path).query))
+            try:
+                payload = (document_journey(query.get('run'), int(query.get('i', '0'))) if path == '/api/document'
+                           else templates_overview(query.get('run')))
+            except (OSError, ValueError) as exc:
+                return self.respond(500, json.dumps({'error': f'Run unreadable: {type(exc).__name__}'}).encode(),
+                                    'application/json')
+            if payload is None:
+                return self.respond(404, b'{"error":"No pipeline run or document found"}', 'application/json')
+            return self.respond(200, json.dumps(payload, ensure_ascii=False, default=str).encode(),
+                                'application/json; charset=utf-8')
         if path in ('/api/field-results', '/api/field-detail'):
             query = dict(parse_qsl(urlsplit(self.path).query))
             try:

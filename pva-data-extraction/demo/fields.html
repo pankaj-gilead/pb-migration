@@ -30,7 +30,8 @@ td{padding:8px 10px;border-top:1px solid #edf1f6;vertical-align:top}tr.click{cur
 </style></head>
 <body><div class="shell">
 <aside class="side"><div class="brand"><div class="logo">D</div>DocFlow</div>
-<a class="nav" href="/">▦ &nbsp;Overview dashboard</a><a class="nav on" href="/fields">▤ &nbsp;Field extraction</a>
+<a class="nav" href="/">▦ &nbsp;Overview dashboard</a><a class="nav" href="/document">⇢ &nbsp;Document journey</a>
+<a class="nav on" href="/fields">▤ &nbsp;Field extraction</a><a class="nav" href="/data-model">⌗ &nbsp;Data structures</a>
 <a class="nav" href="/runs">☰ &nbsp;Pipeline runs</a><a class="nav" href="/architecture">⧉ &nbsp;Architecture</a></aside>
 <main class="main">
 <header class="top"><div><div class="eyebrow">Metadata extraction · per field and per document</div><h1>Field extraction</h1>
@@ -126,7 +127,7 @@ async function detail(i){
  document.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll(`tr[data-i="${i}"]`).forEach(x=>x.classList.add('sel'));
  const r=await fetch(`/api/field-detail?run=${encodeURIComponent(current)}&i=${i}`);if(!r.ok)return;const d=await r.json();
  const s=d.summary||{},t=d.template_match||{},c=d.classification||{},p=d.processing||{},reg=d.register||{};
- let h=`<div class="tools" style="justify-content:space-between"><h2 style="margin:0">${esc(d.file.file_name)}</h2><button type="button" id="close">Close</button></div>`;
+ let h=`<div class="tools" style="justify-content:space-between"><h2 style="margin:0">${esc(d.file.file_name)}</h2><span><a href="/document?run=${encodeURIComponent(current)}&i=${i}">Open document journey →</a> &nbsp;<button type="button" id="close">Close</button></span></div>`;
  h+='<div class="kv">'+[['Status',p.status],['Text extraction',p.extraction_method],['Document family',c.family],['Classified by',c.method],['Matched template',t.best_template||label(t.status)],['Template match score',t.score],['Template confidence',t.confidence],['Fields extracted',s.fields_total?`${s.extracted} of ${s.fields_total}`:null],['Explicit / normalized / inferred',s.fields_total?`${s.explicit} / ${s.normalized} / ${s.inferred}`:null],['Need review',s.review_required],['Template fields filled',s.template_fields_linked?`${s.template_fields_filled} of ${s.template_fields_linked}`:'no template applies'],['Register type check',reg.document_type_check]].map(([k,v])=>`<div><b>${k}</b>${fmt(v)}</div>`).join('')+'</div>';
  if(t.note)h+=`<p class="small"><b>Template note:</b> ${esc(t.note)}</p>`;
  if(p.reason)h+=`<p class="small"><b>Reason:</b> ${esc(p.reason)}</p>`;

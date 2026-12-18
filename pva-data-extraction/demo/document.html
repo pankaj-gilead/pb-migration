@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document journey | DocFlow</title>
+<link rel="stylesheet" href="/static/docflow.css">
+</head>
+<body><div class="shell">
+<aside class="side"><div class="brand"><div class="logo">D</div>DocFlow</div>
+<a class="nav" href="/">▦ &nbsp;Overview dashboard</a><a class="nav on" href="/document">⇢ &nbsp;Document journey</a>
+<a class="nav" href="/fields">▤ &nbsp;Field extraction</a><a class="nav" href="/data-model">⌗ &nbsp;Data structures</a>
+<a class="nav" href="/runs">☰ &nbsp;Pipeline runs</a><a class="nav" href="/architecture">⧉ &nbsp;Architecture</a></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">Step by step · one document</div><h1>Document journey</h1>
+<p class="sub">What the pipeline did with a document at every stage, and why</p></div>
+<div class="tools"><select id="run" aria-label="Pipeline run"></select></div></header>
+
+<div class="panel picker">
+<div class="tools">
+<input id="search" list="names" placeholder="Type a file name or DocumentID…" aria-label="Find a document" style="flex:1;min-width:280px">
+<datalist id="names"></datalist>
+<select id="quick" aria-label="Jump to an example">
+<option value="">Jump to an example…</option>
+<option value="processed_text">Processed from embedded text</option>
+<option value="processed_ocr">Processed with OCR</option>
+<option value="template">Matched to a template</option>
+<option value="no_template">SDEA (no template exists)</option>
+<option value="mismatch">Register type mismatch</option>
+<option value="insufficient_text">Too little text</option>
+<option value="unsupported_format">Unsupported file type</option>
+<option value="duplicate_content">Duplicate content</option>
+</select>
+<button id="prev" type="button">‹ Previous</button><button id="next" type="button">Next ›</button>
+<span class="small" id="pos"></span></div></div>
+
+<div id="outcome" class="outcome"></div>
+<ol id="steps" class="steps"></ol>
+<section class="panel"><h2>Backend record for this document</h2>
+<p class="small">This is exactly what the pipeline stored for this document in <code>results.json</code> (one record per document). The <a href="/data-model">Data structures</a> page explains every part.</p>
+<details><summary>Show the full JSON record</summary><pre id="raw" class="raw"></pre></details></section>
+</main></div>
+<script src="/static/journey.js"></script>
+</body></html>
