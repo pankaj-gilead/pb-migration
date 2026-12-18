@@ -83,7 +83,8 @@ def main(argv=None):
     parser.add_argument("--sheet", help="Excel sheet (default: Sheet1)")
     parser.add_argument("--inventory", help="Saved inventory: pipeline results.json/.csv or validator CSV")
     parser.add_argument("--site-url", default=settings.SHAREPOINT_SITE_URL)
-    parser.add_argument("--library", default="SdeaLibrary")
+    parser.add_argument("--library", default=settings.REGISTER_LIBRARY,
+                        help="SharePoint library holding the registered files (default: PVA_REGISTER_LIBRARY)")
     parser.add_argument("--folder", default="")
     parser.add_argument("--output", help="Output folder (default: output/register_matching)")
     args = parser.parse_args(argv)
@@ -96,6 +97,8 @@ def main(argv=None):
     else:
         if not args.site_url:
             parser.error("--site-url (or PVA_SHAREPOINT_SITE_URL) is required without --inventory")
+        if not args.library:
+            parser.error("--library (or PVA_REGISTER_LIBRARY) is required without --inventory")
         files, source = files_from_sharepoint(args.site_url, args.library, args.folder), "sharepoint"
 
     results, unregistered, summary = match_register(register, files)

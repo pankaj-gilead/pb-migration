@@ -80,6 +80,7 @@ OCR_DPI = _int_env("PVA_OCR_DPI", 300)
 # Optional document register (e.g. document_register.xlsx). Business data: keep outside the repo.
 _register = os.getenv("PVA_DOCUMENT_REGISTER", "").strip()
 DOCUMENT_REGISTER_FILE = Path(_register) if _register else None
+REGISTER_LIBRARY = os.getenv("PVA_REGISTER_LIBRARY", "")
 
 
 def show_configuration():
