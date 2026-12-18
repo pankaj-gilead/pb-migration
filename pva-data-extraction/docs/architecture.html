@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture | PVA document pipeline</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17263d;--muted:#5b6b80;--line:#dfe7f1;--blue:#2463e6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#102a49;color:#fff;padding:26px 40px}header h1{margin:0;font-size:27px}header p{margin:6px 0 0;color:#c7d7ee}header a{color:#bcd4ff}
+nav.toc{background:#fff;border-bottom:1px solid var(--line);padding:10px 40px;position:sticky;top:0;z-index:5;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+nav.toc a{color:var(--blue);text-decoration:none;font-weight:600}main{max-width:1350px;margin:auto;padding:24px 40px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:22px}
+h2{margin:0 0 6px;font-size:21px}h3{margin:20px 0 8px;font-size:16px;color:#25466e}p.lead{color:var(--muted);margin:0 0 14px}
+.diagram{overflow:auto;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfe;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:14px}th{background:#f4f7fb;color:#4c6078;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;padding:9px 11px}
+td{padding:9px 11px;border-top:1px solid #edf1f6;vertical-align:top}code{background:#eef3fa;border-radius:4px;padding:1px 5px;font-size:13px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.t-repo{background:#e6f6ef;color:#087f5b}.t-val{background:#eaf1ff;color:#2b57aa}.t-ocr{background:#fff1d6;color:#8a5a00}.t-new{background:#f3e8ff;color:#6b21a8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0}.note{font-size:13px;color:var(--muted)}
+.fallback{display:none;color:#b42318;font-size:13px}
+</style></head><body>
+<header><h1>PVA document pipeline — architecture</h1>
+<p>How documents flow from SharePoint or a local folder through parsing, OCR, classification, template matching and metadata extraction to the reports and dashboard. · <a href="/">Dashboard</a> · <a href="/fields">Field extraction</a> · <a href="/runs">Pipeline runs</a></p></header>
+<nav class="toc" aria-label="Contents"><a href="#projects">1. Source projects</a><a href="#workflow">2. End-to-end workflow</a><a href="#components">3. Components</a><a href="#sequence">4. One document, step by step</a><a href="#data">5. Data model &amp; tables</a><a href="#statuses">6. Status lifecycle</a><a href="#outputs">7. Outputs</a><a href="#config">8. Configuration</a><a href="#limits">9. Limits</a></nav>
+<p class="fallback" id="fallback" style="padding:0 40px">Diagrams could not be drawn (Mermaid library not loaded). The diagram source text is shown instead; the tables below still explain every part.</p>
+<main>
+
+<section id="projects"><h2>1. Source projects and what came from each</h2>
+<p class="lead">The pipeline lives in <code>pb-migration/pva-data-extraction</code>. Two other projects contributed code.</p>
+<div class="legend"><span class="tag t-repo">pb-migration (existing)</span><span class="tag t-val">sharepoint-access-validator</span><span class="tag t-ocr">ocr repository</span><span class="tag t-new">new in this branch</span></div>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph VAL["sharepoint-access-validator (local prototype)"]
+    V1["windows_cert_signer.ps1<br/>certificate signing"]
+    V2["windows_cert_validator.py<br/>token request"]
+    V3["sharepoint_metadata_extractor.py<br/>in-memory parsing, permissions"]
+    V4["inventory_sharepoint_paginated.py<br/>library listing"]
+    V5["match_excel_sharepoint.py<br/>register matching"]
+  end
+  subgraph OCRR["ocr repository"]
+    O1["windows_ocr.ps1 / .py<br/>Windows built-in OCR"]
+  end
+  subgraph PB["pb-migration / pva-data-extraction"]
+    R1["rule_based_family_matcher.py<br/>classification"]
+    R2["template_fingerprint_matcher.py<br/>template similarity"]
+    R3["metadata_extractor.py<br/>regex metadata rules"]
+    R4["template_repository.json<br/>16 model templates"]
+    R5["demo/ dashboard"]
+    N["New pipeline modules<br/>sharepoint/, ingestion/, content_parser,<br/>business_metadata, template_match_service,<br/>template_field_map, document_pipeline"]
+  end
+  V1 -- copied --> N
+  V2 -- adapted --> N
+  V3 -- adapted --> N
+  V4 -- "replaced by ID-range listing" --> N
+  V5 -- ported --> N
+  O1 -- "adapted: batched, in memory" --> N
+  N -- "calls unchanged" --> R1
+  N -- "calls unchanged" --> R2
+  N -- "calls unchanged" --> R3
+  R2 -- reads --> R4
+  N -- "run results" --> R5
+</pre></div>
+<table><thead><tr><th>Project</th><th>Used for</th><th>How</th></tr></thead><tbody>
+<tr><td><span class="tag t-repo">pb-migration</span></td><td>Classification, template similarity, regex metadata rules, model templates, dashboard</td><td>Called as-is; only small text-based entry points added (behavior unchanged)</td></tr>
+<tr><td><span class="tag t-val">validator</span></td><td>Certificate login, SharePoint REST access, in-memory parsing, register matching</td><td>Signer copied; other parts adapted into reusable modules with retries, paging and tests</td></tr>
+<tr><td><span class="tag t-ocr">ocr repo</span></td><td>Reading scanned PDFs</td><td>Windows OCR bridge adapted to batch pages and stay in memory</td></tr>
+</tbody></table></section>
+
+<section id="workflow"><h2>2. End-to-end workflow</h2>
+<p class="lead">Both sources produce the same document object, so everything after "discovered" is identical for SharePoint and local files.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart TD
+  START(["run_register_extraction.ps1<br/>or document_pipeline CLI"]) --> CFG["Load settings<br/>config/settings.py + .env"]
+  CFG --> SRC{"Source"}
+  SRC -- sharepoint --> AUTH["Certificate login<br/>sharepoint/auth.py"]
+  AUTH --> LIST["List library in ID ranges<br/>sharepoint/client.py"]
+  LIST --> SPDOC["SourceDocument per file<br/>sharepoint/sp_reader.py"]
+  SRC -- local --> LOCAL["Walk folder<br/>ingestion/local_source.py"]
+  LOCAL --> SPDOC
+  SPDOC --> REG{"--register-only and<br/>file not in register?"}
+  REG -- yes --> SKIP["Skip before download"]
+  REG -- no --> INC{"--incremental and<br/>unchanged since last run?"}
+  INC -- yes --> UNCH["skipped_unchanged"]
+  INC -- no --> CHK{"Supported type and<br/>within size limit?"}
+  CHK -- no --> UNS["unsupported_format /<br/>skipped_size_limit"]
+  CHK -- yes --> DL["Download into memory<br/>SHA-256 duplicate check"]
+  DL --> PARSE["Parse PDF / DOCX / XLSX / TXT / CSV<br/>utils/content_parser.py"]
+  PARSE --> TXT{"Text layer on every page?"}
+  TXT -- "pages without text" --> OCR["Windows OCR<br/>utils/windows_ocr.py"]
+  OCR --> PARSE2["Merge OCR text"]
+  TXT -- yes --> CLS
+  PARSE2 --> CLS["1. Classify family<br/>rule_based_family_matcher.classify_text"]
+  CLS --> META["2. Extract metadata<br/>metadata_extractor + business_metadata<br/>value, evidence, confidence, review"]
+  META --> TM["3. Match template within family<br/>template_match_service + fingerprint_match"]
+  TM --> MAP["4. Link fields to template placeholders<br/>template_field_map.py"]
+  MAP --> RCHK["5. Compare with register<br/>ingestion/document_register.py"]
+  RCHK --> REC["Document record"]
+  REC --> PART["Append to results.partial.jsonl<br/>(live progress, crash-safe)"]
+  PART --> MORE{"More documents?"}
+  MORE -- yes --> SPDOC
+  MORE -- no --> OUT["results.json, results.csv, report.html"]
+  OUT --> DASH["Dashboard<br/>demo/server.py: Overview, Field extraction, Runs"]
+  PART -. "read while running" .-> DASH
+</pre></div>
+<table><thead><tr><th>Step</th><th>Question it answers</th><th>Key rule</th></tr></thead><tbody>
+<tr><td>Classify</td><td>What type of document is this?</td><td>Title cues first, then weighted keyword rules over 10 families</td></tr>
+<tr><td>Extract metadata</td><td>What values does it contain?</td><td>27 fields; each with value, evidence, method, confidence (high/medium/low), review status; OCR values always need review</td></tr>
+<tr><td>Match template</td><td>Which model template is it most similar to?</td><td>Within the family, <code>0.75 × text + 0.25 × heading</code> similarity; SDEAs and summaries get "no template for document type"</td></tr>
+<tr><td>Link fields</td><td>Which template field does each value correspond to?</td><td>Fixed keyword table between field names and template placeholders</td></tr>
+<tr><td>Register check</td><td>Does the register agree with our type?</td><td>consistent / mismatch / not comparable</td></tr>
+</tbody></table></section>
+
+<section id="components"><h2>3. Components and dependencies</h2>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph CLI["Entry points"]
+    PS["run_register_extraction.ps1"]
+    DP["processing/document_pipeline.py"]
+    RM["processing/register_matching.py"]
+    BP["processing/bulk_processor.py (existing)"]
+  end
+  subgraph SP["sharepoint/"]
+    AU["auth.py"]
+    SG["windows_cert_signer.ps1"]
+    CL["client.py"]
+    RD["sp_reader.py"]
+  end
+  subgraph ING["ingestion/"]
+    MO["models.py SourceDocument"]
+    LS["local_source.py"]
+    DR["document_register.py"]
+  end
+  subgraph UT["utils/"]
+    CP["content_parser.py"]
+    WO["windows_ocr.py + .ps1"]
+  end
+  subgraph EX["extraction/"]
+    ME["metadata_extractor.py (existing)"]
+    BM["business_metadata.py"]
+  end
+  subgraph TMG["template_matching/"]
+    RB["rule_based_family_matcher.py (existing)"]
+    FP["template_fingerprint_matcher.py (existing)"]
+    TS["template_match_service.py"]
+    FM["template_field_map.py"]
+    TR[("repository/template_repository.json")]
+  end
+  subgraph UI["demo/ and reports"]
+    HR["processing/html_report.py"]
+    SV["demo/server.py"]
+    IX["index.html"]
+    FH["fields.html"]
+  end
+  PS --> DP
+  PS --> SV
+  DP --> RD
+  DP --> LS
+  DP --> CP
+  DP --> TS
+  DP --> BM
+  DP --> FM
+  DP --> DR
+  DP --> HR
+  RM --> DR
+  RM --> RD
+  RD --> CL
+  RD --> MO
+  LS --> MO
+  CL --> AU
+  AU --> SG
+  CP --> WO
+  TS --> RB
+  TS --> FP
+  FP --> TR
+  FM --> TR
+  BM --> ME
+  BP --> ME
+  BP --> FP
+  SV --> FM
+  SV --> IX
+  SV --> FH
+</pre></div>
+<table><thead><tr><th>Component</th><th>Origin</th><th>Responsibility</th><th>Input → output</th></tr></thead><tbody>
+<tr><td><code>sharepoint/auth.py</code> + <code>windows_cert_signer.ps1</code></td><td><span class="tag t-val">validator</span></td><td>Sign a client assertion with the certificate in the Windows store; get and cache tokens</td><td>tenant, client, thumbprint → access token</td></tr>
+<tr><td><code>sharepoint/client.py</code></td><td><span class="tag t-val">validator</span> + <span class="tag t-new">new</span></td><td>Read-only REST: libraries, ID-range listing, download, field values, permissions, retries</td><td>site URL → JSON / file bytes</td></tr>
+<tr><td><code>sharepoint/sp_reader.py</code></td><td><span class="tag t-new">new</span></td><td>Turn list items into <code>SourceDocument</code>s; folder scope, system files, duplicates</td><td>library → SourceDocument stream</td></tr>
+<tr><td><code>ingestion/local_source.py</code>, <code>models.py</code></td><td><span class="tag t-new">new</span></td><td>Local folder source and the shared document object</td><td>folder → SourceDocument stream</td></tr>
+<tr><td><code>ingestion/document_register.py</code></td><td><span class="tag t-val">validator</span></td><td>Load the Excel register; match by DocumentID prefix; compare document types</td><td>register + files → match statuses</td></tr>
+<tr><td><code>utils/content_parser.py</code></td><td><span class="tag t-val">validator</span> + <span class="tag t-repo">repo</span></td><td>Parse bytes in memory; decide parsed / ocr_required / insufficient_text</td><td>bytes → text variants, tables, page info</td></tr>
+<tr><td><code>utils/windows_ocr.py</code> + <code>.ps1</code></td><td><span class="tag t-ocr">ocr repo</span></td><td>Render pages and read them with Windows OCR in batches</td><td>PDF bytes → page text</td></tr>
+<tr><td><code>rule_based_family_matcher.py</code></td><td><span class="tag t-repo">repo</span></td><td>Document family classification</td><td>text → family, method, matched terms</td></tr>
+<tr><td><code>metadata_extractor.py</code></td><td><span class="tag t-repo">repo</span></td><td>Regex rules: title, dates, version, parties, products, protocol, territory</td><td>text → legacy metadata</td></tr>
+<tr><td><code>business_metadata.py</code></td><td><span class="tag t-new">new</span></td><td>27 fields with evidence, type, confidence, review status; OCR corrections</td><td>text + legacy → field records</td></tr>
+<tr><td><code>template_match_service.py</code></td><td><span class="tag t-new">new</span></td><td>Rank family templates by evidence; candidates, confidence, ambiguity, no-template cases</td><td>text + family → template match</td></tr>
+<tr><td><code>template_field_map.py</code></td><td><span class="tag t-new">new</span></td><td>Link fields to template placeholders; per-document extraction counts</td><td>fields + template → links + summary</td></tr>
+<tr><td><code>document_pipeline.py</code></td><td><span class="tag t-new">new</span></td><td>Orchestrates everything; incremental state; partial results; reports</td><td>CLI options → run folder</td></tr>
+<tr><td><code>demo/server.py</code>, <code>index.html</code>, <code>fields.html</code></td><td><span class="tag t-repo">repo</span> + <span class="tag t-new">new</span></td><td>Local dashboard (127.0.0.1 only): overview, field extraction, runs, this page</td><td>run folders → web pages and JSON APIs</td></tr>
+</tbody></table></section>
+
+<section id="sequence"><h2>4. One SharePoint document, step by step</h2>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant P as document_pipeline
+  participant A as auth (certificate)
+  participant S as SharePoint REST
+  participant C as content_parser
+  participant O as Windows OCR
+  participant K as classifier (repo)
+  participant M as business_metadata
+  participant T as template matcher
+  participant F as template_field_map
+  participant R as register
+  participant W as run folder
+  P->>A: get token for site
+  A-->>P: cached access token
+  P->>S: list items Id ge n and Id lt n+4000
+  S-->>P: file names, sizes, dates, authors
+  P->>R: is DocumentID in register?
+  R-->>P: yes (or skip)
+  P->>S: download file into memory
+  S-->>P: bytes (size-limited)
+  P->>C: parse bytes
+  C->>O: pages without text
+  O-->>C: recognized text
+  C-->>P: text, tables, page details
+  P->>K: classify text
+  K-->>P: family, method
+  P->>M: extract fields
+  M-->>P: 27 fields with evidence
+  P->>T: rank templates in family
+  T-->>P: best candidate or no-template reason
+  P->>F: link fields to placeholders
+  F-->>P: filled / not filled per field
+  P->>R: compare register type
+  R-->>P: consistent / mismatch
+  P->>W: append record to results.partial.jsonl
+</pre></div>
+<p class="note">The original bytes are released after parsing; nothing is written to disk except the extracted results.</p></section>
+
+<section id="data"><h2>5. Data model, tables and relationships</h2>
+<p class="lead">Each run writes one record per document. The record is a set of linked "tables" (JSON objects); the CSV flattens them to one row per document.</p>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  RUN ||--o{ DOCUMENT_RECORD : contains
+  DOCUMENT_RECORD ||--|| FILE : describes
+  DOCUMENT_RECORD ||--|| PROCESSING : has
+  DOCUMENT_RECORD ||--o| CLASSIFICATION : "classified as"
+  DOCUMENT_RECORD ||--o| TEMPLATE_MATCH : "matched to"
+  TEMPLATE_MATCH ||--o{ CANDIDATE : "alternatives"
+  DOCUMENT_RECORD ||--o{ BUSINESS_FIELD : "27 fields"
+  BUSINESS_FIELD ||--o| TEMPLATE_FIELD_LINK : "linked by"
+  TEMPLATE_FIELD_LINK }o--o| PLACEHOLDER : "points to"
+  TEMPLATE ||--o{ PLACEHOLDER : defines
+  TEMPLATE_MATCH }o--o| TEMPLATE : "best_template"
+  DOCUMENT_RECORD ||--o| REGISTER_ENTRY : "found in"
+  DOCUMENT_RECORD ||--o| PERMISSIONS : has
+  RUN ||--o| INCREMENTAL_STATE : updates
+  RUN {
+    string schema_version
+    string source
+    string started_at_utc
+    int document_count
+    json status_counts
+    int expected_documents
+    bool ocr_enabled
+  }
+  FILE {
+    string document_id
+    string file_name
+    string relative_path
+    int size_bytes
+    string modified
+    string version
+    string location_url
+  }
+  PROCESSING {
+    string status
+    string reason
+    string extraction_method
+    string content_sha256
+    json parse_details
+  }
+  CLASSIFICATION {
+    string family
+    string method
+    int rule_score
+    list matched_terms
+  }
+  TEMPLATE_MATCH {
+    string status
+    string best_template
+    float score
+    float score_margin
+    string confidence
+    bool review_required
+  }
+  CANDIDATE {
+    string template
+    float match_score
+    float repository_score
+  }
+  BUSINESS_FIELD {
+    string field
+    any value
+    string value_type
+    string confidence
+    string review_status
+    string evidence
+    string method
+  }
+  TEMPLATE_FIELD_LINK {
+    string field
+    string template_placeholder
+    string status
+  }
+  TEMPLATE {
+    string file_name
+    string template_type
+    list headings
+    string fingerprint_text
+  }
+  PLACEHOLDER {
+    string instruction
+  }
+  REGISTER_ENTRY {
+    string DocumentID
+    string ContractID
+    string DocumentType
+    string status
+    string document_type_check
+  }
+  PERMISSIONS {
+    string status
+    bool inherited
+    list assignments
+  }
+  INCREMENTAL_STATE {
+    string document_id
+    string change_key
+    string status
+    string processed_at
+  }
+</pre></div>
+<h3>Tables explained</h3>
+<table><thead><tr><th>Table</th><th>One row per</th><th>Key fields</th><th>Relationship</th></tr></thead><tbody>
+<tr><td>RUN</td><td>pipeline run</td><td>source, timing, status counts, expected documents</td><td>contains many DOCUMENT_RECORDs; updates INCREMENTAL_STATE</td></tr>
+<tr><td>DOCUMENT_RECORD</td><td>file seen in the run</td><td>wraps all tables below</td><td>exactly one FILE and PROCESSING; zero or one of the others</td></tr>
+<tr><td>FILE</td><td>file</td><td>document_id (SharePoint UniqueId or relative path), name, size, dates, URL</td><td>identifies the document across runs</td></tr>
+<tr><td>PROCESSING</td><td>file</td><td>status, reason, text extraction method, SHA-256</td><td>decides whether later tables exist</td></tr>
+<tr><td>CLASSIFICATION</td><td>processed file</td><td>family, method</td><td>family limits which TEMPLATEs are compared</td></tr>
+<tr><td>TEMPLATE_MATCH / CANDIDATE</td><td>processed file / template compared</td><td>best template, score, margin, confidence; alternatives</td><td>points to one TEMPLATE in the repository</td></tr>
+<tr><td>BUSINESS_FIELD</td><td>field per document (27)</td><td>value, value_type, confidence, review_status, evidence</td><td>each may link to one PLACEHOLDER via TEMPLATE_FIELD_LINK</td></tr>
+<tr><td>TEMPLATE_FIELD_LINK</td><td>field per document</td><td>placeholder text, filled / not_filled / extracted_only / missing</td><td>connects BUSINESS_FIELD to the matched TEMPLATE's PLACEHOLDER</td></tr>
+<tr><td>TEMPLATE / PLACEHOLDER</td><td>model template / fill-in instruction</td><td>template type, headings, fingerprint text; instruction text</td><td>from <code>repository/template_repository.json</code> (16 templates)</td></tr>
+<tr><td>REGISTER_ENTRY</td><td>registered document</td><td>DocumentID, ContractID, DocumentType, type check</td><td>joined to FILE through the <code>&lt;DocumentID&gt;_</code> file-name prefix</td></tr>
+<tr><td>PERMISSIONS</td><td>file (optional)</td><td>available / unavailable, inherited, assignments</td><td>"unavailable" is not proof that nobody has access</td></tr>
+<tr><td>INCREMENTAL_STATE</td><td>document_id</td><td>change key (modified + size + version), last status</td><td>lets a rerun skip unchanged documents</td></tr>
+</tbody></table></section>
+
+<section id="statuses"><h2>6. Processing status lifecycle</h2>
+<div class="diagram"><pre class="mermaid">
+stateDiagram-v2
+  [*] --> discovered
+  discovered --> listed: list-only run
+  discovered --> skipped_unchanged: incremental and unchanged
+  discovered --> unsupported_format: not PDF/DOCX/XLSX/TXT/CSV
+  discovered --> skipped_size_limit: larger than limit
+  discovered --> downloading
+  downloading --> access_denied: HTTP 401/403
+  downloading --> download_error: network or server error
+  downloading --> duplicate_content: same SHA-256 already processed
+  downloading --> parsing
+  parsing --> parse_error: corrupt file
+  parsing --> no_extractable_text: empty file
+  parsing --> ocr: pages without text
+  ocr --> ocr_required: OCR off, failed or no text
+  ocr --> insufficient_text: under 1,000 characters
+  ocr --> extracting
+  parsing --> insufficient_text: under 1,000 characters
+  parsing --> extracting
+  extracting --> processed
+  extracting --> error: unexpected exception
+  processed --> [*]
+</pre></div></section>
+
+<section id="outputs"><h2>7. Outputs</h2>
+<table><thead><tr><th>File / page</th><th>Where</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>results.partial.jsonl</code></td><td><code>output/pipeline_runs/&lt;run&gt;/</code></td><td>One line per document, written immediately; survives interruptions; read by the dashboard while running</td></tr>
+<tr><td><code>results.json</code></td><td>same</td><td>Full run: run info + every document record (all tables above)</td></tr>
+<tr><td><code>results.csv</code></td><td>same</td><td>One row per document: file, status, family, template, counts, register check, every field value</td></tr>
+<tr><td><code>report.html</code></td><td>same</td><td>Self-contained report; opens offline</td></tr>
+<tr><td><code>run_info.json</code></td><td>same</td><td>Run settings written at start (used for in-progress view)</td></tr>
+<tr><td><code>processing_state.json</code></td><td><code>output/pipeline_runs/</code></td><td>Incremental state across runs</td></tr>
+<tr><td>Register matching CSVs</td><td><code>output/register_matching/&lt;time&gt;/</code></td><td>matched, review_name, missing, ambiguous, not_in_register, summary</td></tr>
+<tr><td>Dashboard pages</td><td><code>http://127.0.0.1:8765</code></td><td>/ overview · /fields field extraction · /runs runs · /architecture this page</td></tr>
+</tbody></table>
+<p class="note">All output folders are git-ignored because they contain extracted business data.</p></section>
+
+<section id="config"><h2>8. Configuration</h2>
+<table><thead><tr><th>Setting (.env)</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>PVA_TENANT_ID</code>, <code>PVA_CLIENT_ID</code>, <code>PVA_CERT_THUMBPRINT</code></td><td>App identity; certificate stays in the Windows store (no secrets)</td></tr>
+<tr><td><code>PVA_SHAREPOINT_SITE_URL</code>, <code>PVA_SHAREPOINT_LIBRARY</code>, <code>PVA_SHAREPOINT_FOLDER</code></td><td>Where to read documents</td></tr>
+<tr><td><code>PVA_DOCUMENT_REGISTER</code>, <code>PVA_REGISTER_LIBRARY</code></td><td>Document register file and the library it describes</td></tr>
+<tr><td><code>PVA_OCR_ENABLED</code>, <code>PVA_OCR_MAX_PAGES</code>, <code>PVA_OCR_DPI</code></td><td>Local Windows OCR</td></tr>
+<tr><td><code>PVA_MAX_FILE_MB</code>, <code>PVA_MAX_TEXT_CHARS</code>, <code>PVA_SHAREPOINT_ID_WINDOW</code>, <code>PVA_SHAREPOINT_MAX_RETRIES</code></td><td>Limits and reliability</td></tr>
+</tbody></table></section>
+
+<section id="limits"><h2>9. Known limits</h2>
+<ul>
+<li>Template candidates are unverified similarity rankings; confidence levels are rule-based labels, not probabilities.</li>
+<li>No SDEA model template exists, so SDEAs and agreement summaries report "no template for document type".</li>
+<li>Template-field links use a keyword table; they show correspondence, not proof that a value was typed into that placeholder.</li>
+<li>OCR text can contain recognition errors; all OCR-derived values require review.</li>
+<li>Outlook <code>.msg</code> and legacy <code>.doc</code> files are not supported; short one-page PDFs fall under the 1,000-character threshold.</li>
+<li>Permission metadata needs a broader SharePoint grant than the current read access.</li>
+</ul></section>
+</main>
+<script src="vendor/mermaid.min.js" onerror="this.remove();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';s.onerror=function(){document.getElementById('fallback').style.display='block'};s.onload=function(){draw()};document.head.appendChild(s)"></script>
+<script>
+function draw(){mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'strict',flowchart:{htmlLabels:true,curve:'basis'},er:{layoutDirection:'LR'}});mermaid.run({querySelector:'.mermaid'}).catch(function(){document.getElementById('fallback').style.display='block'})}
+if(window.mermaid)draw();
+</script>
+</body></html>

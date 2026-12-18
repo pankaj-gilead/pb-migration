@@ -23,3 +23,6 @@ processing_state.json
 # Document registers (business data, e.g. document_register.xlsx)
 pva-data-extraction/registers/
 pva-data-extraction/*.xlsx
+
+# Editor settings
+.vscode/

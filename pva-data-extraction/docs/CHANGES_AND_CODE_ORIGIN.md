@@ -236,7 +236,7 @@ cd %USERPROFILE%\Documents\pb-migration
 git diff main --stat                                   # every file changed
 git diff main -- pva-data-extraction/src/template_matching/rule_based_family_matcher.py
 cd pva-data-extraction
-python -m pytest tests                                 # 61 tests (one runs real Windows OCR)
+python -m pytest tests                                 # 64 tests (one runs real Windows OCR)
 ```
 
 
@@ -277,3 +277,23 @@ Verification:
   Also seen in this library: 4 `.msg` e-mails (unsupported) and 9 one-page PDFs below the existing
   1,000-character text threshold (`insufficient_text`).
 
+
+
+---
+
+## 6. Round 7 - field extraction screen and architecture page (18 Dec 2026)
+
+| File | Existing? | Change |
+|---|---|---|
+| `src/template_matching/template_field_map.py` | new | Links each extracted field to a placeholder instruction of the matched template (e.g. protocol -> "Add protocol number here") with a fixed keyword table; shortest matching placeholder wins. Status per field: filled / not_filled / extracted_only / missing. Also per-document counts (extracted, explicit, inferred, review, template fields filled) |
+| `src/processing/document_pipeline.py` | new in round 1 | Stores `template_fields` and `extraction_summary` per document; four new CSV columns |
+| `demo/fields.html` | new | Field extraction screen: summary cards, field coverage across documents, fields extracted per document, document x field grid, per-field detail with value, evidence, method and linked template placeholder. Refreshes while a run is in progress |
+| `demo/server.py` | **existing** | `/fields`, `/architecture`, `/vendor/mermaid.min.js`, `/api/field-results`, `/api/field-detail`. Links are always recomputed with the current rules, so older and running runs show them too |
+| `demo/index.html` | **existing** | Sidebar links to Field extraction and Architecture |
+| `docs/architecture.html` | new | Mermaid diagrams: source projects, end-to-end workflow, components, one-document sequence, data model (ER) with table descriptions, status lifecycle; plus outputs and configuration tables |
+| `docs/vendor/mermaid.min.js` (+ licence) | new | Mermaid 11.17.2 (MIT) so diagrams render without internet; falls back to the CDN if missing |
+
+Checked against the live full run (1,011 of 3,370 documents at the time): 643 documents with metadata,
+12.6 of 27 fields extracted on average, 52 % of linked template fields filled. Two wrong links found during
+the check (therapeutic area -> "indication" instruction; organization -> a long conditional instruction)
+were fixed by tightening the keywords and preferring the shortest placeholder.

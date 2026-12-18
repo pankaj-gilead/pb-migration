@@ -3,6 +3,7 @@ import csv
 import json
 import mimetypes
 import os
+import sys
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,6 +20,112 @@ HOST = '127.0.0.1'
 PORT = int(os.getenv('PVA_DEMO_PORT', '8765'))
 RUN_FILES = {'report.html': 'text/html; charset=utf-8', 'results.csv': 'text/csv; charset=utf-8',
              'results.json': 'application/json; charset=utf-8'}
+
+sys.path.insert(0, str(ROOT))  # Reuse the pipeline's field-to-template mapping.
+from src.template_matching.template_field_map import (extraction_summary, map_fields_to_template,  # noqa: E402
+                                                      template_for_record)
+
+_REPOSITORY_CACHE = {}
+
+
+def template_repository():
+    if 'data' not in _REPOSITORY_CACHE:
+        try:
+            with (REPOSITORY / 'template_repository.json').open(encoding='utf-8') as handle:
+                _REPOSITORY_CACHE['data'] = json.load(handle)
+        except (OSError, ValueError):
+            _REPOSITORY_CACHE['data'] = None
+    return _REPOSITORY_CACHE['data']
+
+
+def load_run(runs, run_name):
+    chosen = next((r for r in runs if r['name'] == run_name), runs[0]) if run_name else runs[0]
+    if chosen['in_progress']:
+        return chosen, {'documents': read_partial(PIPELINE_RUNS / chosen['name'])}
+    with (PIPELINE_RUNS / chosen['name'] / 'results.json').open(encoding='utf-8') as handle:
+        return chosen, json.load(handle)
+
+
+def field_mapping(doc):
+    """Template-field links, always recomputed so every run uses the current keyword rules
+    (the stored copy may come from an older version, e.g. a run that was already going)."""
+    fields = doc.get('business_metadata') or {}
+    if not fields:
+        return [], None
+    mapping = map_fields_to_template(fields, template_for_record(doc, template_repository()))
+    return mapping, extraction_summary(fields, mapping)
+
+
+VALUE_CODES = {'explicit': 'e', 'normalized': 'n', 'inferred': 'i', 'missing': 'm'}
+REVIEW_CODES = {'accepted': 'a', 'review_required': 'r', 'missing': 'm'}
+TEMPLATE_CODES = {'filled': 'f', 'not_filled': 'u', 'extracted_only': 'x', 'missing': 'm'}
+
+
+def field_results(run_name=None):
+    """Compact per-document, per-field view for the field-extraction screen."""
+    runs = [r for r in list_runs() if r['has_report'] or r['in_progress']]
+    if not runs:
+        return None
+    chosen, report = load_run(runs, run_name)
+    field_names, docs, stats = [], [], {}
+    for index, doc in enumerate(report.get('documents', [])):
+        fields = doc.get('business_metadata') or {}
+        mapping, summary = field_mapping(doc)
+        link = {m['field']: m for m in mapping}
+        for name in fields:
+            if name not in field_names:
+                field_names.append(name)
+        cells = {}
+        for name, data in fields.items():
+            data = data or {}
+            code = (VALUE_CODES.get(data.get('value_type'), 'm') + REVIEW_CODES.get(data.get('review_status'), 'm')
+                    + TEMPLATE_CODES.get((link.get(name) or {}).get('status'), 'm'))
+            cells[name] = code
+            s = stats.setdefault(name, {'documents': 0, 'extracted': 0, 'explicit': 0, 'inferred': 0,
+                                        'review_required': 0, 'template_linked': 0, 'template_filled': 0})
+            s['documents'] += 1
+            s['extracted'] += code[0] != 'm'
+            s['explicit'] += code[0] in 'en'
+            s['inferred'] += code[0] == 'i'
+            s['review_required'] += code[1] == 'r'
+            s['template_linked'] += code[2] in 'fu'
+            s['template_filled'] += code[2] == 'f'
+        file_info = doc.get('file') or {}
+        template = doc.get('template_match') or {}
+        docs.append({'i': index, 'file_name': file_info.get('file_name', ''),
+                     'status': (doc.get('processing') or {}).get('status', ''),
+                     'method': (doc.get('processing') or {}).get('extraction_method', ''),
+                     'family': (doc.get('classification') or {}).get('family') or '',
+                     'template': template.get('best_template') or '', 'template_status': template.get('status') or '',
+                     'summary': summary, 'cells': cells})
+    return {'run': chosen, 'runs': [r['name'] for r in runs], 'fields': field_names, 'field_stats': stats,
+            'documents': docs}
+
+
+def field_detail(run_name, index):
+    runs = [r for r in list_runs() if r['has_report'] or r['in_progress']]
+    if not runs:
+        return None
+    _, report = load_run(runs, run_name)
+    documents = report.get('documents', [])
+    if not 0 <= index < len(documents):
+        return None
+    doc = documents[index]
+    mapping, summary = field_mapping(doc)
+    link = {m['field']: m for m in mapping}
+    rows = []
+    for name, data in (doc.get('business_metadata') or {}).items():
+        data = data or {}
+        rows.append({'field': name, 'value': data.get('value'), 'value_type': data.get('value_type'),
+                     'confidence': data.get('confidence'), 'review_status': data.get('review_status'),
+                     'source': data.get('source'), 'method': data.get('method'), 'evidence': data.get('evidence'),
+                     'note': data.get('note'), 'alternatives': data.get('alternatives'),
+                     'template_placeholder': (link.get(name) or {}).get('template_placeholder'),
+                     'template_status': (link.get(name) or {}).get('status')})
+    return {'file': doc.get('file'), 'processing': {k: v for k, v in (doc.get('processing') or {}).items()
+                                                     if k != 'parse_details'},
+            'classification': doc.get('classification'), 'template_match': doc.get('template_match'),
+            'register': doc.get('register'), 'summary': summary, 'fields': rows}
 
 
 def list_runs():
@@ -74,12 +181,7 @@ def run_rows(run_name=None):
     runs = [r for r in list_runs() if r['has_report'] or r['in_progress']]
     if not runs:
         return None
-    chosen = next((r for r in runs if r['name'] == run_name), runs[0]) if run_name else runs[0]
-    if chosen['in_progress']:
-        report = {'documents': read_partial(PIPELINE_RUNS / chosen['name'])}
-    else:
-        with (PIPELINE_RUNS / chosen['name'] / 'results.json').open(encoding='utf-8') as handle:
-            report = json.load(handle)
+    chosen, report = load_run(runs, run_name)
 
     def text(value):
         if value is None:
@@ -169,7 +271,7 @@ def runs_page():
              'text-decoration:none;font-weight:600;margin:2px 0}</style>')
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pipeline runs</title>' + style +
             '</head><body><header><h1 style="margin:0">Pipeline runs</h1><p style="margin:4px 0 0">Local and '
-            'SharePoint runs from output/pipeline_runs · <a href="/">Back to overview dashboard</a></p></header>'
+            'SharePoint runs from output/pipeline_runs · <a href="/">Overview dashboard</a> · <a href="/fields">Field extraction</a> · <a href="/architecture">Architecture</a></p></header>'
             '<main><table><thead><tr><th>Run</th><th>Source</th><th>Location</th><th>Documents</th>'
             '<th>Status counts</th><th>Run errors</th><th>Open</th></tr></thead><tbody>' + body +
             '</tbody></table></main></body></html>').encode('utf-8')
@@ -221,6 +323,27 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, (DEMO / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if path in ('/runs', '/runs/'):
             return self.respond(200, runs_page(), 'text/html; charset=utf-8')
+        if path in ('/fields', '/fields/'):
+            return self.respond(200, (DEMO / 'fields.html').read_bytes(), 'text/html; charset=utf-8')
+        if path in ('/architecture', '/architecture/'):
+            return self.respond(200, (ROOT / 'docs' / 'architecture.html').read_bytes(), 'text/html; charset=utf-8')
+        if path == '/vendor/mermaid.min.js':
+            return self.respond(200, (ROOT / 'docs' / 'vendor' / 'mermaid.min.js').read_bytes(),
+                                'text/javascript; charset=utf-8')
+        if path in ('/api/field-results', '/api/field-detail'):
+            query = dict(parse_qsl(urlsplit(self.path).query))
+            try:
+                if path == '/api/field-results':
+                    payload = field_results(query.get('run'))
+                else:
+                    payload = field_detail(query.get('run'), int(query.get('i', '-1')))
+            except (OSError, ValueError) as exc:
+                return self.respond(500, json.dumps({'error': f'Run unreadable: {type(exc).__name__}'}).encode(),
+                                    'application/json')
+            if payload is None:
+                return self.respond(404, b'{"error":"No pipeline run or document found"}', 'application/json')
+            return self.respond(200, json.dumps(payload, ensure_ascii=False, default=str).encode(),
+                                'application/json; charset=utf-8')
         if path == '/api/pipeline-results':
             query = dict(parse_qsl(urlsplit(self.path).query))
             try:

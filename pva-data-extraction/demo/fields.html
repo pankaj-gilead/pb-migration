@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field extraction | DocFlow</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17263d;--muted:#64748b;--line:#e1e8f2;--ok:#087f5b;--okbg:#dff5ea;--warn:#8a5a00;--warnbg:#fff1d6;--inf:#9a3412;--infbg:#ffe4d1;--mis:#94a3b8;--misbg:#eef2f7;--blue:#2463e6}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.shell{display:flex;min-height:100vh}.side{background:#102a49;color:#dce9fa;width:220px;flex-shrink:0;padding:24px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:750;color:#fff;margin-bottom:30px}.logo{width:34px;height:34px;border-radius:10px;background:#3577f5;display:grid;place-items:center;font-weight:900}
+.nav{display:block;padding:10px 12px;border-radius:9px;color:#dce9fa;text-decoration:none;margin-bottom:6px;border:1px solid #35516f}.nav.on{background:#25486e;border-color:#25486e;color:#fff;font-weight:650}
+.main{flex:1;min-width:0;padding:26px 32px}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:27px;margin:2px 0}h2{font-size:16px;margin:0 0 10px}.sub{color:var(--muted);margin:0}.eyebrow{color:#366ad1;font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:750}
+select,input{font:inherit;border:1px solid #d2ddeb;border-radius:8px;padding:8px 10px;background:#fff}.notice{border:1px solid #b9ccef;background:#eaf2ff;border-radius:10px;padding:11px 15px;margin:18px 0;color:#2d4b78}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px}.card{padding:16px 18px}
+.card .l{font-size:12.5px;color:var(--muted);font-weight:600}.card .n{font-size:28px;font-weight:800}.card .h{font-size:12px;color:var(--muted)}
+.panel{padding:18px 20px;margin-top:16px}.tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:520px}table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;z-index:1;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#62758e;background:#f8fafd;text-align:left;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid #edf1f6;vertical-align:top}tr.click{cursor:pointer}tr.click:hover td{background:#f5f9ff}tr.sel td{background:#e8f0ff!important}
+.fname{font-weight:650;color:#25466e;max-width:340px;word-break:break-word}.small{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:#e7edf5;border-radius:9px;overflow:hidden;min-width:90px}.bar span{display:block;height:100%;background:#2d74e6}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.inf{background:var(--infbg);color:var(--inf)}.mis{background:var(--misbg);color:#475569}
+.grid td.c{padding:0;width:22px;height:22px;border:1px solid #fff}.grid th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:150px;padding:6px 2px;font-size:10.5px;text-transform:none;letter-spacing:0}
+.c.ea,.c.na{background:#16a37b}.c.er,.c.nr{background:#f2b449}.c.ir{background:#f59e6b}.c.ia{background:#f59e6b}.c.mm{background:#e5eaf1}
+.c.f{box-shadow:inset 0 0 0 3px #1e40af}.c.u{box-shadow:inset 0 0 0 3px #b42318}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#475569;margin:6px 0 10px}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-bottom:12px}.kv div{background:#f7faff;border:1px solid #e5edf7;border-radius:8px;padding:8px 11px;overflow-wrap:anywhere}.kv b{display:block;font-size:11.5px;color:#526a85}
+.ev{font-size:12px;color:#475569;max-width:420px}#detail{display:none}#detail.show{display:block}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.side{display:none}}
+</style></head>
+<body><div class="shell">
+<aside class="side"><div class="brand"><div class="logo">D</div>DocFlow</div>
+<a class="nav" href="/">▦ &nbsp;Overview dashboard</a><a class="nav on" href="/fields">▤ &nbsp;Field extraction</a>
+<a class="nav" href="/runs">☰ &nbsp;Pipeline runs</a><a class="nav" href="/architecture">⧉ &nbsp;Architecture</a></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">Metadata extraction · per field and per document</div><h1>Field extraction</h1>
+<p class="sub">Which metadata fields were extracted from which document, and which template fields they correspond to</p></div>
+<div class="tools"><select id="run" aria-label="Pipeline run"></select></div></header>
+<div class="notice" id="notice">Loading…</div>
+
+<section class="cards" aria-label="Summary">
+<div class="card"><div class="l">Documents with metadata</div><div class="n" id="cDocs">–</div><div class="h" id="cDocsH"></div></div>
+<div class="card"><div class="l">Avg. fields extracted / document</div><div class="n" id="cAvg">–</div><div class="h" id="cAvgH"></div></div>
+<div class="card"><div class="l">Field values extracted</div><div class="n" id="cVals">–</div><div class="h" id="cValsH"></div></div>
+<div class="card"><div class="l">Explicit in the text</div><div class="n" id="cExp">–</div><div class="h">stated or normalized, not inferred</div></div>
+<div class="card"><div class="l">Template fields filled</div><div class="n" id="cTpl">–</div><div class="h" id="cTplH"></div></div>
+</section>
+
+<section class="panel"><h2>Field coverage — how often each field was extracted</h2>
+<p class="small">Counted over documents that reached metadata extraction. "Template filled" = the matched template has a placeholder for this field and a value was extracted.</p>
+<div class="wrap" style="max-height:440px"><table><thead><tr><th>Field</th><th>Group</th><th style="width:28%">Extracted</th><th>Explicit</th><th>Inferred</th><th>Needs review</th><th>Template filled / has field</th></tr></thead><tbody id="coverage"></tbody></table></div></section>
+
+<section class="panel"><h2>Documents — fields extracted per file</h2>
+<div class="tools"><input id="q" placeholder="Search file, family, template…" aria-label="Search documents" style="min-width:260px">
+<select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+<select id="sort" aria-label="Sort"><option value="file">Sort: file name</option><option value="most">Sort: most fields extracted</option><option value="least">Sort: fewest fields extracted</option></select>
+<span class="small" id="count"></span></div>
+<div class="wrap"><table><thead><tr><th>File</th><th>Status</th><th>Text</th><th>Family</th><th>Matched template</th><th style="width:16%">Fields extracted</th><th>Explicit / inferred / review</th><th>Template fields filled</th></tr></thead><tbody id="docs"></tbody></table></div>
+<p class="small">Click a document to see every field, its evidence, and the template field it corresponds to.</p></section>
+
+<section class="panel" id="detail" aria-live="polite"></section>
+
+<section class="panel"><h2>Field grid — documents × fields</h2>
+<div class="legend"><span><i style="background:#16a37b"></i>Explicit, accepted</span><span><i style="background:#f2b449"></i>Explicit, needs review</span><span><i style="background:#f59e6b"></i>Inferred</span><span><i style="background:#e5eaf1"></i>Not found</span><span><i style="background:#fff;box-shadow:inset 0 0 0 3px #1e40af"></i>Fills a template field</span><span><i style="background:#fff;box-shadow:inset 0 0 0 3px #b42318"></i>Template field left empty</span></div>
+<div class="tools"><span class="small" id="gridInfo"></span><button id="prev" type="button">‹ Previous</button><button id="next" type="button">Next ›</button></div>
+<div class="wrap" style="max-height:640px"><table class="grid"><thead id="gridHead"></thead><tbody id="gridBody"></tbody></table></div></section>
+<p class="small" style="margin-top:16px">Template-field links come from a fixed keyword table between field names and the matched template's placeholder instructions (src/template_matching/template_field_map.py). They show correspondence, not proof that a value was typed into that placeholder. Template candidates are unverified.</p>
+</main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=s=>String(s||'').replace(/_/g,' ');
+const GROUPS={type_of_document:'Business',third_party_type:'Business',third_party_category:'Business',country_territory:'Business',nature_of_relationship:'Business',therapeutic_area:'Business',service_line_category:'Business',main_business_agreement:'SDEA',organization:'SDEA',protocol:'SDEA',effective_date:'SDEA',products:'SDEA'};
+const TSTAT={filled:['ok','fills template field'],not_filled:['warn','template field empty'],extracted_only:['mis','no template field'],missing:['mis','—']};
+let data=null,filtered=[],page=0,current=null,timer=null;const PAGE=100;
+function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
+function fmt(v){if(v===null||v===undefined||v===''||(Array.isArray(v)&&!v.length))return '<span class="small">—</span>';return Array.isArray(v)?v.map(esc).join('<br>'):esc(typeof v==='object'?JSON.stringify(v):v)}
+async function load(run){
+ const r=await fetch('/api/field-results'+(run?'?run='+encodeURIComponent(run):''));
+ if(!r.ok){$('notice').textContent='No pipeline runs yet. Run run_register_extraction.ps1 or python -m src.processing.document_pipeline.';return}
+ data=await r.json();current=data.run.name;
+ $('run').innerHTML=data.runs.map(n=>`<option ${n===current?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join('');
+ const st=[...new Set(data.documents.map(d=>d.status))].sort();const keep=$('fStatus').value;
+ $('fStatus').innerHTML='<option value="">All statuses</option>'+st.map(s=>`<option ${s===keep?'selected':''}>${esc(s)}</option>`).join('');
+ const loc=data.run.library?`${data.run.location} / ${data.run.library}`:data.run.location;
+ $('notice').innerHTML=`<b>${data.run.in_progress?'Run in progress':'Run'} ${esc(current)}</b> · ${esc(loc)} · ${data.documents.length}${data.run.expected?' of '+data.run.expected:''} documents`+(data.run.in_progress?' · refreshes every 60 seconds':'');
+ summary();coverage();render();
+ clearTimeout(timer);if(data.run.in_progress)timer=setTimeout(()=>{if($('run').value===current&&!$('detail').classList.contains('show'))load(current);else timer=setTimeout(()=>load(current),60000)},60000);
+}
+function summary(){
+ const withMeta=data.documents.filter(d=>d.summary);const tot=data.documents.length;
+ const s=k=>withMeta.reduce((a,d)=>a+(d.summary[k]||0),0);
+ $('cDocs').textContent=withMeta.length;$('cDocsH').textContent=`of ${tot} documents (${pct(withMeta.length,tot)})`;
+ const ex=s('extracted'),ft=s('fields_total');
+ $('cAvg').textContent=withMeta.length?(ex/withMeta.length).toFixed(1):'–';$('cAvgH').textContent=withMeta.length?`out of ${withMeta[0].summary.fields_total} fields`:'';
+ $('cVals').textContent=ex.toLocaleString();$('cValsH').textContent=`${pct(ex,ft)} of all field slots`;
+ $('cExp').textContent=(s('explicit')+s('normalized')).toLocaleString();
+ const lk=s('template_fields_linked'),fl=s('template_fields_filled');$('cTpl').textContent=pct(fl,lk);$('cTplH').textContent=`${fl} of ${lk} template fields with a value`;
+}
+function coverage(){
+ const rows=data.fields.map(f=>[f,data.field_stats[f]]).filter(x=>x[1]).sort((a,b)=>b[1].extracted/b[1].documents-a[1].extracted/a[1].documents);
+ $('coverage').innerHTML=rows.map(([f,s])=>`<tr><td><b>${esc(label(f))}</b></td><td class="small">${GROUPS[f]||'Additional'}</td><td><div class="bar"><span style="width:${100*s.extracted/s.documents}%"></span></div><span class="small">${s.extracted} / ${s.documents} (${pct(s.extracted,s.documents)})</span></td><td>${s.explicit}</td><td>${s.inferred}</td><td>${s.review_required}</td><td>${s.template_linked?`${s.template_filled} / ${s.template_linked}`:'<span class="small">not in templates</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="small">No metadata yet.</td></tr>';
+}
+function render(){
+ const q=$('q').value.toLowerCase(),st=$('fStatus').value,sort=$('sort').value;
+ filtered=data.documents.filter(d=>(!st||d.status===st)&&(!q||[d.file_name,d.family,d.template,d.template_status].join(' ').toLowerCase().includes(q)));
+ const ex=d=>d.summary?d.summary.extracted:-1;
+ if(sort==='most')filtered.sort((a,b)=>ex(b)-ex(a));else if(sort==='least')filtered.sort((a,b)=>ex(a)-ex(b));else filtered.sort((a,b)=>a.file_name.localeCompare(b.file_name));
+ $('count').textContent=`${filtered.length} of ${data.documents.length} documents`;
+ $('docs').innerHTML=filtered.slice(0,500).map(d=>{const s=d.summary;const cls=d.status==='processed'?'ok':/error|denied/.test(d.status)?'inf':'warn';
+  return `<tr class="click" data-i="${d.i}"><td class="fname">${esc(d.file_name)}</td><td><span class="pill ${cls}">${esc(d.status)}</span></td><td class="small">${esc((d.method||'').replace('windows_ocr','OCR').replace('embedded_text','text'))}</td><td>${esc(d.family||'—')}</td><td class="small">${esc(d.template||(d.template_status||'').replace(/_/g,' ').toLowerCase()||'—')}</td>
+  <td>${s?`<div class="bar"><span style="width:${100*s.extracted/s.fields_total}%"></span></div><b>${s.extracted}</b> / ${s.fields_total}`:'<span class="small">not extracted</span>'}</td>
+  <td>${s?`<span class="pill ok">${s.explicit+s.normalized}</span> <span class="pill inf">${s.inferred}</span> <span class="pill warn">${s.review_required}</span>`:'—'}</td>
+  <td>${s&&s.template_fields_linked?`${s.template_fields_filled} / ${s.template_fields_linked}`:'<span class="small">—</span>'}</td></tr>`}).join('')+(filtered.length>500?`<tr><td colspan="8" class="small">Showing first 500; refine the search to see others.</td></tr>`:'');
+ page=Math.min(page,Math.max(0,Math.ceil(filtered.length/PAGE)-1));grid();
+}
+function grid(){
+ const fields=data.fields;const rows=filtered.filter(d=>d.summary).slice(page*PAGE,(page+1)*PAGE);const total=filtered.filter(d=>d.summary).length;
+ $('gridInfo').textContent=total?`Documents ${page*PAGE+1}–${page*PAGE+rows.length} of ${total} with metadata (matches the filters above)`:'No documents with metadata for these filters';
+ $('gridHead').innerHTML='<tr><th>File</th>'+fields.map(f=>`<th class="v" title="${esc(label(f))}">${esc(label(f))}</th>`).join('')+'<th>Total</th></tr>';
+ $('gridBody').innerHTML=rows.map(d=>'<tr class="click" data-i="'+d.i+'"><td class="fname small" style="min-width:240px">'+esc(d.file_name)+'</td>'+fields.map(f=>{const c=d.cells[f]||'mmm';const t=c[2]==='f'?' f':c[2]==='u'?' u':'';return `<td class="c ${c.slice(0,2)}${t}" title="${esc(label(f))}: ${c[0]==='m'?'not found':c[0]==='i'?'inferred':'explicit'}${c[1]==='r'?', needs review':''}${c[2]==='f'?', fills template field':c[2]==='u'?', template field empty':''}"></td>`}).join('')+`<td><b>${d.summary.extracted}</b></td></tr>`).join('');
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE>=total;
+}
+async function detail(i){
+ document.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll(`tr[data-i="${i}"]`).forEach(x=>x.classList.add('sel'));
+ const r=await fetch(`/api/field-detail?run=${encodeURIComponent(current)}&i=${i}`);if(!r.ok)return;const d=await r.json();
+ const s=d.summary||{},t=d.template_match||{},c=d.classification||{},p=d.processing||{},reg=d.register||{};
+ let h=`<div class="tools" style="justify-content:space-between"><h2 style="margin:0">${esc(d.file.file_name)}</h2><button type="button" id="close">Close</button></div>`;
+ h+='<div class="kv">'+[['Status',p.status],['Text extraction',p.extraction_method],['Document family',c.family],['Classified by',c.method],['Matched template',t.best_template||label(t.status)],['Template match score',t.score],['Template confidence',t.confidence],['Fields extracted',s.fields_total?`${s.extracted} of ${s.fields_total}`:null],['Explicit / normalized / inferred',s.fields_total?`${s.explicit} / ${s.normalized} / ${s.inferred}`:null],['Need review',s.review_required],['Template fields filled',s.template_fields_linked?`${s.template_fields_filled} of ${s.template_fields_linked}`:'no template applies'],['Register type check',reg.document_type_check]].map(([k,v])=>`<div><b>${k}</b>${fmt(v)}</div>`).join('')+'</div>';
+ if(t.note)h+=`<p class="small"><b>Template note:</b> ${esc(t.note)}</p>`;
+ if(p.reason)h+=`<p class="small"><b>Reason:</b> ${esc(p.reason)}</p>`;
+ if(d.fields.length){h+='<div class="wrap" style="max-height:none"><table><thead><tr><th>Field</th><th>Extracted value</th><th>Type</th><th>Confidence</th><th>Review</th><th>Template field (placeholder in matched template)</th><th>Evidence from document</th><th>Method</th></tr></thead><tbody>'+
+  d.fields.map(f=>{const rv=f.review_status==='accepted'?'ok':f.review_status==='missing'?'mis':'warn';const ts=TSTAT[f.template_status]||TSTAT.missing;
+   return `<tr><td><b>${esc(label(f.field))}</b><div class="small">${GROUPS[f.field]||'Additional'}</div></td><td>${fmt(f.value)}${f.alternatives&&f.alternatives.length?`<div class="small">Also found: ${f.alternatives.map(esc).join(', ')}</div>`:''}${f.note?`<div class="small">${esc(f.note)}</div>`:''}</td><td>${fmt(f.value_type)}</td><td>${fmt(f.confidence)}</td><td><span class="pill ${rv}">${esc(label(f.review_status))}</span></td><td>${f.template_placeholder?`<span class="pill ${ts[0]}">${ts[1]}</span><div class="small">“${esc(f.template_placeholder)}”</div>`:`<span class="small">${ts[1]}</span>`}</td><td class="ev">${fmt(f.evidence)}</td><td class="small">${esc(f.source||'')}<br>${esc(f.method||'')}</td></tr>`}).join('')+'</tbody></table></div>';}
+ else h+='<p class="small">No metadata was extracted for this document (see status and reason).</p>';
+ $('detail').innerHTML=h;$('detail').classList.add('show');$('close').onclick=()=>$('detail').classList.remove('show');$('detail').scrollIntoView({behavior:'smooth'});
+}
+document.addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(tr)detail(+tr.dataset.i)});
+$('q').addEventListener('input',()=>{page=0;render()});$('fStatus').addEventListener('change',()=>{page=0;render()});$('sort').addEventListener('change',render);
+$('run').addEventListener('change',()=>{page=0;$('detail').classList.remove('show');load($('run').value)});
+$('prev').onclick=()=>{page--;grid()};$('next').onclick=()=>{page++;grid()};
+load();
+})();
+</script></body></html>

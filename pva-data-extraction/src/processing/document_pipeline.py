@@ -30,6 +30,7 @@ from src.extraction.metadata_extractor import extract_metadata_from_text
 from src.ingestion.document_register import RegisterIndex, compare_document_type, load_register
 from src.ingestion.local_source import iter_local_documents
 from src.processing.html_report import render_run_report
+from src.template_matching.template_field_map import extraction_summary, map_fields_to_template, template_for_record
 from src.template_matching.template_match_service import classify, load_template_repository, match_template
 from src.utils.content_parser import STATUS_OK, is_supported, parse_content
 
@@ -152,6 +153,8 @@ def process_document(doc, repository, max_bytes, seen_hashes, ocr_engine=None):
         if parsed.ocr_used:
             record["template_match"]["review_required"] = True
         record["review"] = review_summary(fields)
+        record["template_fields"] = map_fields_to_template(fields, template_for_record(record, repository))
+        record["extraction_summary"] = extraction_summary(fields, record["template_fields"])
         record["review"]["template_review_required"] = record["template_match"]["review_required"]
         processing["status"] = "processed"
     except Exception as exc:
@@ -200,6 +203,10 @@ def csv_row(record):
         "fields_requiring_review": review.get("fields_requiring_review"),
         "missing_fields": review.get("missing_fields"),
         "permissions_status": (record.get("permissions") or {}).get("status"),
+        "fields_extracted": (record.get("extraction_summary") or {}).get("extracted"),
+        "fields_total": (record.get("extraction_summary") or {}).get("fields_total"),
+        "template_fields_filled": (record.get("extraction_summary") or {}).get("template_fields_filled"),
+        "template_fields_linked": (record.get("extraction_summary") or {}).get("template_fields_linked"),
         "register_status": (record.get("register") or {}).get("status"),
         "register_contract_id": ((record.get("register") or {}).get("record") or {}).get("ContractID"),
         "register_document_type": ((record.get("register") or {}).get("record") or {}).get("DocumentType"),
