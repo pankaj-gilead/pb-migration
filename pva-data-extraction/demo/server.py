@@ -85,6 +85,10 @@ def run_rows(run_name=None):
             'template_note': template.get('note') or '',
             'closest_reference_templates': text([c.get('template') for c in template.get('closest_reference_templates') or []]),
             'fields_requiring_review': text(review.get('fields_requiring_review')),
+            'register_status': (doc.get('register') or {}).get('status', ''),
+            'register_contract_id': text(((doc.get('register') or {}).get('record') or {}).get('ContractID')),
+            'register_document_type': text(((doc.get('register') or {}).get('record') or {}).get('DocumentType')),
+            'register_type_check': (doc.get('register') or {}).get('document_type_check', ''),
             'agreement_title': text(meta.get('agreement_title')),
             'type_of_document': text(meta.get('type_of_document')),
             'third_party_name': text(meta.get('third_party_name')),
@@ -107,7 +111,8 @@ PIPELINE_FIELDS = ['file_name', 'status', 'pipeline_status', 'reason', 'extracti
                    'relative_path', 'document_type', 'type_of_document', 'template_status',
                    'top_template_candidate', 'top_candidate_score', 'template_confidence', 'template_note',
                    'closest_reference_templates',
-                   'fields_requiring_review', 'agreement_title', 'third_party_name', 'effective_date',
+                   'fields_requiring_review', 'register_status', 'register_contract_id', 'register_document_type',
+                   'register_type_check', 'agreement_title', 'third_party_name', 'effective_date',
                    'execution_date', 'related_agreement', 'related_agreement_date', 'version',
                    'organization', 'products', 'territory', 'protocol']
 

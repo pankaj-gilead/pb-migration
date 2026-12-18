@@ -27,6 +27,7 @@ from config import settings
 from src.extraction.business_metadata import (extract_business_metadata, fix_ocr_digits, flatten_values,
                                               review_summary)
 from src.extraction.metadata_extractor import extract_metadata_from_text
+from src.ingestion.document_register import RegisterIndex, compare_document_type, load_register
 from src.ingestion.local_source import iter_local_documents
 from src.processing.html_report import render_run_report
 from src.template_matching.template_match_service import classify, load_template_repository, match_template
@@ -158,6 +159,17 @@ def process_document(doc, repository, max_bytes, seen_hashes, ocr_engine=None):
     return record
 
 
+def attach_register(record, lookup):
+    """Add the register entry and compare its DocumentType with the pipeline's classification."""
+    entry = dict(lookup)
+    register_type = (entry.get("record") or {}).get("DocumentType")
+    if register_type and record.get("business_metadata"):
+        entry["document_type_check"] = compare_document_type(
+            register_type, (record.get("classification") or {}).get("family"),
+            record["business_metadata"]["type_of_document"]["value"])
+    record["register"] = entry
+
+
 def csv_row(record):
     file_info = record["file"]
     processing = record["processing"]
@@ -188,6 +200,10 @@ def csv_row(record):
         "fields_requiring_review": review.get("fields_requiring_review"),
         "missing_fields": review.get("missing_fields"),
         "permissions_status": (record.get("permissions") or {}).get("status"),
+        "register_status": (record.get("register") or {}).get("status"),
+        "register_contract_id": ((record.get("register") or {}).get("record") or {}).get("ContractID"),
+        "register_document_type": ((record.get("register") or {}).get("record") or {}).get("DocumentType"),
+        "register_type_check": (record.get("register") or {}).get("document_type_check"),
     }
     row.update(flatten_values(record.get("business_metadata") or {}))
     return {key: _cell(value) for key, value in row.items()}
@@ -306,6 +322,16 @@ def run(args):
             log("OCR: requested but Windows OCR is not available on this computer; scanned PDFs stay ocr_required")
     run_info["ocr_enabled"] = ocr_engine is not None
 
+    register_index = None
+    if args.register:
+        try:
+            register_index = RegisterIndex(load_register(args.register))
+            run_info["register"] = Path(args.register).name
+            log(f"Register: {len(register_index.by_id)} documents loaded from {Path(args.register).name}")
+        except Exception as exc:
+            run_info["errors"].append(f"Register unavailable: {type(exc).__name__}: {str(exc)[:200]}")
+            log(f"Register unavailable: {type(exc).__name__}: {str(exc)[:200]}")
+
     state_file = Path(args.state_file) if args.state_file else settings.PIPELINE_STATE_FILE
     all_state = load_state(state_file) if args.incremental else {}
     state = all_state.setdefault(state_key, {})
@@ -335,6 +361,8 @@ def run(args):
                             "processed_at": utc_now().isoformat(),
                         }
                 records.append(record)
+                if register_index is not None:
+                    attach_register(record, register_index.lookup(doc.file_name))
                 partial_file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
                 partial_file.flush()
                 log(f"[{index}] {record['processing']['status']}: {doc.relative_path}")
@@ -379,6 +407,9 @@ def build_parser():
     parser.add_argument("--ocr", dest="ocr", action="store_true", default=settings.OCR_ENABLED,
                         help="Read scanned PDF pages with Windows OCR (default: PVA_OCR_ENABLED, on)")
     parser.add_argument("--no-ocr", dest="ocr", action="store_false", help="Do not run OCR")
+    parser.add_argument("--register", default=str(settings.DOCUMENT_REGISTER_FILE or "") or None,
+                        help="Document register .xlsx/.csv (DocumentID, Name, DocumentType); "
+                             "attaches register data and checks document type (default: PVA_DOCUMENT_REGISTER)")
     parser.add_argument("--state-file", help="Incremental state file path")
     parser.add_argument("--output", help="Output folder (default: output/pipeline_runs)")
     return parser

@@ -1,6 +1,6 @@
-﻿# Code Origin and Changes to Existing Code
+# Code Origin and Changes to Existing Code
 
-Branch: `feature/shiva-sharepoint-metadata-extractor` Â· Compared against `main` (commit `5e683d0`)
+Branch: `feature/shiva-sharepoint-metadata-extractor` · Compared against `main` (commit `5e683d0`)
 
 This page answers three questions:
 
@@ -18,7 +18,7 @@ This page answers three questions:
 | `pb-migration` repository | `https://github.com/pankaj-gilead/pb-migration` | README, `config/`, all parsers, classifier, template matchers, metadata extractor, bulk processor, test runner, demo dashboard, template repository (16 model templates), Git history and branches |
 | `ocr` repository | `https://github.com/rajneesh-gilead/ocr` | All extractors, Windows OCR bridge, config, requirements, sample output and log. See [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md) |
 
-Key findings from the analysis are in [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md), sections 1â€“3.
+Key findings from the analysis are in [SHAREPOINT_INTEGRATION.md](./SHAREPOINT_INTEGRATION.md), sections 1–3.
 
 ---
 
@@ -31,7 +31,7 @@ tests** are new code written in this session by the AI assistant, following both
 | File (new unless noted) | Lines | Origin | Detail |
 |---|---:|---|---|
 | `src/sharepoint/windows_cert_signer.ps1` | 94 | **Copied** from validator | `windows_cert_signer.ps1`; signing logic unchanged, only `-StorePath` parameter added |
-| `src/sharepoint/auth.py` | 120 | **Adapted** from validator | `windows_cert_validator.py` â†’ token request flow kept; hardcoded thumbprint removed; token cache, expiry and safe error messages added |
+| `src/sharepoint/auth.py` | 120 | **Adapted** from validator | `windows_cert_validator.py` → token request flow kept; hardcoded thumbprint removed; token cache, expiry and safe error messages added |
 | `src/sharepoint/client.py` | 302 | **Adapted** from validator + new | Retry, pagination, file download and permission reading patterns from `sharepoint_metadata_extractor.py` and `inventory_sharepoint_paginated.py`; ID-range enumeration, threshold detection, 401 refresh and HTTP 400 fallback are **new** |
 | `src/sharepoint/sp_reader.py` (existing placeholder) | 118 | **New** | Repo file was an empty stub |
 | `src/utils/content_parser.py` | 237 | **Adapted** from both | PDF/XLSX/TXT/CSV handling and limits from validator's `sharepoint_metadata_extractor.py`; text shapes copied from repo's `pdf_parser.py`, `docx_parser.py`, `metadata_extractor.get_document_text` so results match |
@@ -87,7 +87,7 @@ def classify_text(text, title_hint=None):  # NEW - same logic, no file access
 
 ### 3.2 `src/extraction/metadata_extractor.py`
 
-**Why:** same reason â€” extraction needed to work on text in memory.
+**Why:** same reason — extraction needed to work on text in memory.
 
 ```python
 # BEFORE
@@ -143,11 +143,11 @@ def fingerprint_match(document_text, family, top_n=10, repository=None):
 |---|---|---|
 | `SHAREPOINT_ENABLED` | hardcoded `False` | `PVA_SHAREPOINT_ENABLED` env var, default `False` |
 | `SHAREPOINT_SITE_URL`, `SHAREPOINT_LIBRARY` | env vars | unchanged |
-| New | â€” | `SHAREPOINT_FOLDER`, `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SHAREPOINT_CERT_THUMBPRINT`, `SHAREPOINT_CERT_STORE`, page size, ID window, retries, timeout |
-| New | â€” | `PIPELINE_SUPPORTED_EXTENSIONS`, `MAX_FILE_MB`, `MAX_TEXT_CHARS`, `PIPELINE_OUTPUT_FOLDER`, `PIPELINE_STATE_FILE` |
-| New | â€” | Optional `.env` loading (only if `python-dotenv` is installed); `show_configuration()` prints the new non-sensitive settings |
+| New | — | `SHAREPOINT_FOLDER`, `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SHAREPOINT_CERT_THUMBPRINT`, `SHAREPOINT_CERT_STORE`, page size, ID window, retries, timeout |
+| New | — | `PIPELINE_SUPPORTED_EXTENSIONS`, `MAX_FILE_MB`, `MAX_TEXT_CHARS`, `PIPELINE_OUTPUT_FOLDER`, `PIPELINE_STATE_FILE` |
+| New | — | Optional `.env` loading (only if `python-dotenv` is installed); `show_configuration()` prints the new non-sensitive settings |
 
-Existing settings (`DOCUMENT_FOLDER`, `OUTPUT_FOLDER`, `SUPPORTED_EXTENSIONS`, `MIN_PDF_TEXT_LENGTH`, â€¦)
+Existing settings (`DOCUMENT_FOLDER`, `OUTPUT_FOLDER`, `SUPPORTED_EXTENSIONS`, `MIN_PDF_TEXT_LENGTH`, …)
 are unchanged, so the bulk processor still only handles PDF and DOCX.
 
 ### 3.6 `demo/server.py` and `demo/index.html`
@@ -171,14 +171,14 @@ are unchanged, so the bulk processor still only handles PDF and DOCX.
 `bulk_processor.py`, `pdf_parser.py`, `docx_parser.py`, all `src/processing/*` validators, the template
 repository JSON files, `documents/`, `templates/`, `output/` (tracked files), and `main.py`.
 
-### 3.9 Round 3 â€” OCR integration and existing dashboard (17 Dec 2026)
+### 3.9 Round 3 — OCR integration and existing dashboard (17 Dec 2026)
 
 | File | Existing? | Change |
 |---|---|---|
 | `src/utils/windows_ocr.ps1` | new | Adapted from `rajneesh-gilead/ocr` `extractors/windows_ocr.ps1`: same Windows OCR calls, but reads **many** page images from stdin in one process and returns a JSON array |
 | `src/utils/windows_ocr.py` | new | Adapted from the same repo's `windows_ocr.py`: renders PDF pages in memory with pypdfium2 (no temp image files), batches 8 pages per PowerShell call, raises `OcrError` instead of crashing |
 | `src/utils/content_parser.py` | new in round 1 | `parse_content(data, ext, ocr_engine=None)`; PDF pages without text are sent to OCR when an engine is given; records `extraction_method`, `ocr_pages`, page-limit and OCR errors |
-| `src/extraction/business_metadata.py` | new in round 1 | `fix_ocr_digits` (e.g. "June IO, 2004" â†’ "June 10, 2004", only inside dates); drops department-prefixed organisations; reads defined-term aliases such as `("Licensing Agreement")`; OCR values downgraded one confidence level and set to `review_required`; related-agreement regex fixed so "â€¦between them dated <date>" keeps the date |
+| `src/extraction/business_metadata.py` | new in round 1 | `fix_ocr_digits` (e.g. "June IO, 2004" → "June 10, 2004", only inside dates); drops department-prefixed organisations; reads defined-term aliases such as `("Licensing Agreement")`; OCR values downgraded one confidence level and set to `review_required`; related-agreement regex fixed so "…between them dated <date>" keeps the date |
 | `src/processing/document_pipeline.py` | new in round 1 | `--ocr` / `--no-ocr` (default from `PVA_OCR_ENABLED`, on); `extraction_method` column |
 | `config/settings.py` | **existing** | Added `OCR_ENABLED`, `OCR_MAX_PAGES` (100), `OCR_DPI` (300) |
 | `demo/server.py` | **existing** | Added `/api/pipeline-results?run=<name>`: converts a pipeline run into the dashboard's existing row format (`PROCESSED` / `SKIPPED` / `ERROR` plus detailed status) |
@@ -188,7 +188,7 @@ repository JSON files, `documents/`, `templates/`, `output/` (tracked files), an
 The bulk processor still does not run OCR, and its output remains identical (re-verified after this
 round: 21/24/0, and the pipeline's family, template and legacy metadata match for all 21 text documents).
 
-### 3.10 Round 4 â€” template matching corrected (17 Dec 2026)
+### 3.10 Round 4 — template matching corrected (17 Dec 2026)
 
 **Problem reported:** many documents were matched to the wrong template after OCR was added.
 
@@ -209,7 +209,7 @@ embedded-text PDF (35 %, compressed spacing). Some decorative headers contain no
 
 | Change | Effect |
 |---|---|
-| Rank by `0.75 Ã— text_score + 0.25 Ã— heading_score` (document-vs-template evidence only) | Template-only bonus no longer decides the winner; repository score still shown as `repository_score` |
+| Rank by `0.75 × text_score + 0.25 × heading_score` (document-vs-template evidence only) | Template-only bonus no longer decides the winner; repository score still shown as `repository_score` |
 | Document type checked before matching | SDEAs, agreement summaries and termination documents get `NO_TEMPLATE_FOR_DOCUMENT_TYPE`, no template name, and `closest_reference_templates` for reference |
 | Margin below 0.02 | `AMBIGUOUS_CANDIDATES` |
 | `document_pipeline.py` | Business metadata now extracted before matching so the document type is known |
@@ -223,9 +223,9 @@ embedded-text PDF (35 %, compressed spacing). Some decorative headers contain no
 still uses the repository's original ranking, so its template column can differ from pipeline runs.
 
 **Extraction bug found while checking the dashboard:** in flattened PDF/OCR text a labelled value such as
-"Effective Date of Agreement: 17 March â€¦ Supersedes: Safety Data Exchange Agreement 17 December 2007" runs on to
+"Effective Date of Agreement: 17 March … Supersedes: Safety Data Exchange Agreement 17 December 2007" runs on to
 the superseded agreement's date. The effective date is now only taken when the date *starts* the labelled value;
-otherwise the next rules (and finally the file name, e.g. `17Mar08` â†’ 2008-03-17, now also parsed) apply.
+otherwise the next rules (and finally the file name, e.g. `17Mar08` → 2008-03-17, now also parsed) apply.
 
 ---
 
@@ -236,6 +236,44 @@ cd %USERPROFILE%\Documents\pb-migration
 git diff main --stat                                   # every file changed
 git diff main -- pva-data-extraction/src/template_matching/rule_based_family_matcher.py
 cd pva-data-extraction
-python -m pytest tests                                 # 58 tests (one runs real Windows OCR)
+python -m pytest tests                                 # 61 tests (one runs real Windows OCR)
 ```
+
+
+---
+
+## 5. Round 5 — changes synced from the local SharePoint validator (18 Dec 2026)
+
+Validator files changed since the last sync (17 Dec, 16:00), found by modification time:
+
+| Validator file | Change | Action in this branch |
+|---|---|---|
+| `src/inventory_sharepoint_paginated.py` | Removed `File_x0020_Size` from `$select` (cause of HTTP 400); reads `odata.nextLink`; raises HTTP errors with body text. Now lists {library files} SDEA files | **Already covered**: `src/sharepoint/client.py` has both fixes since round 1 and lists the same {library files} files |
+| `src/match_excel_sharepoint.py` (new) | Matches `document_register.xlsx` ({register rows} rows) to SharePoint files by the `<DocumentID>_` file-name prefix | **Ported** (below) |
+| `document_register.xlsx` (new) | Document register: DocumentID, ContractID, DocumentTypeID, Name, CreationDate, Active, Classtype, DocumentType | **Not copied** (business data); referenced by path, git-ignored patterns added |
+| `reports/inventory/*`, `excel_matching/*` | Generated reports | Not copied |
+
+New and changed files:
+
+| File | Existing? | Change |
+|---|---|---|
+| `src/ingestion/document_register.py` | new | Port of the validator's matching rules (MATCHED, REVIEW_NAME, MISSING, MISSING_ID, AMBIGUOUS; `.0` ID normalisation; duplicate-path removal). Added: CSV registers, `not_in_register` list, `RegisterIndex` lookup, register-vs-pipeline document-type comparison |
+| `src/processing/register_matching.py` | new | CLI: register vs live read-only SharePoint listing, or vs a saved inventory (pipeline `results.json`/`.csv` or the validator's `paginated_files_*.csv`). Same CSV outputs as the validator plus `not_in_register.csv` and a JSON summary |
+| `src/processing/document_pipeline.py` | new in round 1 | `--register`: attaches the register entry (DocumentID, ContractID, DocumentType …) to each document and records `document_type_check` = consistent / mismatch / not_comparable; new CSV columns |
+| `src/processing/html_report.py`, `demo/server.py` | report new; **server existing** | Show the register entry and type check |
+| `config/settings.py` | **existing** | `DOCUMENT_REGISTER_FILE` from `PVA_DOCUMENT_REGISTER` |
+| `.gitignore`, `.env.example` | existing / new | Register and register-matching output ignored; setting documented |
+
+Verification:
+
+- Port vs validator output, from the validator's own inventory CSV: **identical** for all {register rows} rows ({register rows} MATCHED).
+- Port vs live read-only SharePoint listing: **identical** ({register rows} MATCHED, 0 review/missing/ambiguous).
+  Additionally **{unregistered files} of the {library files} SharePoint files are not in the Active register** (likely inactive documents; to confirm).
+- Pipeline with `--register` on the first 60 SdeaLibrary files (in memory, OCR on):
+  25 found in the register; type check **5 consistent, 6 mismatch, 1 not comparable**.
+  The mismatches are e-mail notifications, memos to file, an MPTL and a delegation agreement that the
+  classifier labels `PVA_AGREEMENT`. These are classifier weaknesses the register now exposes.
+  The register itself records termination letters as either "Agreement" or "Summary", so both are accepted.
+  Also seen in this library: 4 `.msg` e-mails (unsupported) and 9 one-page PDFs below the existing
+  1,000-character text threshold (`insufficient_text`).
 

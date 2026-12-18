@@ -77,6 +77,10 @@ OCR_ENABLED = os.getenv("PVA_OCR_ENABLED", "true").strip().lower() in ("1", "tru
 OCR_MAX_PAGES = _int_env("PVA_OCR_MAX_PAGES", 100)
 OCR_DPI = _int_env("PVA_OCR_DPI", 300)
 
+# Optional document register (e.g. document_register.xlsx). Business data: keep outside the repo.
+_register = os.getenv("PVA_DOCUMENT_REGISTER", "").strip()
+DOCUMENT_REGISTER_FILE = Path(_register) if _register else None
+
 
 def show_configuration():
     """Print non-sensitive settings for local troubleshooting."""
@@ -95,6 +99,7 @@ def show_configuration():
     print(f"Pipeline output: {PIPELINE_OUTPUT_FOLDER}")
     print(f"Max file size (MB): {MAX_FILE_MB}")
     print(f"OCR enabled: {OCR_ENABLED} (max {OCR_MAX_PAGES} pages per document, {OCR_DPI} dpi)")
+    print(f"Document register configured: {bool(DOCUMENT_REGISTER_FILE)}")
     print(f"Exact template provenance verified: {EXACT_TEMPLATE_IDENTIFICATION_VERIFIED}")
 
 
