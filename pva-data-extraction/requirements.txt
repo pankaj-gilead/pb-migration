@@ -16,3 +16,13 @@ python-docx
 scikit-learn
 PyMuPDF
 # If pdf_parser.py imports pypdf instead of fitz, use pypdf accordingly.
+
+# Review workbook generation (build_business_mapping_review.py)
+openpyxl
+
+# SharePoint integration (src/sharepoint, certificate app-only auth)
+requests
+cryptography
+# E-mail (.msg) parsing and legacy .doc via Microsoft Word automation
+extract-msg
+pywin32

@@ -205,6 +205,27 @@ def detect_title_family(text, title_hint=None):
         compact = re.sub(r"[^A-Z0-9]", "", normal)
         return normal in header or compact in compact_header
 
+    # Email correspondence must be classified before contact-list or agreement
+    # references later in the body. This handles forwarded amendments and
+    # notification emails that contain a contact-list reference.
+    opening = normalize_text(text[:4000])
+    if (
+        re.search(r"\b(?:FROM|SENT|SUBJECT)\s*:", opening)
+        or re.search(r"\bNOTIFICATION\s+EMAIL\b", opening)
+    ):
+        return "RELATED_CORRESPONDENCE", [
+            "Email headers",
+            "From/Sent/Subject",
+        ]
+
+    if re.match(
+        r"^\s*(?:(?:FIRST|SECOND|THIRD|FOURTH)\s+)?AMENDMENT\b"
+        r"(?:\s*(?:NO\.?|#)\s*\d+)?\s+TO\b",
+        opening,
+        re.IGNORECASE,
+    ):
+        return "AMENDMENT", ["Explicit amendment title"]
+
     # Contact lists are their own documents, even if they refer to an agreement.
     if contains("CONTACT LIST") or contains("CONTACTS LIST"):
         if contains("CLINICAL TRIAL SAFETY REPORTING") or contains("CTSRP"):
@@ -273,7 +294,9 @@ def calculate_rule_scores(text):
 # Main Classifier
 # =====================================================
 
-def classify_document(document_path, text=None):
+def classify_document(document_path, text=None, content=None):
+    """`content` (DOCX/PDF bytes) lets in-memory documents use the same rules;
+    `document_path` then only supplies the file extension."""
 
     if text is None:
         text = get_document_text(document_path)
@@ -302,8 +325,9 @@ def classify_document(document_path, text=None):
     # references to ACRD/Contact List to override the actual title.
     title_hint = None
     if os.path.splitext(document_path)[1].lower() == ".docx":
+        import io
         from docx import Document
-        doc = Document(document_path)
+        doc = Document(document_path if content is None else io.BytesIO(content))
         title_hint = next((p.text.strip() for p in doc.paragraphs if p.text.strip()), None)
 
     title_family, title_matches = detect_title_family(text, title_hint)

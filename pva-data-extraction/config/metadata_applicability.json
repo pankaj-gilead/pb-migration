@@ -1,0 +1,58 @@
+{
+  "_description": "Field applicability by document family. APPLICABLE: field expected. CONDITIONAL: present only in some documents of this family. NOT_APPLICABLE: field not expected. A rule changes an audit classification to NOT_APPLICABLE only when 'approved' is true; unapproved rules are reported as proposals and never override source evidence or existing statuses.",
+  "approved": false,
+  "approved_by": null,
+  "approved_on": null,
+  "default": "APPLICABLE",
+  "families": {
+    "SDEA_AGREEMENT": {
+      "Protocol": "CONDITIONAL",
+      "Country/Territory": "CONDITIONAL"
+    },
+    "PVA_AGREEMENT": {
+      "Protocol": "CONDITIONAL"
+    },
+    "CTSRP_AGREEMENT": {
+      "Country/Territory": "CONDITIONAL",
+      "Main Business Agreement": "CONDITIONAL"
+    },
+    "SDEA_CONTACT_LIST": {
+      "Obligation": "CONDITIONAL",
+      "Protocol": "NOT_APPLICABLE",
+      "Country/Territory": "CONDITIONAL",
+      "Nature of Relationship": "CONDITIONAL",
+      "Third Party Type": "CONDITIONAL",
+      "Third Party Category": "CONDITIONAL",
+      "Service Line Category": "CONDITIONAL"
+    },
+    "PVA_CONTACT_LIST": {
+      "Obligation": "CONDITIONAL",
+      "Protocol": "NOT_APPLICABLE",
+      "Country/Territory": "CONDITIONAL",
+      "Nature of Relationship": "CONDITIONAL",
+      "Third Party Type": "CONDITIONAL",
+      "Third Party Category": "CONDITIONAL",
+      "Service Line Category": "CONDITIONAL"
+    },
+    "CTSRP_CONTACT_LIST": {
+      "Obligation": "CONDITIONAL",
+      "Country/Territory": "CONDITIONAL",
+      "Nature of Relationship": "CONDITIONAL",
+      "Third Party Type": "CONDITIONAL",
+      "Third Party Category": "CONDITIONAL",
+      "Service Line Category": "CONDITIONAL"
+    },
+    "AMENDMENT": {
+      "Protocol": "CONDITIONAL",
+      "Country/Territory": "CONDITIONAL",
+      "Products": "CONDITIONAL"
+    },
+    "RELATED_CORRESPONDENCE": {
+      "Obligation": "CONDITIONAL",
+      "Protocol": "CONDITIONAL",
+      "Country/Territory": "CONDITIONAL",
+      "Nature of Relationship": "CONDITIONAL",
+      "Main Business Agreement": "CONDITIONAL"
+    }
+  }
+}

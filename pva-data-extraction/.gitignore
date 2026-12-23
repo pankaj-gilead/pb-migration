@@ -1,0 +1,57 @@
+# Local credentials and certificates must never be committed.
+.env
+*.pfx
+*.pem
+./documents/
+/documents/ 
+/templates/
+./templates/
+./output/
+/output/
+
+# Generated extraction results
+output/
+pva-data-extraction/output/
+
+# SharePoint processing results
+**/output/sharepoint/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Temporary files
+*.tmp
+*.log
+
+# Generated output files
+output/
+**/output/
+
+templates/
+**/templates/
+
+documents/
+**/documents/
+
+# SharePoint results
+**/output/sharepoint/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment credentials
+.env
+.env.*
+!.env.example

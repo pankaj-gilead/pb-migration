@@ -1,4 +1,0 @@
-﻿file,expected_family,detected_family,family_result,expected_template,expected_template_in_repository,top_template,top_score,expected_template_rank,ranking_result,error
-TEST_CTSRP_GS-US-555-0101.docx,CTSRP_AGREEMENT,CTSRP_AGREEMENT,PASS,CTSRP Model Doc v7.9_20Jan2026.docx,True,CTSRP Model Doc v7.9_20Jan2026.docx,0.3076,1,PASS,
-TEST_PVA_CONTACT_LIST_CEDARBRIDGE.docx,PVA_CONTACT_LIST,PVA_CONTACT_LIST,PASS,FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx,True,FINAL COMBINED PVA Contact List Model Doc v2.0 effective 18 June 2025.docx,0.1371,1,PASS,
-TEST_DISTRIBUTOR_PVA_WESTHAVEN.docx,PVA_AGREEMENT,PVA_AGREEMENT,PASS,FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx,True,FINAL Distributor PVA Model Document v25.0 Effective 06 February 2024.docx,0.442,1,PASS,

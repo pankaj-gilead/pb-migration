@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metadata Dashboard | DocFlow</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/metadata.css">
+</head>
+<body><div class="shell">
+<aside class="side"><div><div class="brand"><div class="logo">D</div>DocFlow</div><small>Document extraction demo</small>
+<nav aria-label="Dashboards"><a class="nav inactive" href="/">&#9638; &nbsp; Overview dashboard</a><a class="nav" href="/metadata" aria-current="page">&#9776; &nbsp; Metadata dashboard</a><a class="nav inactive" href="/sharepoint">&#9729; &nbsp; SharePoint documents</a></nav></div>
+<div class="sidefoot">Local processing only<br>No SharePoint connection<br>Read-only view of extraction results</div></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">Production documents &middot; 13 metadata fields</div><h1>Document Metadata Dashboard</h1>
+<p class="sub">Extracted values, unconfirmed candidates, statuses and source evidence for every production document</p></div>
+<div class="tools"><span class="tag" id="sourceTag">Loading&hellip;</span></div></header>
+<div class="notice" id="notice" role="status"><strong>Loading extraction results.</strong> Reading output/extraction_results.json through the local server.</div>
+
+<section class="grid metagrid" aria-label="Dataset summary">
+<div class="card"><div class="metriclabel">Production documents</div><div class="value" id="mTotal">&mdash;</div><div class="hint" id="mFixtures">Synthetic fixtures excluded</div></div>
+<div class="card"><div class="metriclabel">Successfully processed</div><div class="value green" id="mProcessed">&mdash;</div><div class="hint" id="mProcessedHint">&nbsp;</div></div>
+<div class="card"><div class="metriclabel">Documents requiring review</div><div class="value amber" id="mReview">&mdash;</div><div class="hint">Review, inferred or pending-mapping fields</div></div>
+<div class="card"><div class="metriclabel">Total metadata fields</div><div class="value" id="mFields">&mdash;</div><div class="hint" id="mFieldsHint">Documents &times; 13 fields</div></div>
+<div class="card"><div class="metriclabel">Extracted fields</div><div class="value green" id="mExtracted">&mdash;</div><div class="hint">Status EXTRACTED (not human-verified)</div></div>
+<div class="card"><div class="metriclabel">Candidate availability</div><div class="value" id="mCandidates">&mdash;</div><div class="hint">Value or unconfirmed candidate present</div></div>
+<div class="card"><div class="metriclabel">Missing fields</div><div class="value" id="mMissing">&mdash;</div><div class="hint">Status NOT_FOUND</div></div>
+<div class="card"><div class="metriclabel">Pending business mapping</div><div class="value" id="mPending">&mdash;</div><div class="hint">No approved mapping values yet</div></div>
+</section>
+<p class="footnote">Figures are calculated from the loaded dataset. They describe extraction coverage, not independently verified accuracy.</p>
+
+<section class="panel section metalayout">
+<div class="metalist">
+<div class="sectionhead"><div><h2 style="margin-bottom:3px">Documents</h2><p class="mini" id="listCount">&nbsp;</p></div></div>
+<div class="tools filterbar">
+<input class="search" id="q" type="search" placeholder="Search name, family, values&hellip;" aria-label="Search documents" disabled>
+<select id="family" aria-label="Filter by document family" disabled><option value="">All document families</option></select>
+<select id="processing" aria-label="Filter by processing status" disabled><option value="">All processing statuses</option></select>
+<select id="review" aria-label="Filter by review status" disabled>
+<option value="">All review states</option><option value="needs_review">Requires review</option>
+<option value="pending_mapping">Pending business mapping</option><option value="has_missing">Has missing fields</option>
+<option value="no_review">No review items</option></select>
+</div>
+<div class="tablewrap"><table class="doctable"><thead><tr><th>Document</th><th>Family</th><th>Processing</th><th title="Fields with status EXTRACTED">Extracted</th><th title="REVIEW_REQUIRED, INFERRED_REVIEW or PENDING_APPROVED_MAPPING">Review</th><th title="Fields with status NOT_FOUND">Missing</th></tr></thead>
+<tbody id="docRows"><tr><td colspan="6" class="empty">Loading documents&hellip;</td></tr></tbody></table></div>
+</div>
+<div class="metadetail" id="detail" aria-live="polite">
+<div class="empty" id="detailEmpty">Select a document to inspect all 13 metadata fields.</div>
+</div>
+</section>
+<p class="footer">Read-only view. Candidate values are shown separately and are never treated as confirmed metadata. Business mappings for Third Party Type, Third Party Category, Therapeutic Area and Service Line Category are pending approval.</p>
+</main></div>
+<script src="/static/metadata.js"></script>
+</body></html>

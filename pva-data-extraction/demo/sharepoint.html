@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharePoint Documents | DocFlow</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/metadata.css">
+</head>
+<body data-page="sharepoint"><div class="shell">
+<aside class="side"><div><div class="brand"><div class="logo">D</div>DocFlow</div><small>Document extraction demo</small>
+<nav aria-label="Dashboards"><a class="nav inactive" href="/">&#9638; &nbsp; Overview dashboard</a><a class="nav inactive" href="/metadata">&#9776; &nbsp; Metadata dashboard</a><a class="nav" href="/sharepoint" aria-current="page">&#9729; &nbsp; SharePoint documents</a></nav></div>
+<div class="sidefoot">Results of SharePoint batch processing<br>Documents fetched in memory only<br>Read-only view</div></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">SDEA inventory &middot; SharePoint</div><h1>SharePoint Document Processing</h1>
+<p class="sub">Template matching for every processed document; 13 metadata fields for Agreement documents only</p></div>
+<div class="tools"><span class="tag" id="sourceTag">Loading&hellip;</span></div></header>
+<div class="notice" id="notice" role="status"><strong>Loading SharePoint results.</strong> Reading output/sharepoint/sharepoint_results.json through the local server.</div>
+
+<section class="grid metagrid" aria-label="SharePoint processing summary">
+<div class="card"><div class="metriclabel">Inventory documents</div><div class="value" id="mTotal">&mdash;</div><div class="hint">Active records in the SDEA inventory</div></div>
+<div class="card"><div class="metriclabel">Successfully processed</div><div class="value green" id="mProcessed">&mdash;</div><div class="hint">All required stages completed</div></div>
+<div class="card"><div class="metriclabel">Pending</div><div class="value" id="mPending">&mdash;</div><div class="hint">Awaiting processing</div></div>
+<div class="card"><div class="metriclabel">Failed</div><div class="value amber" id="mFailed">&mdash;</div><div class="hint">A required stage failed or could not run</div></div>
+<div class="card"><div class="metriclabel">Template matching completed</div><div class="value" id="mTemplate">&mdash;</div><div class="hint" id="mTemplateHint">&nbsp;</div></div>
+<div class="card"><div class="metriclabel">Agreements with metadata</div><div class="value green" id="mAgreements">&mdash;</div><div class="hint" id="mAgreementsHint">13-field extraction completed</div></div>
+<div class="card"><div class="metriclabel">Non-Agreement documents processed</div><div class="value" id="mNonAgreements">&mdash;</div><div class="hint" id="mNonAgreementsHint">Template matching done; metadata not applicable</div></div>
+<div class="card"><div class="metriclabel">Retrieved in memory</div><div class="value" id="mMemory">&mdash;</div><div class="hint">Fetched from SharePoint; no local copies kept</div></div>
+<div class="card"><div class="metriclabel">Reconciliation</div><div class="hint" id="mReconcile">&mdash;</div></div>
+</section>
+<p class="footnote">Figures are calculated from backend results. Processed, pending and failed are mutually exclusive. Template candidates are unverified; candidate metadata values are not confirmed.</p>
+
+<section class="panel section metalayout">
+<div class="metalist">
+<div class="sectionhead"><div><h2 style="margin-bottom:3px">Documents</h2><p class="mini" id="listCount">&nbsp;</p></div></div>
+<div class="tools filterbar">
+<input class="search" id="q" type="search" placeholder="Search name, DocumentID, ContractID&hellip;" aria-label="Search documents" disabled>
+<select id="documentType" aria-label="Filter by DocumentType" disabled><option value="">All document types</option></select>
+<select id="classtype" aria-label="Filter by Classtype" disabled><option value="">All classtypes</option></select>
+<select id="processing" aria-label="Filter by processing status" disabled><option value="">All processing statuses</option></select>
+</div>
+<div class="tablewrap"><table class="doctable"><thead><tr><th>Document</th><th>DocumentID</th><th>ContractID</th><th>DocumentType</th><th>Classtype</th><th>Template candidate</th><th>Match score</th><th>Matching method</th><th>Verification</th><th>Processing</th><th>Actions</th></tr></thead>
+<tbody id="docRows"><tr><td colspan="11" class="empty">Loading documents&hellip;</td></tr></tbody></table></div>
+</div>
+<div class="metadetail" id="detail" aria-live="polite">
+<div class="empty">Select a document to inspect its template matching and, for Agreements, all 13 metadata fields.</div>
+</div>
+</section>
+<p class="footer">Read-only view. "Open Source Document" opens the original file in SharePoint (new tab); reference templates are local sample templates served by this server by template ID. Template candidates are unverified unless marked VERIFIED_MATCH.</p>
+</main></div>
+<script src="/static/metadata.js"></script>
+<script src="/static/sharepoint.js"></script>
+</body></html>

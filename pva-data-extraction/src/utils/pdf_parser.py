@@ -9,8 +9,48 @@ Features:
 5. Avoid unnecessary OCR processing.
 """
 
+import contextvars
+import io
 import re
 from pathlib import Path
+
+# Optional OCR tracking: callers that need to report OCR usage set a list
+# here; every page sent to Windows OCR is appended (0-based page index).
+OCR_PAGES = contextvars.ContextVar("pva_ocr_pages", default=None)
+
+
+def _is_in_memory(source):
+    return isinstance(source, (bytes, bytearray, memoryview)) or hasattr(source, "read")
+
+
+def _in_memory_bytes(source):
+    """Return PDF bytes from bytes or a file-like object without touching disk."""
+    if isinstance(source, (bytes, bytearray, memoryview)):
+        return bytes(source)
+    position = source.tell() if hasattr(source, "tell") else None
+    data = source.read()
+    if position is not None and hasattr(source, "seek"):
+        source.seek(position)
+    return data
+
+
+def _resources_contain_image(resources, depth=0):
+    """True if page resources hold an image, including images wrapped in
+    Form XObjects (common in scanner output)."""
+    xobjects = resources.get("/XObject") if resources else None
+    if not xobjects:
+        return False
+    xobjects = xobjects.get_object()
+    for obj in xobjects.values():
+        resolved = obj.get_object()
+        subtype = resolved.get("/Subtype")
+        if subtype == "/Image":
+            return True
+        if subtype == "/Form" and depth < 3:
+            inner = resolved.get("/Resources")
+            if inner and _resources_contain_image(inner.get_object(), depth + 1):
+                return True
+    return False
 
 
 # ============================================================
@@ -22,13 +62,23 @@ def _ocr_page(path, page_number):
     Apply Windows OCR to a specific PDF page.
     This function is called only when the page
     has no extractable embedded text.
+    `path` may also be PDF bytes or a file-like object (rendered in memory).
     """
 
     import pymupdf as fitz
     from PIL import Image
     from src.utils.windows_ocr import image_to_string
 
-    with fitz.open(str(path)) as pdf:
+    tracked = OCR_PAGES.get()
+    if tracked is not None:
+        tracked.append(page_number)
+
+    if _is_in_memory(path):
+        opened = fitz.open(stream=_in_memory_bytes(path), filetype="pdf")
+    else:
+        opened = fitz.open(str(path))
+
+    with opened as pdf:
 
         page = pdf[page_number]
 
@@ -52,17 +102,49 @@ def _ocr_page(path, page_number):
         )
 
         try:
-            return image_to_string(image)
+            text = image_to_string(image)
+            if len(text.strip()) < SIDEWAYS_CHECK_MAX_CHARS:
+                text = _best_orientation(text, image, image_to_string)
+            return text
 
         finally:
             image.close()
+
+
+# Pages scanned sideways (portrait text on a landscape page) OCR to almost
+# nothing. Only for such near-empty results are 90/270-degree rotations tried;
+# a rotation is kept only if it reads clearly more common English words.
+SIDEWAYS_CHECK_MAX_CHARS = 200
+MIN_ROTATED_WORDS = 5
+_COMMON_WORDS = frozenset(
+    "the and of to in for or by with on is be this that any as shall will are from "
+    "party parties agreement such which date other all not may each under its has".split()
+)
+
+
+def _word_score(text):
+    return sum(1 for word in re.findall(r"[a-z]+", text.lower()) if word in _COMMON_WORDS)
+
+
+def _best_orientation(text, image, image_to_string):
+    best_text, best_score = text, _word_score(text)
+    for angle in (90, 270):
+        rotated = image.rotate(angle, expand=True)
+        try:
+            candidate = image_to_string(rotated)
+        finally:
+            rotated.close()
+        score = _word_score(candidate)
+        if score >= MIN_ROTATED_WORDS and score > 2 * best_score:
+            best_text, best_score = candidate, score
+    return best_text
 
 
 # ============================================================
 # MAIN PDF READER
 # ============================================================
 
-def read_pdf(pdf_path):
+def read_pdf_pages(pdf_path):
     """
     Extract text from digital, scanned, and mixed PDFs.
 
@@ -71,24 +153,35 @@ def read_pdf(pdf_path):
     - If no embedded text exists, check for page images.
     - Apply Windows OCR only to image-containing pages.
     - Skip blank pages.
-    - Return extracted text as a string.
+    - Return extracted text with its original PDF page number.
+
+    `pdf_path` may also be PDF bytes or a file-like object; the document is
+    then parsed and OCR-rendered in memory without writing to disk.
     """
 
     from pypdf import PdfReader
 
-    path = Path(pdf_path)
+    if _is_in_memory(pdf_path):
+        data = _in_memory_bytes(pdf_path)
+        reader = PdfReader(io.BytesIO(data))
+        ocr_source = data
+        label = "in-memory PDF"
+    else:
+        path = Path(pdf_path)
 
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"PDF not found: {path}"
-        )
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"PDF not found: {path}"
+            )
 
-    reader = PdfReader(str(path))
+        reader = PdfReader(str(path))
+        ocr_source = path
+        label = path.name
 
     if reader.is_encrypted:
         if reader.decrypt("") == 0:
             raise ValueError(
-                f"Password-protected PDF: {path.name}"
+                f"Password-protected PDF: {label}"
             )
 
     chunks = []
@@ -118,18 +211,7 @@ def read_pdf(pdf_path):
 
             if images:
                 try:
-                    resources = images.get_object()
-                    xobjects = resources.get("/XObject")
-
-                    if xobjects:
-                        xobjects = xobjects.get_object()
-
-                        for obj in xobjects.values():
-                            resolved = obj.get_object()
-
-                            if resolved.get("/Subtype") == "/Image":
-                                has_images = True
-                                break
+                    has_images = _resources_contain_image(images.get_object())
 
                 except Exception:
                     # If inspection fails, attempt OCR.
@@ -143,7 +225,7 @@ def read_pdf(pdf_path):
 
                 try:
                     text = _ocr_page(
-                        path,
+                        ocr_source,
                         index
                     )
 
@@ -151,7 +233,7 @@ def read_pdf(pdf_path):
 
                     raise RuntimeError(
                         f"Windows OCR failed on "
-                        f"{path.name}, page {index + 1}: {exc}"
+                        f"{label}, page {index + 1}: {exc}"
                     ) from exc
 
             else:
@@ -164,8 +246,18 @@ def read_pdf(pdf_path):
         # ----------------------------------------------------
 
         if text.strip():
-            chunks.append(text.strip())
+            chunks.append({
+                "page": index + 1,
+                "text": text.strip(),
+            })
 
+    return chunks
+
+
+def read_pdf(pdf_path):
+    """Return normalized PDF text while preserving the original string API."""
+
+    chunks = read_pdf_pages(pdf_path)
     # ========================================================
     # RETURN NORMALIZED TEXT
     # ========================================================
@@ -173,5 +265,5 @@ def read_pdf(pdf_path):
     return re.sub(
         r"\s+",
         " ",
-        "\n".join(chunks)
+        "\n".join(chunk["text"] for chunk in chunks)
     ).strip()

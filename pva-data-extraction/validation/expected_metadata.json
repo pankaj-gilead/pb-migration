@@ -1,0 +1,96 @@
+{
+  "_about": "Source-verified expected metadata for local validation documents. Each value was checked against the document text (page/clause noted). Fields not listed were not verified and are not scored. 'unresolved' means the source does not support a single value: the correct output is no final value (candidates/review).",
+  "documents": {
+    "140_Delta SDEA v1.0 01May07.pdf": {
+      "Third Party Type": {"expected": "Distributor", "kind": "candidate", "source": "p1: Delta Medical Promotions AG ... (the \"Distributor\")"},
+      "Nature of Relationship": {"expected": "Distribution", "source": "p1: in connection with the Distribution Agreement"},
+      "Main Business Agreement": {"expected": "Distribution Agreement dated 1 May 2007", "source": "p1 scope clause"},
+      "Products": {"expected": ["Viread", "Emtriva", "Truvada"], "source": "p1: will govern safety data exchange for Viread, Emtriva and Truvada"},
+      "Country/Territory": {"expected": ["Armenia", "Azerbaijan", "Belarus", "Georgia", "Kazakhstan", "Kyrgyzstan", "Moldova", "Tajikistan", "Turkmenistan", "Ukraine", "Uzbekistan"], "source": "p25 Appendix One allocated territories"},
+      "Organization": {"expected": ["Gilead Sciences Inc", "Delta Medical Promotions AG"], "source": "p1 opening clause"},
+      "Effective Date": {"expected": "2007-05-01", "source": "p1: dated 1st May, 2007 (the Effective Date)"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"},
+      "Protocol": {"expected": [], "source": "no protocol identifiers in the agreement"}
+    },
+    "sample_agreement5.pdf": {
+      "Third Party Type": {"expected": "Distributor", "kind": "candidate", "source": "p2: UCB Pharma S.A. ... (\"Distributor\")"},
+      "Nature of Relationship": {"expected": "Distribution", "source": "p2 scope clause"},
+      "Main Business Agreement": {"expected": "Distribution Agreement dated 30 May 2000", "source": "p2: in connection with the Distribution Agreement dated 30 May 2000"},
+      "Effective Date": {"expected": "2007-11-01", "source": "p2: dated 01 November 2007 (the Effective Date)"},
+      "Products": {"expected": ["AmBisome"], "source": "p2: will govern safety data exchange for AmBisome (the \"Medicinal Product\"); other products only in 'the Distribution Agreement encompasses ...'"},
+      "Country/Territory": {"expected": ["Belgium", "Luxembourg", "Netherlands"], "source": "p27 Appendix One"},
+      "Organization": {"expected": ["Gilead Sciences International Ltd", "UCB Pharma S.A."], "source": "p2 opening clause"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"},
+      "Protocol": {"expected": [], "source": "none in document"}
+    },
+    "sample_agreement4.pdf": {
+      "Third Party Type": {"expected": "Distributor", "kind": "candidate", "source": "opening clause"},
+      "Nature of Relationship": {"expected": "Distribution", "source": "scope clause"},
+      "Main Business Agreement": {"expected": "Distribution Agreement dated 01 April 2002", "source": "scope clause"},
+      "Effective Date": {"expected": "2007-09-17", "source": "opening: dated 17 September 2007 (the Effective Date)"},
+      "Products": {"expected": ["AmBisome"], "source": "scope: govern safety data exchange for AmBisome (the \"Medicinal Product\")"},
+      "Organization": {"expected": ["Gilead Sciences International Ltd", "Swedish Orphan International AB"], "source": "opening clause"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"}
+    },
+    "130_Aspen SDEA for TDF TDV effect 17Mar08.pdf": {
+      "Main Business Agreement": {"expected": "unresolved", "source": "conflict in source: p2 scope clause cites the Manufacture and Distribution Agreement dated 27 November 2007; p23 Appendix One cites the same agreement dated 12 October 2005"},
+      "Products": {"expected": ["Viread", "Truvada"], "source": "scope clause"},
+      "Effective Date": {"expected": "2008-03-17", "source": "opening: dated 17 March 2008"},
+      "Organization": {"expected": ["Gilead Sciences, Inc.", "Aspen Pharmacare Holdings Limited"], "source": "title/opening"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title: Second Amended and Restated Safety Data Exchange Agreement"}
+    },
+    "1251_CTSRP GX-US-174-0196 v1 0.pdf": {
+      "Third Party Type": {"expected": "Clinical Research Organization", "kind": "candidate", "source": "p1: KlinEra (\"CRO\")"},
+      "Organization": {"expected": ["Gilead Sciences, Inc.", "KlinEra"], "source": "p1: made by and between Gilead Sciences, lnc (\"Gilead\") ... and KlinEra (\"CRO\")"},
+      "Effective Date": {"expected": "2012-06-01", "source": "p1: dated 01 June 2012 (the Effective date)"},
+      "Main Business Agreement": {"expected": "Master Services Agreement dated 27 January 2012", "source": "p1 scope clause"},
+      "Protocol": {"expected": ["GX-US-174-0196"], "source": "title"},
+      "Type of Document": {"expected": "Clinical Trial Safety Reporting Procedure", "source": "title"}
+    },
+    "1256_CTSRP GS-US-334-0110 sigs.pdf": {
+      "Third Party Type": {"expected": "Clinical Research Organization", "kind": "candidate", "source": "p1: PRA International (\"CRO\")"},
+      "Organization": {"expected": ["Gilead Sciences, Inc.", "PRA International"], "source": "p1 opening clause"},
+      "Effective Date": {"expected": "2012-06-18", "source": "p1: dated 18 June 2012"},
+      "Main Business Agreement": {"expected": "Master Services Agreement dated 23 October 2008", "source": "p1: Master Service Agreement dated 23 October 2008"},
+      "Products": {"expected": ["GS-7977", "Peginterferon Alfa 2a", "Ribavirin"], "source": "p1: govern safety reporting and management for GS-7977, Peginterferon Alfa 2a and Ribavirin"},
+      "Protocol": {"expected": ["GS-US-334-0110"], "source": "title"},
+      "Country/Territory": {"expected": ["United States"], "source": "p12 allocated territories"},
+      "Type of Document": {"expected": "Clinical Trial Safety Reporting Procedure", "source": "title"}
+    },
+    "136_CSC Pharmaceuticals SDEA multiple products effective 17 Sept 07.pdf": {
+      "Third Party Type": {"expected": "Distributor", "kind": "candidate", "source": "opening: (the \"Distributor\")"},
+      "Products": {"expected": ["Viread", "Emtriva", "Truvada", "Hepsera", "AmBisome"], "source": "scope clause lists all five"},
+      "Effective Date": {"expected": "2007-09-17", "source": "opening: dated 17 September 2007"},
+      "Organization": {"expected": ["Gilead Sciences International Ltd", "CSC Pharmaceuticals Handels GmbH"], "source": "opening clause"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"}
+    },
+    "139_Diatos SDEA for Dx v3.0 effect 17Mar08.pdf": {
+      "Products": {"expected": ["Daunoxome"], "source": "scope: transfer of MAH status for Daunoxome"},
+      "Effective Date": {"expected": "2008-03-17", "source": "opening: dated 17 March 2008"},
+      "Organization": {"expected": ["Gilead Sciences Inc", "Diatos S.A."], "source": "opening clause"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"}
+    },
+    "sample_agreement19.pdf": {
+      "Third Party Type": {"expected": "Distributor", "kind": "candidate", "source": "opening: Anspec, Pty Ltd ... (\"Distributor\")"},
+      "Products": {"expected": ["Viread", "Truvada"], "source": "scope clause"},
+      "Organization": {"expected": ["Gilead Sciences Inc", "Anspec, Pty Ltd"], "source": "opening clause"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"}
+    },
+    "1258_15July12_LF Asia Group-Thailand PVA v2.0.pdf": {
+      "Main Business Agreement": {"expected": "unresolved", "source": "three separate Distribution Agreements referenced (AmBisome 2006, Viread/Truvada 2007, Atripla 2009); none identified as the single governing agreement"},
+      "Products": {"expected": ["AmBisome", "Atripla", "Viread", "Truvada"], "source": "title: for the Safety Management of AmBisome, Atripla, Viread and Truvada"},
+      "Effective Date": {"expected": "2012-07-15", "source": "header: Effective Date of Agreement 15th July 2012"},
+      "Type of Document": {"expected": "Pharmacovigilance Agreement", "source": "title: First Amended and Restated Pharmacovigilance Agreement"}
+    },
+    "133_BMS-Merck-Gilead SDEA for Atripla effective 14Jan08.pdf": {
+      "Main Business Agreement": {"expected": "unresolved", "source": "'Collaboration Agreements (as defined below)' - several agreements"},
+      "Effective Date": {"expected": "unresolved", "source": "dated as of the latest signature date"},
+      "Products": {"expected": ["Atripla"], "source": "title/scope"},
+      "Type of Document": {"expected": "Safety Data Exchange Agreement", "source": "title"}
+    },
+    "1255_Pharmasset - BMS SDEA 06-21-2011 FINAL.pdf": {
+      "Type of Document": {"expected": "Amendment", "source": "title: AMENDMENT # 2 to THE PHARMACOVIGILANCE AGREEMENT"},
+      "Products": {"expected": ["BMS-790052", "PSI-7977"], "source": "title: NS5A Inhibitor (BMS-790052) and NS5B Inhibitor (PSI-7977)"}
+    }
+  }
+}
