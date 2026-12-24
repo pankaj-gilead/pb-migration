@@ -1,3 +1,0 @@
-"""
-result_builder.py
-"""

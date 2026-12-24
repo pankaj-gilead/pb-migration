@@ -1,3 +1,0 @@
-"""
-keyword_extractor.py
-"""

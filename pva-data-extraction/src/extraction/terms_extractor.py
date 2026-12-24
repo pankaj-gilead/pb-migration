@@ -1,3 +1,0 @@
-"""
-terms_extractor.py
-"""
