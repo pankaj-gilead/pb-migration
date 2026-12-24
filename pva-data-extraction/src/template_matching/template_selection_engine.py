@@ -1,3 +1,5 @@
+import os
+
 from src.template_matching.rule_based_family_matcher import (
     classify_document
 )
@@ -9,7 +11,6 @@ from src.template_matching.template_fingerprint_matcher import (
 from src.utils.pdf_parser import read_pdf
 from src.utils.docx_parser import read_docx
 
-import os
 
 def get_document_text(document_path):
 
@@ -35,7 +36,7 @@ def get_document_text(document_path):
             )
         )
 
-    raise Exception(
+    raise ValueError(
         f"Unsupported file type: {extension}"
     )
 
@@ -122,13 +123,14 @@ if __name__ == "__main__":
         f"{result['family_score']}"
     )
 
+    best = result["best_template"] or {}
+
     print(
         f"Template : "
-        f"{result['best_template']['template']}"
+        f"{best.get('template')}"
     )
 
     print(
         f"Fingerprint Score : "
-        f"{result['best_template']['fingerprint_score']}"
+        f"{best.get('fingerprint_score')}"
     )
-

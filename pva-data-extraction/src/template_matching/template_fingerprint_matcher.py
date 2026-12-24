@@ -1,6 +1,9 @@
 import json
 import re
 
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
 REPOSITORY_FILE = "repository/template_repository.json"
 
 
@@ -80,10 +83,6 @@ def business_term_score(
     )
 
     return score, matches
-
-
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 
 def fingerprint_text_score(
@@ -369,7 +368,7 @@ def fingerprint_match(
             )
 
         place_score = placeholder_score(
-        
+
             template
         )
 

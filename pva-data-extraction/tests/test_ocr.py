@@ -1,9 +1,10 @@
 """Windows OCR bridge and OCR integration in the parser (synthetic data only)."""
+# pylint: disable=unused-argument  # fakes accept the same arguments as the objects they replace
+
 
 import io
 import json
 import struct
-import sys
 
 import pytest
 
@@ -22,7 +23,7 @@ class Completed:
 def test_bridge_sends_length_prefixed_images_and_reads_json():
     seen = {}
 
-    def runner(command, input=None, **kwargs):
+    def runner(command, input=None, **kwargs):  # pylint: disable=redefined-builtin  # subprocess.run's name
         seen["input"] = input
         return Completed(stdout=json.dumps(["page one", "page two"]).encode())
 
@@ -34,10 +35,14 @@ def test_bridge_sends_length_prefixed_images_and_reads_json():
 
 
 def test_bridge_reports_engine_failure_and_count_mismatch():
-    failing = lambda *a, **k: Completed(returncode=1, stderr=b"no OCR language\nstack")
+    def failing(*_args, **_kwargs):
+        return Completed(returncode=1, stderr=b"no OCR language\nstack")
+
     with pytest.raises(windows_ocr.OcrError, match="no OCR language"):
         windows_ocr.recognize_images([b"x"], runner=failing)
-    short = lambda *a, **k: Completed(stdout=b'"only one"')
+    def short(*_args, **_kwargs):
+        return Completed(stdout=b'"only one"')
+
     with pytest.raises(windows_ocr.OcrError, match="1 results for 2 pages"):
         windows_ocr.recognize_images([b"x", b"y"], runner=short)
 
@@ -75,8 +80,19 @@ def test_short_text_pdf_is_not_labelled_as_ocr():
     parsed = parse_content(make_text_pdf(["Short e-mail notification"]), ".pdf",
                            ocr_engine=lambda d, p: calls.append(list(p)) or {})
     assert parsed.status == "insufficient_text"
-    assert calls == [[]] and not parsed.ocr_used
+    # The near-empty page is offered to OCR; OCR returned nothing, so it is not labelled as OCR.
+    assert calls == [[0]] and not parsed.ocr_used
     assert parsed.details["extraction_method"] == "embedded_text"
+
+
+def test_short_but_real_document_is_processed_and_flagged():
+    from tests.conftest import make_text_pdf
+    memo = ("Internal memo. The Pharmacovigilance Agreement with Example Pharma Ltd version 2.0 was "
+            "implemented effective 12 June 2024. The contact list was updated accordingly and filed "
+            "in the SDEA repository by the Drug Safety team.")
+    parsed = parse_content(make_text_pdf([memo]), ".pdf", ocr_engine=None)
+    assert parsed.status == "parsed"
+    assert parsed.details["short_text"] is True and parsed.details["text_chars"] < 1000
 
 
 def test_ocr_page_limit_is_respected(monkeypatch):

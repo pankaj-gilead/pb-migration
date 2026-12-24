@@ -125,42 +125,14 @@ def find_date_candidates(text):
 # Territory Candidates
 # =====================================================
 
-KNOWN_TERRITORIES = [
-
-    "THAILAND",
-    "AUSTRALIA",
-    "CANADA",
-    "JAPAN",
-    "CHINA",
-    "HONG KONG",
-    "SINGAPORE",
-    "MALAYSIA",
-    "TAIWAN",
-    "KOREA",
-    "INDIA",
-    "EU",
-    "UNITED STATES",
-    "US"
-]
-
-
 def find_territory_candidates(text):
+    """Every country/region of the SDEA country master mentioned in the text."""
 
-    text = text.upper()
+    from src.extraction import reference_data
 
-    matches = []
-
-    for territory in KNOWN_TERRITORIES:
-
-        if territory in text:
-
-            matches.append(
-                territory
-            )
-
-    return sorted(
-        set(matches)
-    )
+    return sorted({
+        name for name, *_ in reference_data.find_territories(text)
+    })
 
 
 # =====================================================

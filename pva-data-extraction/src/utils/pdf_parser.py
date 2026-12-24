@@ -1,4 +1,3 @@
-from pathlib import Path
 import re
 
 def read_pdf(pdf_path):

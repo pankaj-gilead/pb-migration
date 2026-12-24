@@ -1,0 +1,10 @@
+/* Classic views inside the dashboard shell (?embed=1): the shell provides navigation, run selection and
+   the title, so the page's own sidebar and header are hidden and the content uses the full width. */
+html.embedded body { background: transparent !important; margin: 0 !important; }
+html.embedded aside.side,
+html.embedded header.top,
+html.embedded body > header { display: none !important; }
+html.embedded .shell { display: block !important; min-height: 0 !important; }
+html.embedded .main,
+html.embedded main { margin: 0 !important; max-width: none !important; width: auto !important; padding-top: 12px !important; }
+html.embedded nav.toc { position: sticky; top: 0; z-index: 5; }

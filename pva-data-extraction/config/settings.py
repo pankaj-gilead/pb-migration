@@ -66,11 +66,29 @@ SHAREPOINT_MAX_RETRIES = _int_env("PVA_SHAREPOINT_MAX_RETRIES", 5)
 SHAREPOINT_TIMEOUT_SECONDS = _int_env("PVA_SHAREPOINT_TIMEOUT", 60)
 
 # Unified pipeline (src/processing/document_pipeline.py).
-PIPELINE_SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".xlsx", ".txt", ".csv")
+PIPELINE_SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".xlsx", ".txt", ".csv", ".eml", ".msg")
 MAX_FILE_MB = _int_env("PVA_MAX_FILE_MB", 50)
 MAX_TEXT_CHARS = _int_env("PVA_MAX_TEXT_CHARS", 300000)
+# PDFs below MIN_PDF_TEXT_LENGTH trigger OCR of near-empty pages; afterwards a document with at
+# least MIN_TEXT_CHARS characters is processed (flagged short_text) instead of being rejected.
+MIN_TEXT_CHARS = _int_env("PVA_MIN_TEXT_CHARS", 200)
+OCR_PAGE_MIN_CHARS = _int_env("PVA_OCR_PAGE_MIN_CHARS", 50)
 PIPELINE_OUTPUT_FOLDER = Path(os.getenv("PVA_PIPELINE_OUTPUT_FOLDER", str(OUTPUT_FOLDER / "pipeline_runs")))
 PIPELINE_STATE_FILE = Path(os.getenv("PVA_PIPELINE_STATE_FILE", str(PIPELINE_OUTPUT_FOLDER / "processing_state.json")))
+# Opt-in cache of parsed text (never original files), keyed by content SHA-256, used by
+# `--source replay` to reprocess a previous run reproducibly without downloading again.
+# Contains confidential extracted text: keep it git-ignored and delete it when no longer needed.
+TEXT_CACHE_FOLDER = Path(os.getenv("PVA_TEXT_CACHE_FOLDER", str(PIPELINE_OUTPUT_FOLDER / "text_cache")))
+
+# Business metadata is extracted only for agreements ("agreements") or for every document ("all").
+# Template mapping always covers every document. Agreements are identified by the register's
+# DocumentType (REGISTER_AGREEMENT_TYPES) or, without a register entry, by the classifier.
+EXTRACTION_SCOPE = os.getenv("PVA_EXTRACTION_SCOPE", "agreements").strip().lower()
+REGISTER_AGREEMENT_TYPES = tuple(
+    t.strip().casefold() for t in os.getenv("PVA_REGISTER_AGREEMENT_TYPES", "Agreement").split(",") if t.strip())
+
+# Reference data (product catalog, controlled vocabularies). Replace with the SDEA system values.
+REFERENCE_DATA_FOLDER = Path(os.getenv("PVA_REFERENCE_DATA_FOLDER", str(PROJECT_ROOT / "config" / "reference_data")))
 
 # Local OCR for scanned PDFs (Windows built-in OCR engine; nothing leaves this computer).
 OCR_ENABLED = os.getenv("PVA_OCR_ENABLED", "true").strip().lower() in ("1", "true", "yes")
@@ -81,6 +99,9 @@ OCR_DPI = _int_env("PVA_OCR_DPI", 300)
 _register = os.getenv("PVA_DOCUMENT_REGISTER", "").strip()
 DOCUMENT_REGISTER_FILE = Path(_register) if _register else None
 REGISTER_LIBRARY = os.getenv("PVA_REGISTER_LIBRARY", "")
+# SharePoint column holding the register DocumentID. When set (and --include-fields is used), it is
+# the primary register key; the numeric file-name prefix "<DocumentID>_" is the fallback.
+REGISTER_ID_FIELD = os.getenv("PVA_REGISTER_ID_FIELD", "").strip()
 
 
 def show_configuration():
@@ -100,7 +121,11 @@ def show_configuration():
     print(f"Pipeline output: {PIPELINE_OUTPUT_FOLDER}")
     print(f"Max file size (MB): {MAX_FILE_MB}")
     print(f"OCR enabled: {OCR_ENABLED} (max {OCR_MAX_PAGES} pages per document, {OCR_DPI} dpi)")
+    print(f"Minimum text characters: {MIN_TEXT_CHARS}")
+    print(f"Extraction scope: {EXTRACTION_SCOPE} (agreement register types: {', '.join(REGISTER_AGREEMENT_TYPES)})")
+    print(f"Reference data: {REFERENCE_DATA_FOLDER}")
     print(f"Document register configured: {bool(DOCUMENT_REGISTER_FILE)}")
+    print(f"Register ID column: {REGISTER_ID_FIELD or '(file-name prefix only)'}")
     print(f"Exact template provenance verified: {EXACT_TEMPLATE_IDENTIFICATION_VERIFIED}")
 
 

@@ -80,19 +80,40 @@ file              source, document_id, file_name, relative_path, size_bytes, cre
                   version, location_* (site, library, folder, url | root)
 source_metadata   created_by, modified_by, list_item_id, custom_columns (with --include-fields)
 permissions       status available|unavailable, inherited, assignments, note
-processing        status, reason, content_sha256, parse_details, original_saved_locally=false
-classification    family, method (TITLE|WEIGHTED_RULES|NONE), rule_score, matched_terms
-template_match    status, best_template, alternatives[], score, score_margin, confidence,
-                  evidence, extraction_rule_set, review_required, verified
-legacy_metadata   output of the existing extractor (unchanged)
-business_metadata {field: {value, value_type, source, evidence, method, confidence, review_status}}
+processing        status, reason, content_sha256, parse_details (incl. short_text, text_chars,
+                  ocr_pages, email_headers), original_saved_locally=false
+classification    family, method (TITLE|FILE_NAME|WEIGHTED_RULES|NONE), rule_score, matched_terms
+template_match    status, best_template, template_family, family_equivalence, alternatives[], score,
+                  score_margin, confidence, evidence, extraction_rule_set, review_required, verified
+extraction_scope  in_scope (agreement: full business metadata) | out_of_scope (template mapping only)
+legacy_metadata   output of the existing extractor (in-scope documents)
+business_metadata {field: {value, value_type, source, evidence, method, confidence, review_status, note}}
+                  out-of-scope documents keep only type_of_document
+supporting_metadata  products/territory/therapeutic area/third party/effective date of out-of-scope
+                  documents, used to fill gaps in the contract's agreement
+contract_enrichment  contract_id and fields filled from same-contract documents (source=related_document)
+register          status (MATCHED|REVIEW_NAME|NOT_IN_REGISTER|AMBIGUOUS|ID_CONFLICT|NO_DOCUMENT_ID_IN_FILE_NAME),
+                  match_basis (metadata_field|file_name_prefix), record, document_type_check
 review            fields_requiring_review, missing_fields, template_review_required
 ```
+
+Run level (`results.json` → `run`, also `run_info.json`): `manifest` (git commit and uncommitted
+changes, Python and package versions, SHA-256 of template repository, reference data and register,
+settings), `status_counts`, `register_coverage` (register documents found / missing in the source),
+`contract_enrichment_fields_filled`, `errors`. `manifest.csv` lists every document with its content
+SHA-256 and outcome.
 
 Processing statuses: `processed`, `ocr_required`, `insufficient_text`,
 `no_extractable_text`, `unsupported_format`, `parse_error`, `skipped_size_limit`,
 `skipped_unchanged`, `duplicate_content`, `download_error`, `access_denied`,
-`error`, `listed`.
+`error`, `listed`, `replay_text_unavailable` (replay only).
+
+Business metadata fields: required — `third_party_type`, `third_party_category`, `country_territory`,
+`nature_of_relationship`, `therapeutic_area`, `service_line_category`, `type_of_document`,
+`main_business_agreement`, `organization`, `protocol`, `effective_date`, `products`; additional —
+`third_party_name`, agreement title/type/status/version, execution/expiration dates, parties, related
+agreement and date, product names, active ingredients, regulatory responsibilities, safety reporting
+timelines, termination conditions, `contractual_obligations`, `financial_terms`.
 
 Field `value_type`: `explicit`, `normalized`, `inferred`, `missing`.
 Confidence is categorical and rule-based (see module docstrings); it is **not**
@@ -145,16 +166,21 @@ contains extracted business data.
 | `ReferenceLibrary` in-memory processing | 19 processed, 24 `ocr_required`, 2 unsupported (matches historical) |
 | Custom columns (`FieldValuesAsText`) | Read for 45/45 files |
 | Item permissions | `unavailable` (HTTP 403) for 45/45 — current grant cannot read role assignments |
-| `SdeaLibrary` (previously throttled) | **{library files} files listed**, no threshold error |
+| `SdeaLibrary` (previously throttled) | Listed without a list-view-threshold error (10,130 items; see §7a) |
 | `<project-site>` / Templates Folder | HTTP 403 reported as authorization failure (not bypassed) |
+
+### 7a. Production validation (December 2026)
+
+See [PRODUCTION_RUNBOOK.md](./PRODUCTION_RUNBOOK.md) §6 for the preflight result and the measured
+full-register run (3,370 registered documents, 716 agreements).
 
 ## 8. Known limitations
 
 - OCR uses the OCR engine built into Windows (see [OCR_REPO_EVALUATION.md](./OCR_REPO_EVALUATION.md)). OCR text can contain recognition errors, so every value from OCR text is downgraded one confidence level and marked `review_required`. Handwriting, stamps, and poor scans may still produce no text.
 - Template candidates are unverified; scores are uncalibrated similarity values. In the existing matcher, `business_score` is identical for every template (it only looks at the document) and `structure_score` ignores the document (it only looks at the template). The pipeline therefore ranks by text and heading scores only (see [CHANGES_AND_CODE_ORIGIN.md](./CHANGES_AND_CODE_ORIGIN.md) §3.10); the bulk processor still uses the original ranking.
-- The repository has no SDEA template or `SDEA` family; SDEAs are classified as `PVA_AGREEMENT` and reported as `NO_TEMPLATE_FOR_DOCUMENT_TYPE` with the closest PVA templates listed for reference only.
-- Therapeutic area, active ingredients, and third-party type often rely on reference mappings and are marked `inferred` / `review_required`.
+- The template repository has no separate SDEA model. Per the business clarification (18 December: PVA and SDEA are the same document type), `SDEA_AGREEMENT` documents are ranked against the PVA model templates with `family_equivalence` recorded and confidence capped at medium. Agreement summaries, internal memos and termination letters have no model template (`NO_TEMPLATE_FOR_DOCUMENT_TYPE` / `NO_FAMILY_TEMPLATES`, closest templates for reference only). The HDA template and the complete 13–17 template list are still outstanding.
+- Third Party Type/Category and Nature of Relationship use the provisional vocabulary in `config/reference_data/vocabularies.json` until the SDA system lists are supplied; therapeutic area comes from the product catalog. These values are always `inferred` / `review_required`.
 - Permission metadata needs a broader grant than `Sites.Selected` Read.
-- Legacy `.doc` files are not supported.
-- The legacy `extract_metadata(path)` still prints the first 3,000 characters to stdout (existing behavior; the new pipeline does not call it).
-- The repository already tracks confidential PDFs in `documents/` and generated reports in `output/`; this branch does not add more, but removal from history needs an owner decision.
+- Legacy `.doc` files are not supported (2 registered documents).
+- The legacy `extract_metadata(path)` still prints the first 3,000 characters to stdout (existing behavior; the pipeline does not call it).
+- The repository already tracks confidential PDFs in `documents/` and generated reports in `output/`; removal from history needs an owner decision.

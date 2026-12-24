@@ -1,6 +1,18 @@
-"""Bulk PDF/DOCX metadata extraction with unverified template candidates.
-Save as src/processing/bulk_processor.py; run python -m src.processing.bulk_processor
+"""DEPRECATED legacy bulk PDF/DOCX extraction (local folder only, no OCR, no register, no SharePoint).
+
+Use the unified pipeline instead; it covers local folders, SharePoint, OCR, e-mails, the register,
+agreement-only extraction and run manifests:
+
+    python -m src.processing.document_pipeline --source local --path documents
+
+Kept only because older reports (output/extraction_results.*) were produced with it.
 """
+import csv
+import io
+import json
+import warnings
+from contextlib import redirect_stdout
+
 from config.settings import (
     DOCUMENT_FOLDER,
     OUTPUT_FOLDER,
@@ -8,14 +20,6 @@ from config.settings import (
     SUPPORTED_EXTENSIONS,
     MIN_PDF_TEXT_LENGTH
 )
-
-
-import csv
-import io
-import json
-from contextlib import redirect_stdout
-from pathlib import Path
-
 from src.utils.pdf_parser import read_pdf
 from src.utils.docx_parser import read_docx
 from src.extraction.metadata_extractor import extract_metadata
@@ -168,4 +172,7 @@ def process_documents():
 
 
 if __name__ == '__main__':
+    warnings.warn("bulk_processor is deprecated; use python -m src.processing.document_pipeline",
+                  DeprecationWarning, stacklevel=1)
+    print("DEPRECATED: use python -m src.processing.document_pipeline --source local --path documents")
     process_documents()

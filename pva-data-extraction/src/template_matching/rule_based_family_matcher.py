@@ -32,6 +32,28 @@ FAMILY_RULES = {
         "NEW PVA IMPLEMENTATION": 15
     },
 
+    "SDEA_AGREEMENT": {
+        "SAFETY DATA EXCHANGE AGREEMENT": 12,
+        "SDE AGREEMENT": 10,
+        "SDEA": 5
+    },
+
+    "AGREEMENT_SUMMARY": {
+        "AGREEMENT SUMMARY": 15,
+        "SDEA SUMMARY": 15,
+        "PVA SUMMARY": 15
+    },
+
+    "INTERNAL_MEMO": {
+        "INTERNAL MEMO": 15,
+        "MEMO TO FILE": 15,
+        "NOTE TO FILE": 15
+    },
+
+    "LETTER_OF_INTENT": {
+        "LETTER OF INTENT": 15
+    },
+
     "PVA_CONTACT_LIST": {
         "CONTACT LIST": 5,
         "SAFETY CONTACT": 5,
@@ -76,11 +98,12 @@ FAMILY_RULES = {
         "SOW": 5
     },
 
+    # MPTL = Medicinal Products and Territories List (an appendix of distributor PVAs).
     "MPTL": {
-        "MASTER PRODUCT TRANSFER LETTER": 20,
-        "MATERIAL PRODUCT TRANSFER LETTER": 20,
-        "MASTER PRODUCT TRANSFER": 15,
-        "MPTL": 3
+        "MEDICINAL PRODUCTS AND TERRITORIES LIST": 20,
+        "MEDICINAL PRODUCT AND TERRITORIES LIST": 20,
+        "MEDICINAL PRODUCTS AND TERRITORY LIST": 20,
+        "MPTL": 5
     }
 }
 
@@ -154,12 +177,30 @@ def normalize_text(text):
 # Detect Family From Document Title
 # =====================================================
 
-def detect_title_family(text, title_hint=None):
+def detect_title_family(text, title_hint=None, file_name=None):
     """Classify by the actual document title, not later references.
 
-    For DOCX, title_hint is the first non-empty paragraph. For PDFs, use
-    the opening text and preserve the prior contact-list/CTSRP behavior.
+    Order of evidence: DOCX title (first non-empty paragraph), e-mail header,
+    business-curated file name, then the opening text of the document.
     """
+    if title_hint:
+        family, matches = _title_hint_family(title_hint)
+        if family:
+            return family, matches
+    file_family, file_matches = detect_file_name_family(file_name) if file_name else (None, [])
+    # A file name naming a supporting document (memo, contact list, MPTL, ...) outranks the e-mail
+    # header cue: internal memos also start with From/To/Subject lines.
+    if file_family and file_family not in EMAIL_HEADER_OUTRANKS:
+        return file_family, file_matches
+    opening = normalize_text(text[:600])
+    if re.search(r"\bFROM:", opening) and re.search(r"\bSUBJECT:", opening):
+        return "PVA_NOTIFICATION", ["E-MAIL HEADER"]
+    if file_family:
+        return file_family, file_matches
+    return _header_family(text)
+
+
+def _title_hint_family(title_hint):
     if title_hint:
         title = normalize_text(title_hint)
         compact = re.sub(r"[^A-Z0-9]", "", title)
@@ -179,15 +220,20 @@ def detect_title_family(text, title_hint=None):
             return "CTSRP_AGREEMENT", [title_hint]
         if has("PHARMACOVIGILANCE AGREEMENT"):
             return "PVA_AGREEMENT", [title_hint]
+        if has("SAFETY DATA EXCHANGE AGREEMENT"):
+            return "SDEA_AGREEMENT", [title_hint]
         if has("ALLOCATED COUNTRY RESPONSIBILITY"):
             return "ACRD", [title_hint]
-        if has("MEDICINAL PRODUCT AND TERRITORIES LIST"):
+        if has("MEDICINAL PRODUCT AND TERRITORIES LIST") or has("MEDICINAL PRODUCTS AND TERRITORIES LIST"):
             return "MPTL", [title_hint]
         if has("NEW PVA IMPLEMENTATION NOTIFICATION"):
             return "PVA_NOTIFICATION", [title_hint]
         if has("WORK ORDER"):
             return "WORK_ORDER", [title_hint]
+    return None, []
 
+
+def _header_family(text):
     # Existing PDF behavior, but use the earliest strong title cue.
     header = normalize_text(text[:2000])
     compact_header = re.sub(r"[^A-Z0-9]", "", header)
@@ -197,6 +243,9 @@ def detect_title_family(text, title_hint=None):
         compact = re.sub(r"[^A-Z0-9]", "", normal)
         return normal in header or compact in compact_header
 
+    # Internal memos often mention contact lists or ACRDs; their own header wins.
+    if re.search(r"\b(?:INTERNAL MEMO(?:RANDUM)?|MEMO TO FILE|NOTE TO FILE)\b", header[:400]):
+        return "INTERNAL_MEMO", ["INTERNAL MEMO"]
     # Contact lists are their own documents, even if they refer to an agreement.
     if contains("CONTACT LIST") or contains("CONTACTS LIST"):
         if contains("CLINICAL TRIAL SAFETY REPORTING") or contains("CTSRP"):
@@ -211,14 +260,75 @@ def detect_title_family(text, title_hint=None):
         return "PVA_NOTIFICATION", ["NEW PVA IMPLEMENTATION"]
     if contains("ALLOCATED COUNTRY RESPONSIBILITY"):
         return "ACRD", ["ALLOCATED COUNTRY RESPONSIBILITY"]
-    if contains("MEDICINAL PRODUCT AND TERRITORIES LIST"):
-        return "MPTL", ["MEDICINAL PRODUCT AND TERRITORIES LIST"]
+    if contains("MEDICINAL PRODUCT AND TERRITORIES LIST") or contains("MEDICINAL PRODUCTS AND TERRITORIES LIST"):
+        return "MPTL", ["MEDICINAL PRODUCTS AND TERRITORIES LIST"]
     if contains("WORK ORDER"):
         return "WORK_ORDER", ["WORK ORDER"]
     if contains("CLINICAL TRIAL SAFETY REPORTING") or contains("SAFETY REPORTING PROCEDURE"):
         return "CTSRP_AGREEMENT", ["CLINICAL TRIAL SAFETY REPORTING"]
-    if contains("PHARMACOVIGILANCE AGREEMENT") or contains("SAFETY DATA EXCHANGE AGREEMENT"):
+    if contains("PHARMACOVIGILANCE AGREEMENT"):
         return "PVA_AGREEMENT", ["PHARMACOVIGILANCE / SAFETY AGREEMENT"]
+    if contains("SAFETY DATA EXCHANGE AGREEMENT"):
+        return "SDEA_AGREEMENT", ["SAFETY DATA EXCHANGE AGREEMENT"]
+    return None, []
+
+
+# =====================================================
+# Detect Family From the File Name
+# =====================================================
+
+# Ordered: the first matching rule wins. Supporting documents (contact lists, notifications,
+# memos, summaries, MPTLs, ACRDs) are checked before agreements because their names usually
+# also mention the agreement they belong to ("... PVA Contact List", "PVA notification email").
+_PROTOCOL_IN_NAME = r"\bG[SX] ?[A-Z]{2} ?\d{3} ?\d{3,4}\b"
+# File-name families an e-mail header outranks ("PVA v6.0 Harvester.msg" is an e-mail, not a PVA).
+EMAIL_HEADER_OUTRANKS = {"CTSRP_AGREEMENT", "SDEA_AGREEMENT", "PVA_AGREEMENT", "PVA_NOTIFICATION"}
+FILE_NAME_RULES = [
+    ("PVA_NOTIFICATION", r"\bNOTIFICATION\b|\bNOTIFY\b|\bINFORM\b|\bE ?MAIL\b|\bMSG\b|\bFINAL AND EFFECTIVE\b"),
+    ("CONTACT_LIST", r"\bCONTACTS? ?LIST\b(?! REMOVED)|\bCONTACT DETAILS\b"),
+    ("INTERNAL_MEMO", r"\bMEMO\b|\bINTERNAL MEMO|\bMEMO TO FILE\b|\bNOTE TO FILE\b|\bFILE NOTE\b"
+                      r"|\bMEMORANDUM\b(?! OF UNDERSTANDING)"),
+    ("LETTER_OF_INTENT", r"\bLOI\b|\bLETTER OF INTENT\b"),
+    ("CTSRP_CHECKLIST", r"\bCHECKLIST\b"),
+    ("AGREEMENT_SUMMARY", r"\bSUMMARY\b"),
+    ("MPTL", r"\bMPTL\b|\bMEDICINAL PRODUCTS? AND TERRITOR"),
+    ("ACRD", r"\bACRD\b|\bALLOCATED COUNTRY"),
+    ("WORK_ORDER", r"\bWORK ORDER\b"),
+    ("CTSRP_AGREEMENT", r"\bCTSRP\b|\bSRP\b|\bSAFETY REPORTING PROCEDURE\b"),
+    ("SDEA_AGREEMENT", r"\bSDEA\b|\bSDE AGREEMENT\b|\bSDEAGREEMENT|\bSAFETY DATA EXCHANGE\b"),
+    ("PVA_AGREEMENT", r"\bPVA\b|\bPHARMACOVIGILANCE AGREEMENT\b"),
+    # Memoranda of understanding are safety agreements: study MOUs (protocol in the name) are CTSRP-like.
+    ("MOU", r"\bMOU\b|\bMEMORANDUM OF UNDERSTANDING\b"),
+]
+
+
+def normalize_file_name(file_name):
+    """'1255_Pharmasset - BMS SDEA 06-21-2011 FINAL.pdf' -> 'PHARMASSET BMS SDEA 06 21 2011 FINAL'."""
+    stem = re.sub(r"\.[A-Za-z0-9]{2,4}$", "", os.path.basename(str(file_name or "")))
+    stem = re.sub(r"^\d+_", "", stem)
+    return re.sub(r"\s+", " ", re.sub(r"[^A-Z0-9]+", " ", stem.upper())).strip()
+
+
+def detect_file_name_family(file_name):
+    """Classify by the (business-curated) file name. Returns (family, [matched rule]) or (None, [])."""
+    name = normalize_file_name(file_name)
+    if not name:
+        return None, []
+    for family, pattern in FILE_NAME_RULES:
+        match = re.search(pattern, name)
+        if not match:
+            continue
+        if family == "CONTACT_LIST":
+            if re.search(r"\bCTSRP\b|\bSRP\b|\bWORK ORDER\b|" + _PROTOCOL_IN_NAME, name):
+                return "CTSRP_CONTACT_LIST", ["FILE NAME: CONTACT LIST (CTSRP)"]
+            if re.search(r"\bSDEA\b", name):
+                return "SDEA_CONTACT_LIST", ["FILE NAME: CONTACT LIST (SDEA)"]
+            return "PVA_CONTACT_LIST", ["FILE NAME: CONTACT LIST"]
+        if family == "MOU":
+            if re.search(_PROTOCOL_IN_NAME, name):
+                return "CTSRP_AGREEMENT", ["FILE NAME: MOU (study)"]
+            return "PVA_AGREEMENT", ["FILE NAME: MOU"]
+        return family, [f"FILE NAME: {match.group(0).strip()}"]
     return None, []
 
 
@@ -280,11 +390,13 @@ def classify_document(document_path):
     return classify_text(text, title_hint)
 
 
-def classify_text(text, title_hint=None):
+def classify_text(text, title_hint=None, file_name=None):
     """Classify already-extracted text (used for in-memory SharePoint content).
 
     `text` must be built the same way as get_document_text(); `title_hint`
     is the first non-empty DOCX paragraph, or None for other formats.
+    `file_name` (optional) is used as title evidence; the register names
+    documents by type ("... MPTL ...", "... notification email ...").
     """
 
     normalized_text = normalize_text(text)
@@ -306,7 +418,7 @@ def classify_text(text, title_hint=None):
             "classification_method": "NONE"
         }
 
-    title_family, title_matches = detect_title_family(text, title_hint)
+    title_family, title_matches = detect_title_family(text, title_hint, file_name)
 
     if title_family:
 
@@ -320,12 +432,13 @@ def classify_text(text, title_hint=None):
             ),
             "matched_terms": title_matches,
             "all_scores": all_scores,
-            "classification_method": "TITLE"
+            "classification_method": "FILE_NAME" if title_matches and str(title_matches[0]).startswith("FILE NAME")
+            else "TITLE"
         }
 
     best_family = max(
         all_scores,
-        key=all_scores.get
+        key=lambda family: all_scores[family]
     )
 
     best_score = all_scores[best_family]

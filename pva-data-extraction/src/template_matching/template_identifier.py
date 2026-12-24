@@ -90,7 +90,7 @@ def load_document_text(document_path):
                 + text
         }
 
-    raise Exception(
+    raise ValueError(
         f"Unsupported file type: {ext}"
     )
 

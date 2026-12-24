@@ -24,6 +24,8 @@ class SourceDocument:
     permissions: dict = field(default_factory=dict)
     # Lazily fetches bytes so content is only held in memory while processed.
     content_loader: Optional[Callable[[], bytes]] = field(default=None, repr=False, compare=False)
+    # Replay mode only: the previous run's processing record (status, content_sha256, reason).
+    replay: Optional[dict] = field(default=None, repr=False, compare=False)
 
     @property
     def extension(self):

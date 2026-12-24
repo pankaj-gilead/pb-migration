@@ -69,7 +69,7 @@ for family, data in family_data.items():
 
     unique_headings = filter_headings(
         list(set(data["headings"]))
-    )  
+    )
 
     unique_placeholders = sorted(
         list(set(data["placeholders"]))

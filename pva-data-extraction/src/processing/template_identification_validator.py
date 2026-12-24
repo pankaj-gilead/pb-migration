@@ -141,7 +141,8 @@ def main():
     csv_path = OUTPUT / 'template_identification_validation.csv'
     report = {
         'test_type': 'SYNTHETIC_RANKING_ONLY',
-        'warning': 'Synthetic fixtures are not exact completed copies of source templates. PASS does not prove originating-template identification.',
+        'warning': ('Synthetic fixtures are not exact completed copies of source templates. '
+                    'PASS does not prove originating-template identification.'),
         'cases': rows,
     }
     with json_path.open('w', encoding='utf-8') as f:

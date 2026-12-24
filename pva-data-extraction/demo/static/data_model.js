@@ -83,5 +83,5 @@ async function loadExample() {
 }
 
 $('run').addEventListener('change', () => load($('run').value));
-load();
+load(new URLSearchParams(location.search).get('run') || undefined);
 })();

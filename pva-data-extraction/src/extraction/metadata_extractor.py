@@ -1,3 +1,10 @@
+import os
+import re
+import json
+
+from src.template_matching.rule_based_family_matcher import classify_document
+from src.utils.pdf_parser import read_pdf
+
 METADATA_SCHEMA = {
 
     "document_type": None,
@@ -31,37 +38,6 @@ KNOWN_COMPANY_SUFFIXES = [
     "CORPORATION",
     "& CO."
 ]
-KNOWN_PRODUCTS = [
-
-    "AMBISOME",
-
-    "ATRIPLA",
-
-    "TRUVADA",
-
-    "VIREAD",
-
-    "BIKTARVY",
-
-    "VEKLURY",
-
-    "DESCOVY",
-
-    "HARVONI",
-
-    "EPCLUSA"
-]
-
-import re
-import json
-import os
-
-from src.utils.pdf_parser import read_pdf
-from src.utils.docx_parser import read_docx
-
-from src.template_matching.rule_based_family_matcher import (
-    classify_document
-)
 
 
 # =====================================================
@@ -70,7 +46,6 @@ from src.template_matching.rule_based_family_matcher import (
 
 def get_document_text(document_path):
 
-    import os
 
     extension = os.path.splitext(
         document_path
@@ -186,7 +161,6 @@ def extract_version(text):
 
     return None
 def extract_explicit_parties(text):
-    import re
 
     # Locate a clearly labeled PARTIES section.
     match = re.search(
@@ -224,7 +198,6 @@ def extract_explicit_parties(text):
 
     return organizations
 def validate_organizations(organizations):
-    import re
 
     cleaned = []
     seen = set()
@@ -292,7 +265,6 @@ def validate_organizations(organizations):
     return cleaned
 
 def extract_ctsrp_organizations(text):
-    import re
 
     header = re.sub(r"\s+", " ", text[:5000]).strip()
 
@@ -417,7 +389,6 @@ def extract_organization(text):
 
     if ctsrp_parties:
         return ctsrp_parties
-    import re
 
     header = re.sub(r"\s+", " ", text[:5000]).strip()
 
@@ -475,7 +446,7 @@ def extract_organization(text):
         )
 
         parts = parties_text.split("|||")
-        
+
     organizations = []
 
     for part in parts:
@@ -509,7 +480,6 @@ def extract_organization(text):
     return  validate_organizations(organizations)
 
 def extract_agreement_title(text):
-    import re
 
     # First handle compressed PDF text.
     compact = re.sub(r"\s+", "", text).upper()
@@ -532,26 +502,19 @@ def extract_agreement_title(text):
 
     return None
 def extract_product(text):
+    """Brand names of the product catalog (config/reference_data/products.json, aligned with the
+    SDEA product master) mentioned in the text, upper case."""
 
-    text = text.upper()
+    from src.extraction import reference_data
 
-    products = []
-
-    for product in KNOWN_PRODUCTS:
-
-        if product in text:
-
-            products.append(
-                product
-            )
-
-    return sorted(
-        set(products)
-    )
+    return sorted({
+        entry["brand"].upper()
+        for entry in reference_data.find_products(text or "", kinds=("brand", "alias"))
+        if entry.get("catalog_source") != "product_master"
+    })
 
 def extract_protocol(text):
 
-    import re
 
     patterns = [
         r"\b(?:GS|GX)-[A-Z]{2}-\d{3}-\d{4}\b",
@@ -575,80 +538,13 @@ def extract_protocol(text):
 
     return results if results else None
 
-KNOWN_COUNTRIES = [
-
-    "THAILAND",
-
-    "INDIA",
-
-    "JAPAN",
-
-    "AUSTRALIA",
-
-    "UNITED STATES",
-
-    "CANADA",
-
-    "GERMANY",
-
-    "FRANCE"
-]
-
 def extract_territory(text):
-    import re
+    """Countries named in territory statements, searched against the SDEA country master
+    (config/reference_data/territories.json) and reported with their master spelling."""
 
-    COUNTRIES = [
-        "United States",
-        "United Kingdom",
-        "Canada",
-        "Thailand",
-        "India",
-        "China",
-        "Hong Kong",
-        "Japan",
-        "Australia",
-        "New Zealand",
-        "Singapore",
-        "Malaysia",
-        "Taiwan",
-        "South Korea",
-        "Lebanon",
-        "Bulgaria",
-        "Czech Republic",
-        "Poland",
-        "Romania",
-        "Slovakia",
-        "Ukraine",
-        "Moldova",
-        "Tajikistan",
-        "Uzbekistan",
-        "Kyrgyzstan",
-        "Belarus",
-        "Georgia",
-        "Armenia",
-        "Azerbaijan",
-        "Kazakhstan",
-        "Turkmenistan",
-        "Switzerland",
-        "Germany",
-        "France",
-        "Belgium",
-        "Hungary",
-        "South Africa"
-    ]
+    from src.extraction import reference_data
 
     text = re.sub(r"\s+", " ", text).strip()
-
-    # Match countries in normal text.
-    country_pattern = re.compile(
-        r"(?<![A-Za-z])(?:"
-        + "|".join(
-            re.escape(c)
-            for c in sorted(COUNTRIES, key=len, reverse=True)
-        )
-        + r")(?![A-Za-z])",
-        re.IGNORECASE
-    )
 
     # Territory-related statements.
     context_patterns = [
@@ -664,27 +560,19 @@ def extract_territory(text):
 
     territories = set()
 
-    # Normal text matching.
     for pattern in context_patterns:
         for match in re.finditer(pattern, text, re.IGNORECASE):
-            context = match.group(1)
-
-            for country_match in country_pattern.finditer(context):
-                country = country_match.group()
-
-                for known in COUNTRIES:
-                    if country.casefold() == known.casefold():
-                        territories.add(known)
-                        break
+            for name, *_ in reference_data.find_territories(match.group(1), include_regions=False):
+                territories.add(name)
 
     # Handle PDFs where spaces have been lost.
     # Restrict this to explicit distribution-related statements.
     compact_text = re.sub(r"\s+", "", text).upper()
 
-    for country in COUNTRIES:
-        compact_country = re.sub(
-            r"\s+", "", country
-        ).upper()
+    for phrase, canonical in reference_data.country_phrases():
+        compact_country = re.sub(r"\s+", "", phrase).upper()
+        if len(compact_country) < 4:
+            continue
 
         compact_patterns = [
             "DISTRIBUTEDIN" + compact_country,
@@ -694,12 +582,11 @@ def extract_territory(text):
         ]
 
         if any(p in compact_text for p in compact_patterns):
-            territories.add(country)
+            territories.add(canonical)
 
     return sorted(territories)
 
 def extract_labeled_value(text, labels):
-    import re
 
     for label in labels:
 
@@ -784,7 +671,7 @@ def extract_docx_metadata(text):
     }
 
 def extract_metadata(document_path):
-    
+
 
     text = get_document_text(
         document_path

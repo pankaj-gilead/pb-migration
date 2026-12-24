@@ -1,4 +1,6 @@
 """Shared test helpers. All fixtures are synthetic and generated at runtime."""
+# pylint: disable=unused-argument  # fakes accept the same arguments as the objects they replace
+
 
 import io
 import json
@@ -10,7 +12,12 @@ import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-os.chdir(PROJECT_ROOT)  # Existing modules use paths relative to the project root.
+
+
+def pytest_configure(config):
+    # Existing modules use paths relative to the project root. Changing folder here (after pytest has read
+    # its configuration, before any test module is imported) keeps "testpaths" working from the repository root.
+    os.chdir(PROJECT_ROOT)
 
 
 def _pdf_escape(text):
@@ -75,6 +82,7 @@ def make_xlsx(rows, title="Contacts"):
     from openpyxl import Workbook
     workbook = Workbook()
     sheet = workbook.active
+    assert sheet is not None
     sheet.title = title
     for row in rows:
         sheet.append(row)

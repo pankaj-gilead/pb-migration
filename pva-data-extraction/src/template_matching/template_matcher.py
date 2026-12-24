@@ -44,11 +44,11 @@ def get_document_text(document_path):
 
         data = read_pdf(document_path)
 
-        return data["text"]
+        return data  # read_pdf returns the extracted text (str)
 
     else:
 
-        raise Exception(
+        raise ValueError(
             f"Unsupported file type: {extension}"
         )
 

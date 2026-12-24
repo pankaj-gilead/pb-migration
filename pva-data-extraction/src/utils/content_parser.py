@@ -18,7 +18,7 @@ import io
 import re
 from dataclasses import dataclass, field
 
-from config.settings import MAX_TEXT_CHARS, MIN_PDF_TEXT_LENGTH
+from config.settings import MAX_TEXT_CHARS, MIN_PDF_TEXT_LENGTH, MIN_TEXT_CHARS, OCR_PAGE_MIN_CHARS
 
 STATUS_OK = "parsed"
 STATUS_OCR_REQUIRED = "ocr_required"
@@ -41,7 +41,7 @@ class ParsedContent:
     classification_text: str = ""
     extraction_text: str = ""
     matching_text: str = ""
-    title_hint: str = None
+    title_hint: str | None = None
     headings: list = field(default_factory=list)
     tables: list = field(default_factory=list)
     details: dict = field(default_factory=dict)
@@ -87,29 +87,45 @@ def _parse_pdf(data, ocr_engine=None):
     status, reason, text = _pdf_status(page_texts)
     if ocr_engine is not None and status in (STATUS_OCR_REQUIRED, STATUS_INSUFFICIENT_TEXT):
         from config.settings import OCR_MAX_PAGES
-        missing = [i for i, count in enumerate(page_chars) if not count]
+        # Near-empty pages (e.g. only a scanned page's footer text) are OCR targets too.
+        missing = [i for i, count in enumerate(page_chars) if count < OCR_PAGE_MIN_CHARS]
         targets = missing[:OCR_MAX_PAGES]
         details.update(ocr_pages_attempted=len(targets), ocr_page_limit_reached=len(missing) > len(targets))
         try:
-            recognized = ocr_engine(data, targets)
+            recognized = ocr_engine(data, targets) if targets else {}
         except Exception as exc:
             details["ocr_error"] = str(exc)[:200]
             reason = f"{reason}; OCR failed: {str(exc)[:150]}"
         else:
+            used = []
             for index, ocr_text in recognized.items():
-                page_texts[index] = ocr_text
-            details["ocr_pages"] = sorted(i + 1 for i, t in recognized.items() if t.strip())
+                if len(ocr_text.strip()) > len(page_texts[index].strip()):
+                    page_texts[index] = ocr_text
+                    used.append(index)
+            details["ocr_pages"] = sorted(i + 1 for i in used if page_texts[i].strip())
             if details["ocr_pages"]:  # Only label as OCR when OCR actually produced text.
-                details["extraction_method"] = "windows_ocr" if not details["text_pages"] else "embedded_text+windows_ocr"
+                details["extraction_method"] = ("windows_ocr" if not details["text_pages"]
+                                                else "embedded_text+windows_ocr")
             status, reason, text = _pdf_status(page_texts)
             if status == STATUS_OCR_REQUIRED:
                 reason = "OCR found no readable text"
 
+    status, reason = accept_short_text(status, reason, text, details)
     return ParsedContent(
         status=status, file_type=".pdf", classification_text=text,
         extraction_text=text, matching_text=text, details=details, reason=reason,
         ocr_used="windows_ocr" in details["extraction_method"],
     )
+
+
+def accept_short_text(status, reason, text, details):
+    """Short documents (memos, notification e-mails, one-page summaries) are real documents:
+    process them when they have at least MIN_TEXT_CHARS characters, flagged as short_text."""
+    details["text_chars"] = len(text.strip())
+    if status == STATUS_INSUFFICIENT_TEXT and details["text_chars"] >= MIN_TEXT_CHARS:
+        details["short_text"] = True
+        return STATUS_OK, ""
+    return status, reason
 
 
 def _pdf_status(page_texts):
@@ -138,7 +154,7 @@ def _parse_docx(data):
         if not text:
             continue
         paragraphs.append(text)
-        if para.style is not None and para.style.name.startswith("Heading"):
+        if para.style is not None and (para.style.name or "").startswith("Heading"):
             headings.append(text)
 
     tables, table_lines = [], []
@@ -228,15 +244,112 @@ def _parse_csv(data):
                               details={"row_count": len(rows)})
 
 
-def _plain_text_result(file_type, text, tables=None, details=None):
+def _plain_text_result(file_type, text, tables=None, details=None, title_hint=None):
     text = text[:MAX_TEXT_CHARS]
     status = STATUS_OK if text.strip() else STATUS_NO_TEXT
     return ParsedContent(
         status=status, file_type=file_type, classification_text=text,
-        extraction_text=text, matching_text=text, title_hint=_first_line(text),
+        extraction_text=text, matching_text=text, title_hint=title_hint or _first_line(text),
         tables=tables or [], details=details or {},
         reason="" if status == STATUS_OK else "Document contains no text",
     )
+
+
+# ------------------------------------------------------------------ e-mail
+
+def _html_to_text(html):
+    import html as html_lib
+    html = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html)
+    html = re.sub(r"(?i)<br\s*/?>|</p>|</div>|</tr>|</li>", "\n", html)
+    return html_lib.unescape(re.sub(r"<[^>]+>", " ", html))
+
+
+def _email_result(file_type, headers, body, attachments):
+    lines = [f"{name}: {value}" for name, value in headers if value]
+    if attachments:
+        lines.append("Attachments: " + "; ".join(attachments))
+    body = re.sub(r"[ \t\r\f\v]+", " ", body or "")
+    body = re.sub(r"\n\s*\n+", "\n", body).strip()
+    text = "\n".join(lines) + "\n\n" + body
+    subject = next((value for name, value in headers if name == "Subject" and value), None)
+    details = {"email_headers": {name: value for name, value in headers if value},
+               "attachment_names": attachments, "extraction_method": "email_body"}
+    return _plain_text_result(file_type, text, details=details, title_hint=subject)
+
+
+@_parser(".eml")
+def _parse_eml(data):
+    from email import policy
+    from email.parser import BytesParser
+
+    try:
+        message = BytesParser(policy=policy.default).parsebytes(data)
+    except Exception as exc:
+        raise DocumentParseError(f"Unreadable EML: {type(exc).__name__}") from exc
+    body_part = message.get_body(preferencelist=("plain", "html"))
+    body = ""
+    if body_part is not None:
+        body = body_part.get_content()
+        if body_part.get_content_subtype() == "html":
+            body = _html_to_text(body)
+    attachments = [part.get_filename() for part in message.iter_attachments() if part.get_filename()]
+    headers = [(name, str(message.get(name) or "")) for name in ("Subject", "From", "To", "Cc", "Date")]
+    return _email_result(".eml", headers, body, attachments)
+
+
+def _msg_string(ole, prefix, prop_id):
+    for type_code, encoding in (("001F", "utf-16-le"), ("001E", "cp1252")):
+        stream = f"{prefix}__substg1.0_{prop_id}{type_code}"
+        if ole.exists(stream):
+            return ole.openstream(stream).read().decode(encoding, errors="replace").rstrip("\x00").strip()
+    return ""
+
+
+def _msg_sent_time(ole):
+    """PR_CLIENT_SUBMIT_TIME (0x0039) from the top-level fixed-length property stream."""
+    import struct
+    from datetime import datetime, timedelta, timezone
+
+    if not ole.exists("__properties_version1.0"):
+        return ""
+    raw = ole.openstream("__properties_version1.0").read()
+    for offset in range(32, len(raw) - 15, 16):
+        prop_type, prop_id = struct.unpack_from("<HH", raw, offset)
+        if prop_id in (0x0039, 0x0E06) and prop_type == 0x0040:
+            filetime = struct.unpack_from("<Q", raw, offset + 8)[0]
+            if filetime:
+                moment = datetime(1601, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=filetime // 10)
+                return moment.strftime("%d %B %Y %H:%M UTC")
+    return ""
+
+
+@_parser(".msg")
+def _parse_msg(data):
+    """Outlook .msg (OLE compound file): subject, sender, recipients, date and plain/HTML body."""
+    import olefile
+
+    try:
+        ole = olefile.OleFileIO(io.BytesIO(data))
+    except Exception as exc:
+        raise DocumentParseError(f"Unreadable MSG: {type(exc).__name__}") from exc
+    try:
+        body = _msg_string(ole, "", "1000")
+        if not body:
+            stream = "__substg1.0_10130102"
+            if ole.exists(stream):
+                body = _html_to_text(ole.openstream(stream).read().decode("utf-8", errors="replace"))
+        attachments = []
+        for entry in ole.listdir(streams=False, storages=True):
+            if len(entry) == 1 and entry[0].startswith("__attach_version1.0_"):
+                name = _msg_string(ole, entry[0] + "/", "3707") or _msg_string(ole, entry[0] + "/", "3704")
+                if name:
+                    attachments.append(name)
+        headers = [("Subject", _msg_string(ole, "", "0037")), ("From", _msg_string(ole, "", "0C1A")),
+                   ("To", _msg_string(ole, "", "0E04")), ("Cc", _msg_string(ole, "", "0E03")),
+                   ("Date", _msg_sent_time(ole))]
+    finally:
+        ole.close()
+    return _email_result(".msg", headers, body, attachments)
 
 
 def is_supported(extension):

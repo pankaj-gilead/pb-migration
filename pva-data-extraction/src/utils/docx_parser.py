@@ -18,7 +18,7 @@ def read_docx(doc_path):
         paragraphs.append(text)
 
         # Capture headings
-        if para.style.name.startswith("Heading"):
+        if para.style is not None and (para.style.name or "").startswith("Heading"):
             headings.append(text)
 
     # Capture tables

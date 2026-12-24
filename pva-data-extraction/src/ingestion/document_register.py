@@ -15,6 +15,7 @@ import re
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
 REQUIRED_COLUMNS = {"DocumentID", "Name"}
 FILE_ID_PATTERN = re.compile(r"^(\d+)_")
@@ -57,6 +58,8 @@ def load_register(path, sheet=None):
                 worksheet = workbook[sheet]
             else:
                 worksheet = workbook["Sheet1"] if "Sheet1" in workbook.sheetnames else workbook.active
+            if worksheet is None:
+                raise ValueError(f"{path}: workbook has no active sheet")
             values = worksheet.iter_rows(values_only=True)
             headers = [_text(h) for h in next(values, [])]
             rows = []
@@ -139,13 +142,20 @@ def match_register(register_rows, files):
                                  "reason": "No DocumentID prefix" if doc_id is None else "DocumentID not in register"})
 
     counts = Counter(r["status"] for r in results)
-    summary = {"register_rows": len(register_rows), "files": file_count, "not_in_register": len(unregistered),
-               **{s: counts.get(s, 0) for s in ("MATCHED", "REVIEW_NAME", "MISSING", "MISSING_ID", "AMBIGUOUS")}}
+    summary: dict[str, Any] = {
+        "register_rows": len(register_rows), "files": file_count, "not_in_register": len(unregistered),
+        **{s: counts.get(s, 0) for s in ("MATCHED", "REVIEW_NAME", "MISSING", "MISSING_ID", "AMBIGUOUS")}}
     return results, unregistered, summary
 
 
 class RegisterIndex:
-    """Lookup of register rows by DocumentID, for enriching pipeline documents."""
+    """Lookup of register rows by DocumentID, for enriching pipeline documents.
+
+    Identity: when `id_field` names a SharePoint column holding the DocumentID (read with
+    --include-fields), that value is the primary key and the "<DocumentID>_" file-name prefix
+    is the fallback. A disagreement between the two is reported as ID_CONFLICT, so a renamed
+    file can never silently attach the wrong register row.
+    """
 
     def __init__(self, register_rows):
         self.by_id = {}
@@ -158,20 +168,38 @@ class RegisterIndex:
                 self.duplicates.add(doc_id)
             self.by_id[doc_id] = row
 
-    def lookup(self, file_name):
-        doc_id = file_document_id(file_name)
+    @staticmethod
+    def metadata_document_id(source_metadata, id_field):
+        if not id_field:
+            return None
+        columns = (source_metadata or {}).get("custom_columns") or {}
+        value = columns.get(id_field)
+        if isinstance(value, dict):  # Lookup columns come back as {"Title": ...} or {"LookupValue": ...}.
+            value = value.get("LookupValue") or value.get("Title")
+        value = normalize_id(value)
+        return value or None
+
+    def lookup(self, file_name, source_metadata=None, id_field=""):
+        prefix_id = file_document_id(file_name)
+        metadata_id = self.metadata_document_id(source_metadata, id_field)
+        if metadata_id and prefix_id and metadata_id != prefix_id:
+            return {"status": "ID_CONFLICT", "document_id": metadata_id, "match_basis": "conflict",
+                    "file_name_document_id": prefix_id,
+                    "note": f"Column {id_field} says {metadata_id}, file name prefix says {prefix_id}"}
+        doc_id = metadata_id or prefix_id
+        basis = "metadata_field" if metadata_id else "file_name_prefix"
         if doc_id is None:
-            return {"status": "NO_DOCUMENT_ID_IN_FILE_NAME"}
+            return {"status": "NO_DOCUMENT_ID_IN_FILE_NAME", "match_basis": None}
         if doc_id in self.duplicates:
-            return {"status": "AMBIGUOUS", "document_id": doc_id}
+            return {"status": "AMBIGUOUS", "document_id": doc_id, "match_basis": basis}
         row = self.by_id.get(doc_id)
         if row is None:
-            return {"status": "NOT_IN_REGISTER", "document_id": doc_id}
+            return {"status": "NOT_IN_REGISTER", "document_id": doc_id, "match_basis": basis}
         record = {k: v for k, v in row.items() if not k.startswith("_")}
         name_matches = normalize_name(row.get("Name")) in (
             normalize_name(file_name), normalize_name(FILE_ID_PATTERN.sub("", _text(file_name), count=1)))
         return {"status": "MATCHED" if name_matches else "REVIEW_NAME", "document_id": doc_id,
-                "register_row": row.get("_row"), "record": record}
+                "match_basis": basis, "register_row": row.get("_row"), "record": record}
 
 
 def compare_document_type(register_type, family, type_of_document):
@@ -185,11 +213,14 @@ def compare_document_type(register_type, family, type_of_document):
     type_of_document = type_of_document or ""
     is_contact_list = family.endswith("_CONTACT_LIST") or type_of_document == "Contact List"
     # In the SDEA register, "Summary" also covers supporting documents: e-mail notifications,
-    # memos to file and termination letters, not only agreement summaries. Termination letters are
-    # registered inconsistently (as "Agreement" or "Summary"), so either label is accepted.
+    # memos to file, letters of intent, ACRDs and termination letters, not only agreement summaries.
+    # Termination letters are registered inconsistently (as "Agreement" or "Summary"), so either label is accepted.
     is_termination = type_of_document == "Termination Document"
-    is_supporting = (type_of_document in ("Agreement Summary", "Termination Document", "PVA Notification")
-                     or family in ("PVA_NOTIFICATION", "CTSRP_CHECKLIST"))
+    is_supporting = (type_of_document in ("Agreement Summary", "Termination Document", "PVA Notification",
+                                          "Internal Memo", "Letter of Intent",
+                                          "Allocated Country Responsibility Document")
+                     or family in ("PVA_NOTIFICATION", "CTSRP_CHECKLIST", "AGREEMENT_SUMMARY", "INTERNAL_MEMO",
+                                   "LETTER_OF_INTENT", "ACRD"))
     expectations = {
         "contact list": is_contact_list,
         "summary": is_supporting,

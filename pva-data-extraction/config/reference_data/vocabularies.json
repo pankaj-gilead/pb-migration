@@ -1,0 +1,36 @@
+{
+  "_note": "PROVISIONAL controlled vocabularies for Third Party Type, Third Party Category and Nature of Relationship, derived from document wording. Replace the values with the SDA system lists (pending from the business). Rules are evaluated in order; the first matching pattern wins. Patterns are case-insensitive regular expressions applied to the document header, the related (main business) agreement and the file name. Values from these rules are always 'inferred' and require review.",
+  "status": "provisional",
+  "third_party_type": [
+    {"value": "Distributor", "patterns": ["\\bdistributor\\b", "\\bdistribution agreement\\b", "\\bexclusive distribut"]},
+    {"value": "Contract Research Organization (CRO)", "patterns": ["\\bCRO\\b", "contract research organi[sz]ation", "\\bclinical research organi[sz]ation"]},
+    {"value": "Licensee", "patterns": ["\\blicensee\\b", "\\blicen[cs]e agreement\\b", "\\blicen[cs]ing agreement\\b", "\\bsub-?licen"]},
+    {"value": "Co-Development / Collaboration Partner", "patterns": ["\\bcollaboration agreement\\b", "\\bco-?development\\b", "\\bjoint venture\\b"]},
+    {"value": "Co-Promotion / Co-Marketing Partner", "patterns": ["\\bco-?promot", "\\bco-?market"]},
+    {"value": "Supplier / Manufacturer", "patterns": ["\\bsupply agreement\\b", "\\bmanufactur(?:ing|er) agreement\\b", "\\bcontract manufactur"]},
+    {"value": "Investigator / Academic Institution", "patterns": ["\\binvestigator[- ]sponsored\\b", "\\buniversity\\b", "\\bacademic\\b", "\\bcooperative group\\b"]},
+    {"value": "Service Provider / Vendor", "patterns": ["\\bmaster services agreement\\b", "\\bservice provider\\b", "\\bvendor\\b", "\\bwork order\\b"]},
+    {"value": "Marketing Authorisation Holder", "patterns": ["\\bmarketing authori[sz]ation holder\\b", "\\bMAH\\b"]}
+  ],
+  "third_party_category": {
+    "Distributor": "Commercial Partner",
+    "Licensee": "Business Partner",
+    "Co-Development / Collaboration Partner": "Business Partner",
+    "Co-Promotion / Co-Marketing Partner": "Commercial Partner",
+    "Marketing Authorisation Holder": "Business Partner",
+    "Contract Research Organization (CRO)": "Vendor / Supplier",
+    "Supplier / Manufacturer": "Vendor / Supplier",
+    "Service Provider / Vendor": "Vendor / Supplier",
+    "Investigator / Academic Institution": "Research Partner"
+  },
+  "nature_of_relationship": [
+    {"value": "Licensing", "patterns": ["licen[cs]"]},
+    {"value": "Distribution", "patterns": ["distribut"]},
+    {"value": "Co-Promotion", "patterns": ["co-?promot"]},
+    {"value": "Collaboration / Co-Development", "patterns": ["collaborat", "co-?development"]},
+    {"value": "Supply / Manufacturing", "patterns": ["\\bsupply\\b", "manufactur"]},
+    {"value": "Services", "patterns": ["master services", "\\bservices agreement\\b", "work order"]},
+    {"value": "Clinical Trial Services", "patterns": ["clinical trial", "\\bCRO\\b", "clinical stud"]},
+    {"value": "Early Access / Named Patient Program", "patterns": ["named patient", "early access", "compassionate use", "managed access"]}
+  ]
+}

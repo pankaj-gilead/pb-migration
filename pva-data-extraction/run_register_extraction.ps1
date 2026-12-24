@@ -10,13 +10,22 @@ Usage (from any folder in a VS Code terminal):
   powershell -ExecutionPolicy Bypass -File <path>\run_register_extraction.ps1
   ... -MaxFiles 20      trial run on the first 20 registered documents
   ... -NoOcr            skip OCR for scanned PDFs (much faster, scanned files stay ocr_required)
+  ... -Full             process every document again (not incremental) - use for the release run
+  ... -TextCache        keep parsed text so the run can be replayed (python -m src.processing.document_pipeline
+                        --source replay --replay-run <run folder>) after rule or reference-data changes
+  ... -SkipPreflight    do not run the read-only SharePoint preflight first
 
-The run is incremental: if it stops (Ctrl+C, network, sleep), run the same command again and
-documents already processed are skipped.
+A read-only preflight (certificate, token, site, library, sample download, register) runs first and
+stops the script if any check fails.
+The run is incremental unless -Full: if it stops (Ctrl+C, network, sleep), run the same command again
+and documents already processed are skipped.
 #>
 param(
     [int]$MaxFiles = 0,
     [switch]$NoOcr,
+    [switch]$Full,
+    [switch]$TextCache,
+    [switch]$SkipPreflight,
     [int]$Port = 8765
 )
 
@@ -31,6 +40,12 @@ if (-not (Test-Path $python)) {
 }
 if (-not (Test-Path (Join-Path $PSScriptRoot '.env'))) {
     throw 'Missing .env. Copy .env.example to .env and fill in the SharePoint and register settings.'
+}
+
+# 0. Read-only preflight: stop before a long run if access, certificate or register is not ready.
+if (-not $SkipPreflight) {
+    & $python -m src.sharepoint.preflight
+    if ($LASTEXITCODE -ne 0) { throw 'Preflight failed - see the FAIL lines above (nothing was processed).' }
 }
 
 # 1. Dashboard (separate minimized window so it keeps running during and after extraction).
@@ -48,8 +63,9 @@ Start-Process "http://127.0.0.1:$Port"
 Write-Host "Dashboard: http://127.0.0.1:$Port  - select the newest 'Pipeline run'; it refreshes every 30 s."
 
 # 2. Extraction, classification, template matching and metadata for registered documents.
-$pipelineArgs = @('-m', 'src.processing.document_pipeline', '--source', 'sharepoint',
-                  '--register-only', '--incremental')
+$pipelineArgs = @('-m', 'src.processing.document_pipeline', '--source', 'sharepoint', '--register-only')
+if (-not $Full) { $pipelineArgs += '--incremental' }
+if ($TextCache) { $pipelineArgs += '--text-cache' }
 if ($MaxFiles -gt 0) { $pipelineArgs += @('--max-files', "$MaxFiles") }
 if ($NoOcr) { $pipelineArgs += '--no-ocr' }
 & $python @pipelineArgs

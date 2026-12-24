@@ -1,8 +1,3 @@
-import os
-
-from src.utils.pdf_parser import read_pdf
-from src.utils.docx_parser import read_docx
-
 
 FAMILY_RULES = {
 

@@ -1,26 +1,15 @@
-python-docx
-pdfplumber
-scikit-learn
-numpy
-pdf2image
-pytesseract
-pillow
-pymupdf
-
-
-# Preliminary runtime dependencies based on available pipeline scripts.
-# Verify against actual imports in src/utils/pdf_parser.py and
-# src/utils/docx_parser.py before freezing a reproducible release.
-python-docx
-scikit-learn
-PyMuPDF
-# If pdf_parser.py imports pypdf instead of fitz, use pypdf accordingly.
-
-# Verified imports for the unified local/SharePoint pipeline
-# (src/processing/document_pipeline.py). Minimum versions = versions tested.
-pypdf>=7.4            # src/utils/pdf_parser.py and src/utils/content_parser.py import pypdf
-openpyxl>=3.1         # XLSX parsing
-requests>=2.32        # SharePoint REST and token requests
-python-dotenv>=1.0    # Optional: loads a local .env with non-secret settings
-pytest>=8             # Tests only: python -m pytest tests
+# Runtime dependencies of the production pipeline (src/processing/document_pipeline.py and the
+# tools it uses). Minimum versions = versions tested. Install: python -m pip install -r requirements.txt
+pypdf>=7.4            # PDF text (src/utils/content_parser.py, src/utils/pdf_parser.py)
 pypdfium2>=4.30       # Renders scanned PDF pages in memory for Windows OCR (src/utils/windows_ocr.py)
+python-docx>=1.1      # DOCX text (content_parser.py, docx_parser.py)
+openpyxl>=3.1         # XLSX documents and the document register
+olefile>=0.47         # Outlook .msg e-mails (content_parser.py)
+requests>=2.32        # SharePoint REST and token requests (src/sharepoint)
+scikit-learn>=1.4     # TF-IDF template ranking (src/template_matching/template_fingerprint_matcher.py)
+numpy>=1.26           # scikit-learn dependency
+python-dotenv>=1.0    # Optional: loads the local .env with non-secret settings
+
+# Tests only: python -m pytest
+pytest>=8
+pillow>=10            # Builds an image-only PDF for the Windows OCR test

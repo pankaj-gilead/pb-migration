@@ -30,7 +30,7 @@ td{padding:8px 10px;border-top:1px solid #edf1f6;vertical-align:top}tr.click{cur
 </style></head>
 <body><div class="shell">
 <aside class="side"><div class="brand"><div class="logo">D</div>DocFlow</div>
-<a class="nav" href="/">▦ &nbsp;Overview dashboard</a><a class="nav" href="/document">⇢ &nbsp;Document journey</a>
+<a class="nav" href="/">★ &nbsp;Data Extraction</a><a class="nav" href="/#pipeline">▦ &nbsp;Pipeline overview</a><a class="nav" href="/document">⇢ &nbsp;Document journey</a>
 <a class="nav on" href="/fields">▤ &nbsp;Field extraction</a><a class="nav" href="/data-model">⌗ &nbsp;Data structures</a>
 <a class="nav" href="/runs">☰ &nbsp;Pipeline runs</a><a class="nav" href="/architecture">⧉ &nbsp;Architecture</a></aside>
 <main class="main">
@@ -141,6 +141,6 @@ document.addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(t
 $('q').addEventListener('input',()=>{page=0;render()});$('fStatus').addEventListener('change',()=>{page=0;render()});$('sort').addEventListener('change',render);
 $('run').addEventListener('change',()=>{page=0;$('detail').classList.remove('show');load($('run').value)});
 $('prev').onclick=()=>{page--;grid()};$('next').onclick=()=>{page++;grid()};
-load();
+load(new URLSearchParams(location.search).get('run')||undefined);
 })();
 </script></body></html>

@@ -9,7 +9,8 @@ import json
 from html import escape
 
 STATUS_HELP = {
-    "processed": ("ok", "Text extracted (embedded or via Windows OCR), classified, template-matched and metadata extracted."),
+    "processed": ("ok", "Text extracted (embedded or via Windows OCR), classified, template-matched and "
+                        "metadata extracted."),
     "ocr_required": ("warn", "PDF has no text layer (scanned/image-only) and OCR was off, failed, or found no text."),
     "insufficient_text": ("warn", "PDF has some text but less than the minimum; may be partly scanned."),
     "no_extractable_text": ("warn", "File opened but contained no text."),
@@ -32,7 +33,7 @@ FIELD_GROUPS = [
                            "agreement_version", "execution_date", "expiration_date", "agreement_parties",
                            "related_agreement", "related_agreement_date", "product_names", "active_ingredients",
                            "regulatory_responsibilities", "safety_reporting_timelines",
-                           "termination_conditions"]),
+                           "termination_conditions", "contractual_obligations", "financial_terms"]),
 ]
 
 STYLE = """
@@ -126,13 +127,14 @@ def render_run_report(run_info, records):
         if status not in ("processed", "ocr_required", "unsupported_format", "parse_error", "error"):
             cards.append((status.replace("_", " ").capitalize(), count, STATUS_HELP.get(status, ("muted",))[0]))
     card_html = "".join(
-        f'<div class="card"><div class="l">{escape(label)}</div><div class="n {cls}" style="background:none">{n}</div></div>'
+        f'<div class="card"><div class="l">{escape(label)}</div>'
+        f'<div class="n {cls}" style="background:none">{n}</div></div>'
         for label, n, cls in cards)
 
     legend = "".join(
-        f'<tr><td><span class="pill {STATUS_HELP[s][0]}">{escape(s)}</span></td><td>{counts.get(s, 0)}</td>'
-        f'<td>{escape(STATUS_HELP[s][1])}</td></tr>'
-        for s in STATUS_HELP if counts.get(s))
+        f'<tr><td><span class="pill {css}">{escape(s)}</span></td><td>{counts.get(s, 0)}</td>'
+        f'<td>{escape(meaning)}</td></tr>'
+        for s, (css, meaning) in STATUS_HELP.items() if counts.get(s))
 
     errors = "".join(f"<li>{escape(e)}</li>" for e in run_info.get("errors") or [])
     error_html = f'<div class="panel"><h2>Run errors</h2><ul>{errors}</ul></div>' if errors else ""
@@ -141,7 +143,8 @@ def render_run_report(run_info, records):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)}</title><style>{STYLE}</style></head><body>
 <header class="top"><h1>Document Pipeline Report</h1>
-<p>{escape(run_info.get('source', '').capitalize())} · {escape(location)} · started {escape(run_info.get('started_at_utc', '')[:19])} UTC</p></header>
+<p>{escape(run_info.get('source', '').capitalize())} · {escape(location)} ·
+started {escape(run_info.get('started_at_utc', '')[:19])} UTC</p></header>
 <main>
 <div class="notice"><b>How to read this report.</b> Classification answers "what type of document is this?";
 template matching answers "which known model template is it most similar to?". Template candidates are
@@ -151,7 +154,8 @@ Windows OCR (see <i>extraction method</i>) can contain recognition errors, so al
 Contains confidential extracted data — do not share outside approved channels.</div>
 <div class="cards">{card_html}</div>
 {error_html}
-<div class="panel"><h2>What the statuses mean</h2><table class="legend"><thead><tr><th>Status</th><th>Count</th><th>Meaning</th></tr></thead><tbody>{legend}</tbody></table></div>
+<div class="panel"><h2>What the statuses mean</h2><table class="legend">
+<thead><tr><th>Status</th><th>Count</th><th>Meaning</th></tr></thead><tbody>{legend}</tbody></table></div>
 <div class="panel"><h2>Documents</h2><div class="tools"><input id="q" placeholder="Search file, family, template..." aria-label="Search">
 <select id="status" aria-label="Filter by status"></select><span class="small" id="count"></span></div>
 <div class="tablewrap"><table><thead><tr><th>File</th><th>Status</th><th>Document family</th><th>Best template candidate</th>

@@ -51,7 +51,7 @@ def test_unauthorized_site_raises_access_denied_without_retry():
 
 def test_401_refreshes_token_once_then_succeeds():
     responses = [FakeResponse(401, {}), FakeResponse(200, {"Title": "Demo"})]
-    client, session, _ = make_client(lambda url, params: responses.pop(0))
+    client, _, _ = make_client(lambda url, params: responses.pop(0))
     assert client.web_info()["Title"] == "Demo"
     assert client.token_provider.invalidated == 1
 
@@ -117,7 +117,7 @@ def test_full_select_falls_back_to_minimal_fields_on_http_400():
 
 def test_empty_library_yields_nothing():
     client, _, _ = make_client(library_handler([]))
-    assert list(iter_sharepoint_documents(client, "Documents")) == []
+    assert not list(iter_sharepoint_documents(client, "Documents"))
 
 
 def test_reader_handles_nested_folders_system_files_duplicates_and_folder_scope():

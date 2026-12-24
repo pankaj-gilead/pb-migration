@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Extraction</title>
+<link rel="stylesheet" href="/static/extraction.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <button class="menu" id="menu-toggle" type="button" aria-label="Show or hide navigation" aria-expanded="true">☰</button>
+    <div class="logo">E</div>
+    <div>
+      <h1>Data Extraction</h1>
+      <p id="run-line">Loading…</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="run-pick">Run
+      <select id="run-select" aria-label="Pipeline run"></select>
+    </label>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="tabs side-nav" role="tablist" aria-label="Dashboard views">
+    <div class="nav-group">Results</div>
+    <button role="tab" data-tab="overview" class="on" data-desc="Coverage of the required fields across all agreements of the run"><span class="ico">◎</span>Overview</button>
+    <button role="tab" data-tab="matrix" data-desc="One row per agreement: documents, organization, type, version, effective date, products, countries"><span class="ico">▦</span>Extraction Matrix</button>
+    <button role="tab" data-tab="fields" data-desc="Every required field of every agreement, with its source and review status"><span class="ico">☰</span>All Fields</button>
+    <button role="tab" data-tab="detail" data-desc="One agreement: extracted values, evidence, system values and linked documents"><span class="ico">▤</span>Agreement Details</button>
+    <button role="tab" data-tab="review" data-desc="Values that need a reviewer before they are accepted"><span class="ico">✎</span>Review Queue <span class="count" id="count-review"></span></button>
+    <button role="tab" data-tab="missing" data-desc="Agreements with required fields that were not found"><span class="ico">○</span>Missing Data <span class="count" id="count-missing"></span></button>
+    <button role="tab" data-tab="documents" data-desc="Every registered document of the run with its status, type and template"><span class="ico">▭</span>All Documents</button>
+    <button role="tab" data-tab="accuracy" data-desc="Extraction compared with the system data: class, organization, protocol, version, products, countries"><span class="ico">✓</span>Accuracy vs System</button>
+
+    <div class="nav-group">Pipeline</div>
+    <button role="tab" data-tab="pipeline" data-frame="/pipeline-overview" data-desc="Processing status, document families and per-document metadata of the run"><span class="ico">⚙</span>Pipeline Overview</button>
+    <button role="tab" data-tab="journey" data-frame="/document" data-desc="One document step by step: parsing, OCR, classification, template matching, extraction"><span class="ico">⇢</span>Document Journey</button>
+    <button role="tab" data-tab="extraction" data-frame="/fields" data-desc="Per field and per document: value, method, confidence and template placeholder"><span class="ico">⌸</span>Field Extraction</button>
+    <button role="tab" data-tab="runs" data-frame="/runs" data-desc="All pipeline runs with their status counts, reports and CSV exports"><span class="ico">⟳</span>Pipeline Runs</button>
+
+    <div class="nav-group">System</div>
+    <button role="tab" data-tab="architecture" data-frame="/architecture" data-desc="Components, end-to-end workflow, data model, statuses, outputs and configuration"><span class="ico">⧉</span>Architecture</button>
+    <button role="tab" data-tab="datamodel" data-frame="/data-model" data-desc="Backend data structures of documents and templates, with live example values"><span class="ico">⌗</span>Data Model</button>
+    <div class="nav-foot">Local processing only · read-only SharePoint access</div>
+  </nav>
+
+  <main>
+    <div class="view-head">
+      <h2 id="view-title">Overview</h2>
+      <p id="view-desc"></p>
+    </div>
+    <section id="tab-overview" class="panel on"></section>
+    <section id="tab-matrix" class="panel"></section>
+    <section id="tab-fields" class="panel"></section>
+    <section id="tab-detail" class="panel"></section>
+    <section id="tab-review" class="panel"></section>
+    <section id="tab-missing" class="panel"></section>
+    <section id="tab-documents" class="panel"></section>
+    <section id="tab-accuracy" class="panel"></section>
+    <section id="tab-pipeline" class="panel frame"></section>
+    <section id="tab-journey" class="panel frame"></section>
+    <section id="tab-extraction" class="panel frame"></section>
+    <section id="tab-runs" class="panel frame"></section>
+    <section id="tab-architecture" class="panel frame"></section>
+    <section id="tab-datamodel" class="panel frame"></section>
+  </main>
+</div>
+
+<div id="popover" class="popover" hidden></div>
+<script src="/static/extraction.js"></script>
+</body>
+</html>

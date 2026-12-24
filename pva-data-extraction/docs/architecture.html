@@ -19,7 +19,7 @@ td{padding:9px 11px;border-top:1px solid #edf1f6;vertical-align:top}code{backgro
 </style></head><body>
 <header><h1>PVA document pipeline — architecture</h1>
 <p>How documents flow from SharePoint or a local folder through parsing, OCR, classification, template matching and metadata extraction to the reports and dashboard. · <a href="/">Dashboard</a> · <a href="/document">Document journey</a> · <a href="/fields">Field extraction</a> · <a href="/data-model">Data structures</a> · <a href="/runs">Pipeline runs</a></p></header>
-<nav class="toc" aria-label="Contents"><a href="#projects">1. Source projects</a><a href="#workflow">2. End-to-end workflow</a><a href="#components">3. Components</a><a href="#sequence">4. One document, step by step</a><a href="#data">5. Data model &amp; tables</a><a href="#statuses">6. Status lifecycle</a><a href="#outputs">7. Outputs</a><a href="#config">8. Configuration</a><a href="#limits">9. Limits</a></nav>
+<nav class="toc" aria-label="Contents"><a href="#projects">1. Source projects</a><a href="#workflow">2. End-to-end workflow</a><a href="#components">3. Components</a><a href="#reference">3b. SDEA reference data &amp; accuracy</a><a href="#sequence">4. One document, step by step</a><a href="#data">5. Data model &amp; tables</a><a href="#statuses">6. Status lifecycle</a><a href="#outputs">7. Outputs</a><a href="#config">8. Configuration</a><a href="#limits">9. Limits</a></nav>
 <p class="fallback" id="fallback" style="padding:0 40px">Diagrams could not be drawn (Mermaid library not loaded). The diagram source text is shown instead; the tables below still explain every part.</p>
 <main>
 
@@ -188,12 +188,54 @@ flowchart LR
 <tr><td><code>utils/windows_ocr.py</code> + <code>.ps1</code></td><td><span class="tag t-ocr">ocr repo</span></td><td>Render pages and read them with Windows OCR in batches</td><td>PDF bytes → page text</td></tr>
 <tr><td><code>rule_based_family_matcher.py</code></td><td><span class="tag t-repo">repo</span></td><td>Document family classification</td><td>text → family, method, matched terms</td></tr>
 <tr><td><code>metadata_extractor.py</code></td><td><span class="tag t-repo">repo</span></td><td>Regex rules: title, dates, version, parties, products, protocol, territory</td><td>text → legacy metadata</td></tr>
-<tr><td><code>business_metadata.py</code></td><td><span class="tag t-new">new</span></td><td>27 fields with evidence, type, confidence, review status; OCR corrections</td><td>text + legacy → field records</td></tr>
-<tr><td><code>template_match_service.py</code></td><td><span class="tag t-new">new</span></td><td>Rank family templates by evidence; candidates, confidence, ambiguity, no-template cases</td><td>text + family → template match</td></tr>
+<tr><td><code>business_metadata.py</code></td><td><span class="tag t-new">new</span></td><td>27 fields with evidence, type, confidence, review status; OCR corrections; contract search of registered countries, products, organization and protocol</td><td>text + legacy + ContractID → field records</td></tr>
+<tr><td><code>utils/text_normalize.py</code></td><td><span class="tag t-new">new</span></td><td>Plain text before matching: ®/™ and superscript markers removed; typographic dashes/quotes, ligatures, full-width and invisible characters normalized</td><td>parsed text → normalized text</td></tr>
+<tr><td><code>extraction/reference_data.py</code> + <code>config/reference_data/*.json</code></td><td><span class="tag t-new">new</span></td><td>SDEA system data: country master, product master (molecules), contract classes, contract locations, contract products, contract master; tolerant matching (case, accents, hyphens, leading zeros)</td><td>names / ContractID → canonical values</td></tr>
+<tr><td><code>template_match_service.py</code></td><td><span class="tag t-new">new</span></td><td>Rank family templates by evidence; candidates, confidence, ambiguity, no-template cases; contract class decides the agreement / contact-list family</td><td>text + family + class → template match</td></tr>
 <tr><td><code>template_field_map.py</code></td><td><span class="tag t-new">new</span></td><td>Link fields to template placeholders; per-document extraction counts</td><td>fields + template → links + summary</td></tr>
 <tr><td><code>document_pipeline.py</code></td><td><span class="tag t-new">new</span></td><td>Orchestrates everything; incremental state; partial results; reports</td><td>CLI options → run folder</td></tr>
-<tr><td><code>demo/server.py</code>, <code>index.html</code>, <code>fields.html</code></td><td><span class="tag t-repo">repo</span> + <span class="tag t-new">new</span></td><td>Local dashboard (127.0.0.1 only): overview, field extraction, runs, this page</td><td>run folders → web pages and JSON APIs</td></tr>
+<tr><td><code>extraction_matrix.py</code></td><td><span class="tag t-new">new</span></td><td>One row per agreement with linked documents, matrix fields and the contract's SDEA system values / checks</td><td>results.json → extraction_matrix.json / .csv</td></tr>
+<tr><td><code>register_accuracy.py</code></td><td><span class="tag t-new">new</span></td><td>Score a run against the SDEA system data per field; differences to review; compare runs</td><td>results.json → register_accuracy.json / differences CSV</td></tr>
+<tr><td><code>demo/server.py</code>, <code>extraction.html</code> + classic views</td><td><span class="tag t-repo">repo</span> + <span class="tag t-new">new</span></td><td>One local dashboard (127.0.0.1 only): Results (matrix, fields, details, review, missing, documents, accuracy), Pipeline (overview, document journey, field extraction, runs), System (this page, data model)</td><td>run folders → web pages and JSON APIs</td></tr>
 </tbody></table></section>
+
+<section id="reference"><h2>3b. SDEA system reference data, classification by contract class, accuracy</h2>
+<p class="lead">The SDEA system's own lists are used to search each document for the values registered for its contract,
+to keep classification and templates consistent with the contract's class, and to measure every run.</p>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph REF["config/reference_data (SDEA system)"]
+    C1["territories.json<br/>country master"]
+    C2["products.json<br/>product master + molecules"]
+    C3["contract_classes.json<br/>ContractID → PVA / CTSRP"]
+    C4["contract_locations.json<br/>ContractID → countries"]
+    C5["contract_products.json<br/>ContractID → products"]
+    C6["contract_master.json<br/>organization, type, version,<br/>protocol, study"]
+  end
+  T["Parsed text"] --> N["text_normalize<br/>®/™, superscripts, dashes,<br/>ligatures, invisible chars"]
+  N --> CL["classify<br/>family"]
+  C3 --> AL["align with contract class"]
+  CL --> AL --> TM["template matching<br/>within class family"]
+  AL --> BM["business_metadata<br/>field extraction"]
+  C1 & C2 --> BM
+  C4 & C5 & C6 --> CS["contract search<br/>registered values in the PDF<br/>(case, accents, hyphens, zeros)"]
+  BM --> CS --> R["results.json<br/>+ register_check per field"]
+  R --> MX["extraction matrix<br/>registered vs extracted"]
+  R --> AC["register_accuracy<br/>match % per field, differences"]
+  C3 & C4 & C5 & C6 --> AC
+  MX & AC --> D["Dashboard<br/>Matrix · Details · Accuracy"]
+</pre></div>
+<table><thead><tr><th>Reference file</th><th>From</th><th>Used for</th></tr></thead><tbody>
+<tr><td><code>territories.json</code></td><td>Country master (CountryID, name, flag, map code)</td><td>Every country search; aliases (Vietnam → Viet Nam); case-sensitive names (Chad, Jordan)</td></tr>
+<tr><td><code>products.json</code></td><td>Product master (ProductID, name) merged into the catalog</td><td>Product search by brand, INN, development or SDEA code; master names in reports; molecule comparison</td></tr>
+<tr><td><code>contract_classes.json</code></td><td>ContractID → ClassID</td><td>Class when the register has none; corrects a classifier family that contradicts the class</td></tr>
+<tr><td><code>contract_locations.json</code></td><td>ContractLocation</td><td>Registered countries searched in each document of the contract; match / partial / mismatch</td></tr>
+<tr><td><code>contract_products.json</code></td><td>ContractProduct</td><td>Registered products searched by molecule; match / partial / mismatch</td></tr>
+<tr><td><code>contract_master.json</code></td><td>Contract, Study, Organization tables</td><td>Registered organization and protocol searched in the agreement; current version and type shown next to extracted values</td></tr>
+</tbody></table>
+<p class="note">A registered value found in the document fills a missing or inferred value, or replaces an extracted value that
+is not registered for the contract (the old value is kept as an alternative and sent to review).</p>
+</section>
 
 <section id="sequence"><h2>4. One SharePoint document, step by step</h2>
 <div class="diagram"><pre class="mermaid">

@@ -165,7 +165,7 @@ def main():
                       f'{len(skipped)} skipped; missing reasons={bad_skips[:5]}'))
 
     # Provenance must not be inferred from a similarity rank.
-    unsafe = [r.get('file_name') for r in csv_rows
+    unsafe = [r.get('file_name') or '' for r in csv_rows
               if r.get('template') and r.get('template_status') != 'VERIFIED']
     tests.append(test('No unverified template asserted as exact',
                       'FAIL' if unsafe else 'PASS', ', '.join(unsafe[:5])))

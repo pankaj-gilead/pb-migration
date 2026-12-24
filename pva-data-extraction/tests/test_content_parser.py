@@ -51,7 +51,28 @@ def test_unsupported_corrupt_and_empty_documents():
     assert parse_content(b"data", ".doc").status == "unsupported_format"
     assert parse_content(b"not a pdf", ".pdf").status in ("parse_error", "ocr_required")
     assert parse_content(b"not a zip", ".docx").status == "parse_error"
+    assert parse_content(b"not an ole file", ".msg").status == "parse_error"
     assert parse_content(b"   ", ".txt").status == "no_extractable_text"
+
+
+def test_eml_headers_body_and_attachments():
+    from email.message import EmailMessage
+
+    message = EmailMessage()
+    message["Subject"] = "Neopharm PVA v1.0 implementation notification"
+    message["From"] = "Drug Safety <safety@example.com>"
+    message["To"] = "pv-team@example.com"
+    message["Date"] = "Wed, 29 May 2013 10:00:00 +0000"
+    message.set_content("The PVA with Neopharm Ltd is effective 29 May 2013.")
+    message.add_alternative("<p>The PVA with <b>Neopharm Ltd</b> is effective 29 May 2013.</p>", subtype="html")
+    message.add_attachment(b"%PDF-1.4", maintype="application", subtype="pdf", filename="Neopharm PVA.pdf")
+
+    parsed = parse_content(message.as_bytes(), ".eml")
+    assert parsed.status == "parsed"
+    assert parsed.title_hint == "Neopharm PVA v1.0 implementation notification"
+    assert parsed.extraction_text.startswith("Subject: Neopharm PVA v1.0 implementation notification\nFrom: ")
+    assert "effective 29 May 2013" in parsed.extraction_text
+    assert parsed.details["attachment_names"] == ["Neopharm PVA.pdf"]
 
 
 def test_large_text_is_truncated_to_configured_limit():

@@ -21,7 +21,7 @@ def extract_placeholders(paragraphs):
 
     return sorted(list(placeholders))
 
-def determine_template_type(file_name, paragraphs):
+def determine_template_type(file_name, _paragraphs):
 
     name = file_name.upper()
 
@@ -82,7 +82,7 @@ def determine_template_type(file_name, paragraphs):
         return "WORK_ORDER"
 
     return "UNKNOWN"
-    
+
 def extract_keywords(paragraphs):
 
     keywords = []
@@ -120,7 +120,7 @@ for file in os.listdir(TEMPLATE_FOLDER):
     print(
         f"{file} -> {template_type}"
     )
-    
+
 
     placeholders = extract_placeholders(
         data["paragraphs"]
@@ -147,11 +147,6 @@ for file in os.listdir(TEMPLATE_FOLDER):
         "file_name":
             file,
 
-        "template_type":
-            determine_template_type(
-                file,
-                data["paragraphs"]
-            ),
 
         "paragraph_count":
             len(data["paragraphs"]),

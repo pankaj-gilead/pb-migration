@@ -59,3 +59,22 @@ def test_register_document_type_comparison():
     assert compare_document_type("Contact List", "SDEA_CONTACT_LIST", "Contact List") == "consistent"
     assert compare_document_type("Agreement", "SDEA_CONTACT_LIST", "Contact List") == "mismatch"
     assert compare_document_type("Agreement", None, None) == "not_comparable"
+    assert compare_document_type("Summary", "INTERNAL_MEMO", "Internal Memo") == "consistent"
+    assert compare_document_type("Summary", "ACRD", "Allocated Country Responsibility Document") == "consistent"
+    assert compare_document_type("Summary", "LETTER_OF_INTENT", "Letter of Intent") == "consistent"
+    assert compare_document_type("Agreement", "SDEA_AGREEMENT", "Safety Data Exchange Agreement") == "consistent"
+
+
+def test_metadata_column_is_the_primary_register_key():
+    index = RegisterIndex(REGISTER)
+    columns = {"custom_columns": {"DocID": "101"}}
+    # A renamed file without the ID prefix is still matched through the SharePoint column.
+    found = index.lookup("Acme SDEA.pdf", columns, id_field="DocID")
+    assert (found["status"], found["document_id"], found["match_basis"]) == ("MATCHED", "101", "metadata_field")
+    # Column and file-name prefix disagree: never silently attach either register row.
+    conflict = index.lookup("102_Acme Summary.pdf", columns, id_field="DocID")
+    assert conflict["status"] == "ID_CONFLICT" and conflict["file_name_document_id"] == "102"
+    # Without the column configured, the file-name prefix is used.
+    assert index.lookup("102_Acme Summary.pdf", columns)["match_basis"] == "file_name_prefix"
+    lookup_value = {"custom_columns": {"DocID": {"LookupValue": "103"}}}
+    assert index.lookup("x.pdf", lookup_value, id_field="DocID")["document_id"] == "103"

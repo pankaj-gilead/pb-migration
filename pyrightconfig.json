@@ -1,0 +1,1 @@
+{"typeCheckingMode": "standard", "include": ["pva-data-extraction/src", "pva-data-extraction/demo", "pva-data-extraction/tests", "pva-data-extraction/config"], "exclude": ["**/.venv", "**/output", "**/__pycache__"], "extraPaths": ["pva-data-extraction"], "pythonVersion": "3.13"}

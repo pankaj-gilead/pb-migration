@@ -14,6 +14,7 @@ import ast
 import csv
 import json
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -34,8 +35,6 @@ def read_csv(path):
 
 
 def normalize_organization_name(name):
-    import re
-    import unicodedata
 
     if not name:
         return ""
@@ -47,34 +46,9 @@ def normalize_organization_name(name):
     name = re.sub(r"[^a-zA-Z0-9]", "", name)
 
     return name.casefold()
-def normalize(value, field):
 
-    if field == "organization":
-
-        organizations = parse_list(value)
-
-        normalized = []
-
-        for name in organizations:
-
-            # Remove spaces and punctuation
-            name = re.sub(
-                r"[^a-zA-Z0-9]",
-                "",
-                name
-            ).casefold()
-
-            normalized.append(name)
-
-        return sorted(set(normalized))
-
-    if field in LIST_FIELDS:
-        return parse_list(value)
-
-    return normalize_scalar(value)
 
 def normalize_scalar(value):
-    import re
 
     if value is None:
         return ""
@@ -88,7 +62,7 @@ def normalize_scalar(value):
     )
 
     return value.casefold()
-    
+
 
 def parse_list(value):
     """Accept semicolon-delimited values and legacy Python-list strings."""
@@ -136,8 +110,6 @@ def normalize(value, field):
 
     return normalize_scalar(value)
 
-if __name__ == "__main__" and False:
-    pass
 
 def is_empty(value, field):
     return not normalize(value, field)
@@ -236,7 +208,8 @@ def validate(review_path, truth_path, report_path):
     report = {
         "documents_in_review": len(actual_rows),
         "documents_with_ground_truth_rows": len(truth_rows),
-        "note": "Accuracy is exact-match among reviewed fields only; unreviewed fields are excluded. Not-applicable fields are correct only when blank.",
+        "note": ("Accuracy is exact-match among reviewed fields only; unreviewed fields are excluded. "
+                 "Not-applicable fields are correct only when blank."),
         "by_field": {field: summary(counts[field]) for field in FIELDS},
         "by_current_document_type": {
             family: {field: summary(field_counts[field]) for field in FIELDS}

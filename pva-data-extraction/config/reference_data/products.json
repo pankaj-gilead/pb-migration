@@ -1,0 +1,5651 @@
+{
+  "_note": "Product catalog for product and therapeutic-area extraction, aligned with the SDEA product master (ProductID/Name). Brand names, active ingredients (INN) and development codes are matched as whole words; abbreviations only in upper case. 'master_name' is the SDEA system / register 'Product Name' spelling reported for the product, 'product_id' its ProductID. 'product_master' is the master list as delivered, each row linked to the catalog products it names (study combinations name several). Entries with source 'product_master' were generated from master rows not otherwise in the catalog.",
+  "products": [
+    {
+      "brand": "AmBisome",
+      "ingredient": "liposomal amphotericin B",
+      "aliases": [
+        "amphotericin B liposome",
+        "amphotericin B liposomal",
+        "liposomal amphotericin"
+      ],
+      "abbreviations": [
+        "AMB",
+        "L-AMB"
+      ],
+      "therapeutic_area": "Infectious Disease (Antifungal)",
+      "code": "AMB",
+      "product_id": 1,
+      "master_name": "Ambisome (AMB)"
+    },
+    {
+      "brand": "Atripla",
+      "ingredient": "efavirenz/emtricitabine/tenofovir disoproxil fumarate",
+      "aliases": [
+        "efavirenz/emtricitabine/tenofovir"
+      ],
+      "abbreviations": [
+        "EFV/FTC/TDF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "EFV/FTC/TDF",
+      "product_id": 2,
+      "master_name": "Atripla (EFV/FTC/TDF)"
+    },
+    {
+      "brand": "Truvada",
+      "ingredient": "emtricitabine/tenofovir disoproxil fumarate",
+      "aliases": [
+        "emtricitabine and tenofovir disoproxil fumarate",
+        "emtricitabine/tenofovir disoproxil"
+      ],
+      "abbreviations": [
+        "TVD",
+        "FTC/TDF",
+        "FTC-TDF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "FTC/TDF",
+      "product_id": 6,
+      "master_name": "Truvada (FTC/TDF)"
+    },
+    {
+      "brand": "Viread",
+      "ingredient": "tenofovir disoproxil fumarate",
+      "aliases": [
+        "tenofovir disoproxil"
+      ],
+      "abbreviations": [
+        "TDF"
+      ],
+      "therapeutic_area": "HIV / Hepatitis B",
+      "code": "TDF",
+      "product_id": 5,
+      "master_name": "Viread"
+    },
+    {
+      "brand": "Emtriva",
+      "ingredient": "emtricitabine",
+      "aliases": [],
+      "abbreviations": [
+        "FTC"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "FTC",
+      "product_id": 4,
+      "master_name": "Emtriva (FTC)"
+    },
+    {
+      "brand": "Hepsera",
+      "ingredient": "adefovir dipivoxil",
+      "aliases": [
+        "adefovir"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis B",
+      "code": "ADV",
+      "product_id": 7,
+      "master_name": "Hepsera (ADV)"
+    },
+    {
+      "brand": "Vistide",
+      "ingredient": "cidofovir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Infectious Disease (Cytomegalovirus)",
+      "code": "CDV",
+      "product_id": 8,
+      "master_name": "Cidofovir"
+    },
+    {
+      "brand": "Macugen",
+      "ingredient": "pegaptanib sodium",
+      "aliases": [
+        "pegaptanib"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Ophthalmology",
+      "code": "PEG",
+      "product_id": 61,
+      "master_name": "Macugen"
+    },
+    {
+      "brand": "Tamiflu",
+      "ingredient": "oseltamivir phosphate",
+      "aliases": [
+        "oseltamivir"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Influenza",
+      "code": "OSE",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Letairis",
+      "ingredient": "ambrisentan",
+      "aliases": [
+        "Volibris"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Pulmonary Arterial Hypertension",
+      "code": "ABS",
+      "product_id": 231,
+      "master_name": "Letairis (ABS)"
+    },
+    {
+      "brand": "Ranexa",
+      "ingredient": "ranolazine",
+      "aliases": [
+        "Latixa"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Cardiovascular",
+      "code": "RAN",
+      "product_id": 26,
+      "master_name": "Ranexa"
+    },
+    {
+      "brand": "Lexiscan",
+      "ingredient": "regadenoson",
+      "aliases": [
+        "Rapiscan"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Cardiovascular (Imaging)",
+      "code": "REG",
+      "product_id": 28,
+      "master_name": "Lexiscan"
+    },
+    {
+      "brand": "Cayston",
+      "ingredient": "aztreonam lysine",
+      "aliases": [
+        "aztreonam for inhalation",
+        "aztreonam lysine for inhalation"
+      ],
+      "abbreviations": [
+        "AZLI"
+      ],
+      "therapeutic_area": "Respiratory (Cystic Fibrosis)",
+      "code": "AZLI",
+      "product_id": 55,
+      "master_name": "Cayston (AZLI)"
+    },
+    {
+      "brand": "Complera",
+      "ingredient": "emtricitabine/rilpivirine/tenofovir disoproxil fumarate",
+      "aliases": [
+        "Eviplera"
+      ],
+      "abbreviations": [
+        "FTC/RPV/TDF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "FTC/RPV/TDF",
+      "product_id": 53,
+      "master_name": "Complera/Eviplera (FTC/RPV/TDF)"
+    },
+    {
+      "brand": "Stribild",
+      "ingredient": "elvitegravir/cobicistat/emtricitabine/tenofovir disoproxil fumarate",
+      "aliases": [],
+      "abbreviations": [
+        "EVG/COBI/FTC/TDF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "EVG/COBI/FTC/TDF",
+      "product_id": 46,
+      "master_name": "Stribild"
+    },
+    {
+      "brand": "Tybost",
+      "ingredient": "cobicistat",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": "COBI",
+      "product_id": 106,
+      "master_name": "Tybost (COBI)"
+    },
+    {
+      "brand": "Vitekta",
+      "ingredient": "elvitegravir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": "EVG",
+      "product_id": 45,
+      "master_name": "Elvitegravir"
+    },
+    {
+      "brand": "Sovaldi",
+      "ingredient": "sofosbuvir",
+      "aliases": [
+        "GS-7977",
+        "PSI-7977"
+      ],
+      "abbreviations": [
+        "SOF"
+      ],
+      "therapeutic_area": "Hepatitis C",
+      "code": "SOF",
+      "product_id": 62,
+      "master_name": "Sovaldi"
+    },
+    {
+      "brand": "Harvoni",
+      "ingredient": "ledipasvir/sofosbuvir",
+      "aliases": [],
+      "abbreviations": [
+        "LDV/SOF"
+      ],
+      "therapeutic_area": "Hepatitis C",
+      "code": "LDV/SOF",
+      "product_id": 69,
+      "master_name": "Harvoni (LDV/SOF)"
+    },
+    {
+      "brand": "Epclusa",
+      "ingredient": "sofosbuvir/velpatasvir",
+      "aliases": [],
+      "abbreviations": [
+        "SOF/VEL"
+      ],
+      "therapeutic_area": "Hepatitis C",
+      "code": "SOF/VEL",
+      "product_id": 93,
+      "master_name": "Epclusa (SOF/VEL)"
+    },
+    {
+      "brand": "Vosevi",
+      "ingredient": "sofosbuvir/velpatasvir/voxilaprevir",
+      "aliases": [],
+      "abbreviations": [
+        "SOF/VEL/VOX"
+      ],
+      "therapeutic_area": "Hepatitis C",
+      "code": "SOF/VEL/VOX",
+      "product_id": 115,
+      "master_name": "Vosevi"
+    },
+    {
+      "brand": "Genvoya",
+      "ingredient": "elvitegravir/cobicistat/emtricitabine/tenofovir alafenamide",
+      "aliases": [],
+      "abbreviations": [
+        "E/C/F/TAF",
+        "EVG/COBI/FTC/TAF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "EVG/COBI/FTC/TAF",
+      "product_id": 85,
+      "master_name": "Genvoya (EVG/COBI/FTC/TAF)"
+    },
+    {
+      "brand": "Odefsey",
+      "ingredient": "emtricitabine/rilpivirine/tenofovir alafenamide",
+      "aliases": [],
+      "abbreviations": [
+        "FTC/RPV/TAF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "FTC/RPV/TAF",
+      "product_id": 91,
+      "master_name": "Odefsey (FTC/RPV/TAF)"
+    },
+    {
+      "brand": "Descovy",
+      "ingredient": "emtricitabine/tenofovir alafenamide",
+      "aliases": [],
+      "abbreviations": [
+        "FTC/TAF",
+        "F/TAF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "FTC/TAF",
+      "product_id": 89,
+      "master_name": "Descovy"
+    },
+    {
+      "brand": "Vemlidy",
+      "ingredient": "tenofovir alafenamide",
+      "aliases": [],
+      "abbreviations": [
+        "TAF"
+      ],
+      "therapeutic_area": "Hepatitis B",
+      "code": "TAF",
+      "product_id": 98,
+      "master_name": "Vemlidy"
+    },
+    {
+      "brand": "Biktarvy",
+      "ingredient": "bictegravir/emtricitabine/tenofovir alafenamide",
+      "aliases": [],
+      "abbreviations": [
+        "B/F/TAF",
+        "BIC/FTC/TAF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "BIC/FTC/TAF",
+      "product_id": 116,
+      "master_name": "Biktarvy (BIC/FTC/TAF)"
+    },
+    {
+      "brand": "Symtuza",
+      "ingredient": "darunavir/cobicistat/emtricitabine/tenofovir alafenamide",
+      "aliases": [],
+      "abbreviations": [
+        "DRV/COBI/FTC/TAF"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "DRV/COBI/FTC/TAF",
+      "product_id": 87,
+      "master_name": "D/C/F/TAF"
+    },
+    {
+      "brand": "Sunlenca",
+      "ingredient": "lenacapavir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": "LEN",
+      "product_id": 193,
+      "master_name": "Sunlenca"
+    },
+    {
+      "brand": "Yeztugo",
+      "ingredient": "lenacapavir (pre-exposure prophylaxis)",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV (PrEP)",
+      "code": "Lenacapavir",
+      "product_id": 265,
+      "master_name": "Sunlenca/Yeztugo (Lenacapavir)"
+    },
+    {
+      "brand": "Zydelig",
+      "ingredient": "idelalisib",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": "IDELA",
+      "product_id": 68,
+      "master_name": "Zydelig"
+    },
+    {
+      "brand": "Yescarta",
+      "ingredient": "axicabtagene ciloleucel",
+      "aliases": [
+        "KTE-C19",
+        "KTE-C 19"
+      ],
+      "abbreviations": [
+        "axi-cel"
+      ],
+      "therapeutic_area": "Oncology (Cell Therapy)",
+      "code": "AXI-CEL",
+      "product_id": 277,
+      "master_name": "Yescarta (AXI-CEL)"
+    },
+    {
+      "brand": "Tecartus",
+      "ingredient": "brexucabtagene autoleucel",
+      "aliases": [
+        "KTE-X19",
+        "KTE-X 19"
+      ],
+      "abbreviations": [
+        "brexu-cel"
+      ],
+      "therapeutic_area": "Oncology (Cell Therapy)",
+      "code": "BREXU-CEL",
+      "product_id": 278,
+      "master_name": "Tecartus (BREXU-CEL)"
+    },
+    {
+      "brand": "Trodelvy",
+      "ingredient": "sacituzumab govitecan",
+      "aliases": [
+        "sacituzumab govitecan-hziy"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": "SG",
+      "product_id": 272,
+      "master_name": "Trodelvy (SG)"
+    },
+    {
+      "brand": "Veklury",
+      "ingredient": "remdesivir",
+      "aliases": [],
+      "abbreviations": [
+        "RDV"
+      ],
+      "therapeutic_area": "COVID-19",
+      "code": "RDV",
+      "product_id": 132,
+      "master_name": "Veklury"
+    },
+    {
+      "brand": "Hepcludex",
+      "ingredient": "bulevirtide",
+      "aliases": [
+        "Myrcludex"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis Delta",
+      "code": "BLV",
+      "product_id": 146,
+      "master_name": "Hepcludex (BLV)/Myrcludex"
+    },
+    {
+      "brand": "Livdelzi",
+      "ingredient": "seladelpar",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Liver Disease (Primary Biliary Cholangitis)",
+      "code": "SEL",
+      "product_id": 252,
+      "master_name": "Livdelzi (SEL)"
+    },
+    {
+      "brand": "Jyseleca",
+      "ingredient": "filgotinib",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Inflammation",
+      "code": "FIL",
+      "product_id": 142,
+      "master_name": "Jyseleca (FIL)"
+    },
+    {
+      "brand": "Daklinza",
+      "ingredient": "daclatasvir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis C",
+      "code": "DCV",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Olysio",
+      "ingredient": "simeprevir",
+      "aliases": [
+        "TMC435"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis C",
+      "code": "SMV",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Edurant",
+      "ingredient": "rilpivirine",
+      "aliases": [
+        "TMC278"
+      ],
+      "abbreviations": [
+        "RPV"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "RPV",
+      "product_id": 88,
+      "master_name": "Rilpivirine"
+    },
+    {
+      "brand": "Prezista",
+      "ingredient": "darunavir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": "DRV",
+      "product_id": 113,
+      "master_name": "Darunavir"
+    },
+    {
+      "brand": "Sustiva",
+      "ingredient": "efavirenz",
+      "aliases": [
+        "Stocrin"
+      ],
+      "abbreviations": [
+        "EFV"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "EFV",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Anito-cel",
+      "ingredient": "anitocabtagene autoleucel",
+      "aliases": [
+        "anito-cel",
+        "anitocabtagene"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology (Cell Therapy)",
+      "code": "ANITO-CEL",
+      "product_id": 337,
+      "master_name": "KITE-772 Anitocabtagene Autoleucel"
+    },
+    {
+      "brand": "Zimberelimab",
+      "ingredient": "zimberelimab",
+      "aliases": [
+        "zim"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": "ZIM",
+      "product_id": 183,
+      "master_name": "GS-0122 Zimberelimab"
+    },
+    {
+      "brand": "Domvanalimab",
+      "ingredient": "domvanalimab",
+      "aliases": [
+        "dom"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": "DOM",
+      "product_id": 184,
+      "master_name": "GS-0154 Domvanalimab"
+    },
+    {
+      "brand": "Magrolimab",
+      "ingredient": "magrolimab",
+      "aliases": [
+        "Hu5F9-G4",
+        "5F9"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": "MAGRO",
+      "product_id": 147,
+      "master_name": "GS-4721 Magrolimab"
+    },
+    {
+      "brand": "Ojjaara",
+      "ingredient": "momelotinib",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": "MMB",
+      "product_id": 58,
+      "master_name": "Momelotinib"
+    },
+    {
+      "brand": "Evotaz",
+      "ingredient": "atazanavir/cobicistat",
+      "aliases": [
+        "ATV-Cobi",
+        "ATV/COBI",
+        "ATV/c"
+      ],
+      "abbreviations": [
+        "ATV/COBI"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "ATV/COBI",
+      "product_id": 63,
+      "master_name": "Atazanavir/Cobi FDC (Evotaz)"
+    },
+    {
+      "brand": "Reyataz",
+      "ingredient": "atazanavir",
+      "aliases": [],
+      "abbreviations": [
+        "ATV"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "ATV",
+      "product_id": 245,
+      "master_name": "Atazanavir"
+    },
+    {
+      "brand": "Prezcobix",
+      "ingredient": "darunavir/cobicistat",
+      "aliases": [
+        "Rezolsta"
+      ],
+      "abbreviations": [
+        "DRV/COBI"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "DRV/COBI",
+      "product_id": 384,
+      "master_name": "DARUNAVIR-COBICISTAT"
+    },
+    {
+      "brand": "Islatravir",
+      "ingredient": "islatravir",
+      "aliases": [
+        "MK-8591"
+      ],
+      "abbreviations": [
+        "ISL"
+      ],
+      "therapeutic_area": "HIV",
+      "code": "ISL",
+      "product_id": 218,
+      "master_name": "Islatravir"
+    },
+    {
+      "brand": "Obeldesivir",
+      "ingredient": "obeldesivir",
+      "aliases": [
+        "GS-5245"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "COVID-19",
+      "code": "ODV",
+      "product_id": 281,
+      "master_name": "GS-5245 Obeldesivir"
+    },
+    {
+      "brand": "Selonsertib",
+      "ingredient": "selonsertib",
+      "aliases": [
+        "GS-4997"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Liver Disease",
+      "code": "SEL",
+      "product_id": 100,
+      "master_name": "GS-4997"
+    },
+    {
+      "brand": "Cilofexor",
+      "ingredient": "cilofexor",
+      "aliases": [
+        "GS-9674"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Liver Disease",
+      "code": "CILO",
+      "product_id": 298,
+      "master_name": "GS-9674 Cilofexor"
+    },
+    {
+      "brand": "Firsocostat",
+      "ingredient": "firsocostat",
+      "aliases": [
+        "GS-0976"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Liver Disease",
+      "code": "FIR",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Andecaliximab",
+      "ingredient": "andecaliximab",
+      "aliases": [
+        "GS-5745"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology / Inflammation",
+      "code": "ADX",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Simtuzumab",
+      "ingredient": "simtuzumab",
+      "aliases": [
+        "GS-6624"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Fibrosis",
+      "code": "SIM",
+      "product_id": 36,
+      "master_name": "GS-6624"
+    },
+    {
+      "brand": "Elvucitabine",
+      "ingredient": "elvucitabine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": "ELV",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "Ledipasvir",
+      "ingredient": "ledipasvir",
+      "aliases": [
+        "GS-5885"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis C",
+      "code": "LDV",
+      "product_id": 30,
+      "master_name": "GS-5885 Ledipasvir"
+    },
+    {
+      "brand": "Velpatasvir",
+      "ingredient": "velpatasvir",
+      "aliases": [
+        "GS-5816"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis C",
+      "code": "VEL",
+      "product_id": 54,
+      "master_name": "GS-5816 Velpatasvir"
+    },
+    {
+      "brand": "Bictegravir",
+      "ingredient": "bictegravir",
+      "aliases": [
+        "GS-9883"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": "BIC",
+      "product_id": 294,
+      "master_name": "GS-9883 Bictegravir"
+    },
+    {
+      "brand": "Presatovir",
+      "ingredient": "presatovir",
+      "aliases": [
+        "GS-5806"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Respiratory Syncytial Virus",
+      "code": "PRE",
+      "product_id": 52,
+      "master_name": "GS-5806"
+    },
+    {
+      "brand": "Etrasimod",
+      "ingredient": "etrasimod",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Inflammation",
+      "code": "ETR",
+      "product_id": null,
+      "master_name": null
+    },
+    {
+      "brand": "DaunoXome",
+      "ingredient": "liposomal daunorubicin",
+      "aliases": [
+        "daunorubicin liposomal",
+        "daunorubicin citrate liposome"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 3,
+      "master_name": "Daunoxome"
+    },
+    {
+      "brand": "Flolan",
+      "ingredient": "epoprostenol sodium",
+      "aliases": [
+        "epoprostenol"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Pulmonary Arterial Hypertension",
+      "code": null,
+      "product_id": 14,
+      "master_name": "Flolan"
+    },
+    {
+      "brand": "Lyvdelzi",
+      "ingredient": "seladelpar",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Liver Disease (Primary Biliary Cholangitis)",
+      "code": null,
+      "product_id": 376,
+      "master_name": "Lyvdelzi"
+    },
+    {
+      "brand": "Yeytuo",
+      "ingredient": "lenacapavir (pre-exposure prophylaxis, EU)",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "HIV (PrEP)",
+      "code": "Lenacapavir",
+      "product_id": 381,
+      "master_name": "Yeytuo (Lenacapavir)"
+    },
+    {
+      "brand": "Copegus",
+      "ingredient": "ribavirin",
+      "aliases": [
+        "Ribasphere"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis C",
+      "code": null,
+      "product_id": 102,
+      "master_name": "Copegus"
+    },
+    {
+      "brand": "Elvitegravir (GS-9137)",
+      "ingredient": "elvitegravir (investigational)",
+      "aliases": [
+        "GS-9137"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": null,
+      "product_id": 11,
+      "master_name": "GS-9137"
+    },
+    {
+      "brand": "Idelalisib (GS-1101)",
+      "ingredient": "idelalisib (investigational)",
+      "aliases": [
+        "GS-1101",
+        "CAL-101"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 34,
+      "master_name": "GS-1101"
+    },
+    {
+      "brand": "Tenofovir alafenamide (GS-7340)",
+      "ingredient": "tenofovir alafenamide (investigational)",
+      "aliases": [
+        "GS-7340"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": null,
+      "product_id": 33,
+      "master_name": "GS-7340"
+    },
+    {
+      "brand": "Lenacapavir (GS-6207)",
+      "ingredient": "lenacapavir (investigational)",
+      "aliases": [
+        "GS-6207"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": null,
+      "product_id": 125,
+      "master_name": "GS-6207 Lenacapavir"
+    },
+    {
+      "brand": "Remdesivir (GS-5734)",
+      "ingredient": "remdesivir (investigational)",
+      "aliases": [
+        "GS-5734"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "COVID-19",
+      "code": null,
+      "product_id": 126,
+      "master_name": "Remdesivir (GS-5734)"
+    },
+    {
+      "brand": "Axicabtagene ciloleucel (KTE-C19)",
+      "ingredient": "axicabtagene ciloleucel (investigational)",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology (Cell Therapy)",
+      "code": null,
+      "product_id": 118,
+      "master_name": "KTE-C19"
+    },
+    {
+      "brand": "Brexucabtagene autoleucel (KTE-X19)",
+      "ingredient": "brexucabtagene autoleucel (investigational)",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology (Cell Therapy)",
+      "code": null,
+      "product_id": 136,
+      "master_name": "KTE-X19"
+    },
+    {
+      "brand": "Entospletinib",
+      "ingredient": "entospletinib",
+      "aliases": [
+        "GS-9973"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 105,
+      "master_name": "Entospletinib"
+    },
+    {
+      "brand": "Tirabrutinib",
+      "ingredient": "tirabrutinib",
+      "aliases": [
+        "GS-4059",
+        "ONO-4059"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 78,
+      "master_name": "GS-4059 Tirabrutinib"
+    },
+    {
+      "brand": "Eleclazine",
+      "ingredient": "eleclazine",
+      "aliases": [
+        "GS-6615"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Cardiovascular",
+      "code": null,
+      "product_id": 206,
+      "master_name": "Eleclazine"
+    },
+    {
+      "brand": "Vesatolimod",
+      "ingredient": "vesatolimod",
+      "aliases": [
+        "GS-9620"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV / Hepatitis B",
+      "code": null,
+      "product_id": 121,
+      "master_name": "GS-9620 Vesatolimod"
+    },
+    {
+      "brand": "Selgantolimod",
+      "ingredient": "selgantolimod",
+      "aliases": [
+        "GS-9688"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Hepatitis B",
+      "code": null,
+      "product_id": 301,
+      "master_name": "GS-9688 Selgantolimod"
+    },
+    {
+      "brand": "Teropavimab",
+      "ingredient": "teropavimab",
+      "aliases": [
+        "GS-5423"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": null,
+      "product_id": 292,
+      "master_name": "GS-5423 Teropavimab"
+    },
+    {
+      "brand": "Zinlirvimab",
+      "ingredient": "zinlirvimab",
+      "aliases": [
+        "GS-2872"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "HIV",
+      "code": null,
+      "product_id": 293,
+      "master_name": "GS-2872 Zinlirvimab"
+    },
+    {
+      "brand": "Etrumadenant",
+      "ingredient": "etrumadenant",
+      "aliases": [
+        "GS-0928",
+        "AB928"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 189,
+      "master_name": "GS-0928 Etrumadenant"
+    },
+    {
+      "brand": "Quemliclustat",
+      "ingredient": "quemliclustat",
+      "aliases": [
+        "GS-0680",
+        "AB680"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 287,
+      "master_name": "GS-0680 Quemliclustat"
+    },
+    {
+      "brand": "Ralzapastotug",
+      "ingredient": "ralzapastotug",
+      "aliases": [
+        "GS-0308"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Oncology",
+      "code": null,
+      "product_id": 185,
+      "master_name": "GS-0308 Ralzapastotug"
+    },
+    {
+      "brand": "Tilpisertib fosmecarbil",
+      "ingredient": "tilpisertib fosmecarbil",
+      "aliases": [
+        "GS-5290"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Inflammation",
+      "code": null,
+      "product_id": 270,
+      "master_name": "GS-5290 Tilpisertib Fosmecarbil"
+    },
+    {
+      "brand": "Lanraplenib",
+      "ingredient": "lanraplenib",
+      "aliases": [
+        "GS-9876"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": "Inflammation",
+      "code": null,
+      "product_id": 143,
+      "master_name": "Lanraplenib"
+    },
+    {
+      "brand": "GS-9450",
+      "ingredient": "GS-9450",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 12,
+      "master_name": "GS-9450",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9190",
+      "ingredient": "GS-9190",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 13,
+      "master_name": "GS-9190",
+      "source": "product_master"
+    },
+    {
+      "brand": "Cicletanine",
+      "ingredient": "Cicletanine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 16,
+      "master_name": "Cicletanine",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9219",
+      "ingredient": "GS-9219",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 19,
+      "master_name": "GS-9219",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9350",
+      "ingredient": "GS-9350",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 23,
+      "master_name": "GS-9350",
+      "source": "product_master"
+    },
+    {
+      "brand": "Darusentan",
+      "ingredient": "Darusentan",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 24,
+      "master_name": "Darusentan",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9256",
+      "ingredient": "GS-9256",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 29,
+      "master_name": "GS-9256",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9451",
+      "ingredient": "GS-9451",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 31,
+      "master_name": "GS-9451",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9820",
+      "ingredient": "GS-9820",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 44,
+      "master_name": "GS-9820",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9669",
+      "ingredient": "GS-9669",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 51,
+      "master_name": "GS-9669",
+      "source": "product_master"
+    },
+    {
+      "brand": "GlobeImmune",
+      "ingredient": "GlobeImmune",
+      "aliases": [
+        "GS-4774"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 56,
+      "master_name": "GS-4774 GlobeImmune",
+      "source": "product_master"
+    },
+    {
+      "brand": "Bendamustine",
+      "ingredient": "Bendamustine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 76,
+      "master_name": "Bendamustine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Rituximab",
+      "ingredient": "Rituximab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 77,
+      "master_name": "Rituximab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Adalimumab",
+      "ingredient": "Adalimumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 96,
+      "master_name": "Adalimumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Methotrexate",
+      "ingredient": "Methotrexate",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 97,
+      "master_name": "Methotrexate",
+      "source": "product_master"
+    },
+    {
+      "brand": "Prednisolone",
+      "ingredient": "Prednisolone",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 101,
+      "master_name": "Prednisolone",
+      "source": "product_master"
+    },
+    {
+      "brand": "Cytarabine",
+      "ingredient": "Cytarabine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 103,
+      "master_name": "Cytarabine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Tadalafil",
+      "ingredient": "Tadalafil",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 104,
+      "master_name": "Tadalafil",
+      "source": "product_master"
+    },
+    {
+      "brand": "Dolutegravir",
+      "ingredient": "Dolutegravir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 109,
+      "master_name": "Dolutegravir",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-9131",
+      "ingredient": "GS-9131",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 111,
+      "master_name": "GS-9131",
+      "source": "product_master"
+    },
+    {
+      "brand": "Ritonavir",
+      "ingredient": "Ritonavir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 114,
+      "master_name": "Ritonavir",
+      "source": "product_master"
+    },
+    {
+      "brand": "Utomilumab",
+      "ingredient": "Utomilumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 119,
+      "master_name": "Utomilumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-4875",
+      "ingredient": "GS-4875",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 124,
+      "master_name": "GS-4875",
+      "source": "product_master"
+    },
+    {
+      "brand": "Avelumab",
+      "ingredient": "Avelumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 133,
+      "master_name": "Avelumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Tenafovir Alafenamide",
+      "ingredient": "Tenafovir Alafenamide",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 153,
+      "master_name": "Tenafovir Alafenamide",
+      "source": "product_master"
+    },
+    {
+      "brand": "Paclitaxel",
+      "ingredient": "Paclitaxel",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 161,
+      "master_name": "Paclitaxel",
+      "source": "product_master"
+    },
+    {
+      "brand": "Docetaxel",
+      "ingredient": "Docetaxel",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 162,
+      "master_name": "Docetaxel",
+      "source": "product_master"
+    },
+    {
+      "brand": "vinflunine",
+      "ingredient": "vinflunine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 163,
+      "master_name": "vinflunine",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1966",
+      "ingredient": "GS-1966",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 167,
+      "master_name": "GS-1966",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1144",
+      "ingredient": "GS-1144",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 168,
+      "master_name": "GS-1144",
+      "source": "product_master"
+    },
+    {
+      "brand": "Pembrolizumab",
+      "ingredient": "Pembrolizumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 173,
+      "master_name": "Pembrolizumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Carboplatin",
+      "ingredient": "Carboplatin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 174,
+      "master_name": "Carboplatin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Cisplatin",
+      "ingredient": "Cisplatin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 175,
+      "master_name": "Cisplatin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Venetoclax",
+      "ingredient": "Venetoclax",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 176,
+      "master_name": "Venetoclax",
+      "source": "product_master"
+    },
+    {
+      "brand": "Azacitidine",
+      "ingredient": "Azacitidine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 177,
+      "master_name": "Azacitidine",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-3583",
+      "ingredient": "GS-3583",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 181,
+      "master_name": "GS-3583",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1811",
+      "ingredient": "GS-1811",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 182,
+      "master_name": "GS-1811",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-4528",
+      "ingredient": "GS-4528",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 196,
+      "master_name": "GS-4528",
+      "source": "product_master"
+    },
+    {
+      "brand": "Eribulin",
+      "ingredient": "Eribulin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 200,
+      "master_name": "Eribulin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Capecitabine",
+      "ingredient": "Capecitabine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 201,
+      "master_name": "Capecitabine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Vinorelbine",
+      "ingredient": "Vinorelbine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 202,
+      "master_name": "Vinorelbine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Gemcitabine",
+      "ingredient": "Gemcitabine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 203,
+      "master_name": "Gemcitabine",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1720",
+      "ingredient": "GS-1720",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 205,
+      "master_name": "GS-1720",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-222",
+      "ingredient": "KITE-222",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 210,
+      "master_name": "KITE-222",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-0272",
+      "ingredient": "GS-0272",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 222,
+      "master_name": "GS-0272",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-6212",
+      "ingredient": "GS-6212",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 225,
+      "master_name": "GS-6212",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-197",
+      "ingredient": "KITE-197",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 228,
+      "master_name": "KITE-197",
+      "source": "product_master"
+    },
+    {
+      "brand": "CART-ddBCMA/Kite-772",
+      "ingredient": "CART-ddBCMA/Kite-772",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 233,
+      "master_name": "CART-ddBCMA/Kite-772",
+      "source": "product_master"
+    },
+    {
+      "brand": "Nivolumab",
+      "ingredient": "Nivolumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 237,
+      "master_name": "Nivolumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Pemetrexed",
+      "ingredient": "Pemetrexed",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 239,
+      "master_name": "Pemetrexed",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1427",
+      "ingredient": "GS-1427",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 241,
+      "master_name": "GS-1427",
+      "source": "product_master"
+    },
+    {
+      "brand": "Ustekinumab",
+      "ingredient": "Ustekinumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 243,
+      "master_name": "Ustekinumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Lopinavir/Ritonavir",
+      "ingredient": "Lopinavir/Ritonavir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 246,
+      "master_name": "Lopinavir/Ritonavir",
+      "source": "product_master"
+    },
+    {
+      "brand": "Enfortumab Vedotin",
+      "ingredient": "Enfortumab Vedotin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 247,
+      "master_name": "Enfortumab Vedotin",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-4182",
+      "ingredient": "GS-4182",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 284,
+      "master_name": "GS-4182",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1720/GS-4182",
+      "ingredient": "GS-1720/GS-4182",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 285,
+      "master_name": "GS-1720/GS-4182",
+      "source": "product_master"
+    },
+    {
+      "brand": "Doxorubicin",
+      "ingredient": "Doxorubicin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 286,
+      "master_name": "Doxorubicin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Nab-Paclitaxel",
+      "ingredient": "Nab-Paclitaxel",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 297,
+      "master_name": "Nab-Paclitaxel",
+      "source": "product_master"
+    },
+    {
+      "brand": "Semaglutide",
+      "ingredient": "Semaglutide",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 300,
+      "master_name": "Semaglutide",
+      "source": "product_master"
+    },
+    {
+      "brand": "VIR-2218",
+      "ingredient": "VIR-2218",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 302,
+      "master_name": "VIR-2218",
+      "source": "product_master"
+    },
+    {
+      "brand": "Daunorubicin",
+      "ingredient": "Daunorubicin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 303,
+      "master_name": "Daunorubicin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Idarubicin",
+      "ingredient": "Idarubicin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 304,
+      "master_name": "Idarubicin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Fluorouracil",
+      "ingredient": "Fluorouracil",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 305,
+      "master_name": "Fluorouracil",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-363",
+      "ingredient": "KITE-363",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 307,
+      "master_name": "KITE-363",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-439",
+      "ingredient": "KITE-439",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 308,
+      "master_name": "KITE-439",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-585",
+      "ingredient": "KITE-585",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 309,
+      "master_name": "KITE-585",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-718",
+      "ingredient": "KITE-718",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 310,
+      "master_name": "KITE-718",
+      "source": "product_master"
+    },
+    {
+      "brand": "DF1001",
+      "ingredient": "DF1001",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 311,
+      "master_name": "DF1001",
+      "source": "product_master"
+    },
+    {
+      "brand": "IDE397",
+      "ingredient": "IDE397",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 312,
+      "master_name": "IDE397",
+      "source": "product_master"
+    },
+    {
+      "brand": "Cyclophosphamide",
+      "ingredient": "Cyclophosphamide",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 313,
+      "master_name": "Cyclophosphamide",
+      "source": "product_master"
+    },
+    {
+      "brand": "Lenalidomide",
+      "ingredient": "Lenalidomide",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 314,
+      "master_name": "Lenalidomide",
+      "source": "product_master"
+    },
+    {
+      "brand": "Vincristine",
+      "ingredient": "Vincristine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 315,
+      "master_name": "Vincristine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Etoposide",
+      "ingredient": "Etoposide",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 316,
+      "master_name": "Etoposide",
+      "source": "product_master"
+    },
+    {
+      "brand": "Prednisone",
+      "ingredient": "Prednisone",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 317,
+      "master_name": "Prednisone",
+      "source": "product_master"
+    },
+    {
+      "brand": "Bevacizumab",
+      "ingredient": "Bevacizumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 318,
+      "master_name": "Bevacizumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Leucovorin",
+      "ingredient": "Leucovorin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 319,
+      "master_name": "Leucovorin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Levoleucovorin",
+      "ingredient": "Levoleucovorin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 320,
+      "master_name": "Levoleucovorin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Irinotecan",
+      "ingredient": "Irinotecan",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 322,
+      "master_name": "Irinotecan",
+      "source": "product_master"
+    },
+    {
+      "brand": "Abacavir/Dolutegravir/Lamivudine",
+      "ingredient": "Abacavir/Dolutegravir/Lamivudine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 328,
+      "master_name": "Abacavir/Dolutegravir/Lamivudine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Dolutegravir/Lamivudine",
+      "ingredient": "Dolutegravir/Lamivudine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 330,
+      "master_name": "Dolutegravir/Lamivudine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Raltegravir",
+      "ingredient": "Raltegravir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 331,
+      "master_name": "Raltegravir",
+      "source": "product_master"
+    },
+    {
+      "brand": "Doravirine",
+      "ingredient": "Doravirine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 334,
+      "master_name": "Doravirine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Bortezomib",
+      "ingredient": "Bortezomib",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 338,
+      "master_name": "Bortezomib",
+      "source": "product_master"
+    },
+    {
+      "brand": "Carfilzomib",
+      "ingredient": "Carfilzomib",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 339,
+      "master_name": "Carfilzomib",
+      "source": "product_master"
+    },
+    {
+      "brand": "Daratumumab",
+      "ingredient": "Daratumumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 340,
+      "master_name": "Daratumumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Dexamethasone",
+      "ingredient": "Dexamethasone",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 341,
+      "master_name": "Dexamethasone",
+      "source": "product_master"
+    },
+    {
+      "brand": "Pomalidomide",
+      "ingredient": "Pomalidomide",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 342,
+      "master_name": "Pomalidomide",
+      "source": "product_master"
+    },
+    {
+      "brand": "Acetaminophen",
+      "ingredient": "Acetaminophen",
+      "aliases": [
+        "paracetamol"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 343,
+      "master_name": "Acetaminophen (paracetamol)",
+      "source": "product_master"
+    },
+    {
+      "brand": "Diphenhydramine",
+      "ingredient": "Diphenhydramine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 344,
+      "master_name": "Diphenhydramine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Tocilizumab",
+      "ingredient": "Tocilizumab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 345,
+      "master_name": "Tocilizumab",
+      "source": "product_master"
+    },
+    {
+      "brand": "Methylprednisolone",
+      "ingredient": "Methylprednisolone",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 350,
+      "master_name": "Methylprednisolone",
+      "source": "product_master"
+    },
+    {
+      "brand": "Acyclovir",
+      "ingredient": "Acyclovir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 351,
+      "master_name": "Acyclovir",
+      "source": "product_master"
+    },
+    {
+      "brand": "Famciclovir",
+      "ingredient": "Famciclovir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 352,
+      "master_name": "Famciclovir",
+      "source": "product_master"
+    },
+    {
+      "brand": "Levofloxacin",
+      "ingredient": "Levofloxacin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 353,
+      "master_name": "Levofloxacin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Posaconazole",
+      "ingredient": "Posaconazole",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 354,
+      "master_name": "Posaconazole",
+      "source": "product_master"
+    },
+    {
+      "brand": "Amphotericin B",
+      "ingredient": "Amphotericin B",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 355,
+      "master_name": "Amphotericin B",
+      "source": "product_master"
+    },
+    {
+      "brand": "Isavuconazole",
+      "ingredient": "Isavuconazole",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 356,
+      "master_name": "Isavuconazole",
+      "source": "product_master"
+    },
+    {
+      "brand": "Cefepime",
+      "ingredient": "Cefepime",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 357,
+      "master_name": "Cefepime",
+      "source": "product_master"
+    },
+    {
+      "brand": "Piperacillin",
+      "ingredient": "Piperacillin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 358,
+      "master_name": "Piperacillin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Tazobactam",
+      "ingredient": "Tazobactam",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 359,
+      "master_name": "Tazobactam",
+      "source": "product_master"
+    },
+    {
+      "brand": "Meropenem",
+      "ingredient": "Meropenem",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 360,
+      "master_name": "Meropenem",
+      "source": "product_master"
+    },
+    {
+      "brand": "Vancomycin",
+      "ingredient": "Vancomycin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 361,
+      "master_name": "Vancomycin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Mesna",
+      "ingredient": "Mesna",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 362,
+      "master_name": "Mesna",
+      "source": "product_master"
+    },
+    {
+      "brand": "Fludarabine",
+      "ingredient": "Fludarabine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 363,
+      "master_name": "Fludarabine",
+      "source": "product_master"
+    },
+    {
+      "brand": "KITE-753",
+      "ingredient": "KITE-753",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 367,
+      "master_name": "KITE-753",
+      "source": "product_master"
+    },
+    {
+      "brand": "Amrubicin",
+      "ingredient": "Amrubicin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 368,
+      "master_name": "Amrubicin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Topotecan",
+      "ingredient": "Topotecan",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 369,
+      "master_name": "Topotecan",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-0151",
+      "ingredient": "GS-0151",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 370,
+      "master_name": "GS-0151",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-3242",
+      "ingredient": "GS-3242",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 377,
+      "master_name": "GS-3242",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-4321",
+      "ingredient": "GS-4321",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 378,
+      "master_name": "GS-4321",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-1219",
+      "ingredient": "GS-1219",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 379,
+      "master_name": "GS-1219",
+      "source": "product_master"
+    },
+    {
+      "brand": "Abacavir/Lamivudine",
+      "ingredient": "Abacavir/Lamivudine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 383,
+      "master_name": "Abacavir/Lamivudine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Lamivudine",
+      "ingredient": "Lamivudine",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 385,
+      "master_name": "Lamivudine",
+      "source": "product_master"
+    },
+    {
+      "brand": "Encequidar",
+      "ingredient": "Encequidar",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 386,
+      "master_name": "Encequidar",
+      "source": "product_master"
+    },
+    {
+      "brand": "rifluridine-Tipiracil",
+      "ingredient": "rifluridine-Tipiracil",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 389,
+      "master_name": "rifluridine-Tipiracil",
+      "source": "product_master"
+    },
+    {
+      "brand": "Trifluridine-Tipiracil",
+      "ingredient": "Trifluridine-Tipiracil",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 390,
+      "master_name": "Trifluridine-Tipiracil",
+      "source": "product_master"
+    },
+    {
+      "brand": "Lurbinectedin",
+      "ingredient": "Lurbinectedin",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 392,
+      "master_name": "Lurbinectedin",
+      "source": "product_master"
+    },
+    {
+      "brand": "Cabotegravir",
+      "ingredient": "Cabotegravir",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 393,
+      "master_name": "Cabotegravir",
+      "source": "product_master"
+    },
+    {
+      "brand": "INT2104",
+      "ingredient": "INT2104",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 394,
+      "master_name": "INT2104",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-0201",
+      "ingredient": "GS-0201",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 402,
+      "master_name": "GS-0201",
+      "source": "product_master"
+    },
+    {
+      "brand": "GS-5718",
+      "ingredient": "GS-5718",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 403,
+      "master_name": "GS-5718",
+      "source": "product_master"
+    },
+    {
+      "brand": "TUB-040",
+      "ingredient": "TUB-040",
+      "aliases": [
+        "GS-8824"
+      ],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 408,
+      "master_name": "TUB-040 (GS-8824)",
+      "source": "product_master"
+    },
+    {
+      "brand": "Isatuximab",
+      "ingredient": "Isatuximab",
+      "aliases": [],
+      "abbreviations": [],
+      "therapeutic_area": null,
+      "code": null,
+      "product_id": 411,
+      "master_name": "Isatuximab",
+      "source": "product_master"
+    }
+  ],
+  "therapeutic_area_keywords": {
+    "HIV": [
+      "HIV",
+      "human immunodeficiency virus",
+      "pre-exposure prophylaxis",
+      "PrEP"
+    ],
+    "Hepatitis B": [
+      "hepatitis B",
+      "HBV"
+    ],
+    "Hepatitis C": [
+      "hepatitis C",
+      "HCV"
+    ],
+    "Oncology": [
+      "oncology",
+      "lymphoma",
+      "leukemia",
+      "leukaemia",
+      "breast cancer",
+      "tumou?r"
+    ],
+    "COVID-19": [
+      "COVID-19",
+      "SARS-CoV-2"
+    ],
+    "Infectious Disease (Antifungal)": [
+      "fungal infection",
+      "antifungal"
+    ],
+    "Inflammation": [
+      "rheumatoid arthritis",
+      "ulcerative colitis",
+      "Crohn"
+    ],
+    "Cardiovascular": [
+      "angina",
+      "cardiovascular"
+    ],
+    "Pulmonary Arterial Hypertension": [
+      "pulmonary arterial hypertension"
+    ]
+  },
+  "product_master": [
+    {
+      "product_id": 1,
+      "name": "Ambisome (AMB)",
+      "description": "Amphotericin B Liposome for Injection (AMB)",
+      "products": [
+        "AmBisome"
+      ]
+    },
+    {
+      "product_id": 2,
+      "name": "Atripla (EFV/FTC/TDF)",
+      "description": "ATR",
+      "products": [
+        "Atripla"
+      ]
+    },
+    {
+      "product_id": 3,
+      "name": "Daunoxome",
+      "description": "DAU",
+      "products": [
+        "DaunoXome"
+      ]
+    },
+    {
+      "product_id": 4,
+      "name": "Emtriva (FTC)",
+      "description": "FTC",
+      "products": [
+        "Emtriva"
+      ]
+    },
+    {
+      "product_id": 5,
+      "name": "Viread",
+      "description": "Tenofovir Disoproxil Fumarate (TDF)",
+      "products": [
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 6,
+      "name": "Truvada (FTC/TDF)",
+      "description": null,
+      "products": [
+        "Truvada"
+      ]
+    },
+    {
+      "product_id": 7,
+      "name": "Hepsera (ADV)",
+      "description": null,
+      "products": [
+        "Hepsera"
+      ]
+    },
+    {
+      "product_id": 8,
+      "name": "Cidofovir",
+      "description": "CDV",
+      "products": [
+        "Vistide"
+      ]
+    },
+    {
+      "product_id": 9,
+      "name": "Ambrisentan",
+      "description": "ABS",
+      "products": [
+        "Letairis"
+      ]
+    },
+    {
+      "product_id": 11,
+      "name": "GS-9137",
+      "description": "Ritonavir Boosted Elvitegravir(EVG/r)",
+      "products": [
+        "Elvitegravir (GS-9137)"
+      ]
+    },
+    {
+      "product_id": 12,
+      "name": "GS-9450",
+      "description": "Caspase Inhibitor",
+      "products": [
+        "GS-9450"
+      ]
+    },
+    {
+      "product_id": 13,
+      "name": "GS-9190",
+      "description": null,
+      "products": [
+        "GS-9190"
+      ]
+    },
+    {
+      "product_id": 14,
+      "name": "Flolan",
+      "description": "Epoprostenol sodium",
+      "products": [
+        "Flolan"
+      ]
+    },
+    {
+      "product_id": 16,
+      "name": "Cicletanine",
+      "description": null,
+      "products": [
+        "Cicletanine"
+      ]
+    },
+    {
+      "product_id": 18,
+      "name": "Quad",
+      "description": "EVG/FTC/TDF/GS-9350 fixed-dose combination tablets",
+      "products": []
+    },
+    {
+      "product_id": 19,
+      "name": "GS-9219",
+      "description": null,
+      "products": [
+        "GS-9219"
+      ]
+    },
+    {
+      "product_id": 20,
+      "name": "Aztreonam lysine",
+      "description": "Aztreonam for inhalation solution",
+      "products": [
+        "Cayston"
+      ]
+    },
+    {
+      "product_id": 22,
+      "name": "Tenofovir 1% Gel",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 23,
+      "name": "GS-9350",
+      "description": "Booster",
+      "products": [
+        "GS-9350"
+      ]
+    },
+    {
+      "product_id": 24,
+      "name": "Darusentan",
+      "description": null,
+      "products": [
+        "Darusentan"
+      ]
+    },
+    {
+      "product_id": 25,
+      "name": "FTI",
+      "description": "fosfomycin tobramycin inhalation",
+      "products": []
+    },
+    {
+      "product_id": 26,
+      "name": "Ranexa",
+      "description": "Ranolazine",
+      "products": [
+        "Ranexa"
+      ]
+    },
+    {
+      "product_id": 27,
+      "name": "Combination Product (TDF, FTC, Rilpivirine)",
+      "description": "TDF/FTC/TMC278",
+      "products": [
+        "Viread",
+        "Emtriva",
+        "Edurant"
+      ]
+    },
+    {
+      "product_id": 28,
+      "name": "Lexiscan",
+      "description": "Regadenoson",
+      "products": [
+        "Lexiscan"
+      ]
+    },
+    {
+      "product_id": 29,
+      "name": "GS-9256",
+      "description": null,
+      "products": [
+        "GS-9256"
+      ]
+    },
+    {
+      "product_id": 30,
+      "name": "GS-5885 Ledipasvir",
+      "description": null,
+      "products": [
+        "Ledipasvir"
+      ]
+    },
+    {
+      "product_id": 31,
+      "name": "GS-9451",
+      "description": null,
+      "products": [
+        "GS-9451"
+      ]
+    },
+    {
+      "product_id": 32,
+      "name": "DRV + Tybost (COBI) Combination product",
+      "description": "DRV + COBI (Janssen fixed dose co-formulated)",
+      "products": [
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 33,
+      "name": "GS-7340",
+      "description": null,
+      "products": [
+        "Tenofovir alafenamide (GS-7340)"
+      ]
+    },
+    {
+      "product_id": 34,
+      "name": "GS-1101",
+      "description": null,
+      "products": [
+        "Idelalisib (GS-1101)"
+      ]
+    },
+    {
+      "product_id": 35,
+      "name": "STR (Elvitegravir,Cobicistat,Emtricitabine,GS-7340)",
+      "description": "Elvitegravir/Cobicistat/Emtricitabine/GS-7340",
+      "products": [
+        "Vitekta",
+        "Tybost",
+        "Emtriva",
+        "Tenofovir alafenamide (GS-7340)"
+      ]
+    },
+    {
+      "product_id": 36,
+      "name": "GS-6624",
+      "description": null,
+      "products": [
+        "Simtuzumab"
+      ]
+    },
+    {
+      "product_id": 37,
+      "name": "Eviplera",
+      "description": null,
+      "products": [
+        "Complera"
+      ]
+    },
+    {
+      "product_id": 38,
+      "name": "GS-9620",
+      "description": null,
+      "products": [
+        "Vesatolimod"
+      ]
+    },
+    {
+      "product_id": 39,
+      "name": "TMC435/7977",
+      "description": null,
+      "products": [
+        "Olysio"
+      ]
+    },
+    {
+      "product_id": 40,
+      "name": "GS-7977",
+      "description": null,
+      "products": [
+        "Sovaldi"
+      ]
+    },
+    {
+      "product_id": 41,
+      "name": "STR (Darunavir,Cobi,7340,FTC)",
+      "description": "Darunavir+Cobi+7340+FTC",
+      "products": [
+        "Prezista",
+        "Emtriva"
+      ]
+    },
+    {
+      "product_id": 43,
+      "name": "Cobicistat",
+      "description": "Cobi (was 9350)",
+      "products": [
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 44,
+      "name": "GS-9820",
+      "description": null,
+      "products": [
+        "GS-9820"
+      ]
+    },
+    {
+      "product_id": 45,
+      "name": "Elvitegravir",
+      "description": "EVG",
+      "products": [
+        "Vitekta"
+      ]
+    },
+    {
+      "product_id": 46,
+      "name": "Stribild",
+      "description": "(formally Quad)",
+      "products": [
+        "Stribild"
+      ]
+    },
+    {
+      "product_id": 47,
+      "name": "Sovaldi (SOF)",
+      "description": null,
+      "products": [
+        "Sovaldi"
+      ]
+    },
+    {
+      "product_id": 48,
+      "name": "GS-9973 Entospletinib",
+      "description": null,
+      "products": [
+        "Entospletinib"
+      ]
+    },
+    {
+      "product_id": 49,
+      "name": "GS-5745",
+      "description": null,
+      "products": [
+        "Andecaliximab"
+      ]
+    },
+    {
+      "product_id": 50,
+      "name": "Sofosbuvir/GS-5885 Ledipasvir",
+      "description": "GS-7977/GS-5885",
+      "products": [
+        "Sovaldi",
+        "Ledipasvir"
+      ]
+    },
+    {
+      "product_id": 51,
+      "name": "GS-9669",
+      "description": null,
+      "products": [
+        "GS-9669"
+      ]
+    },
+    {
+      "product_id": 52,
+      "name": "GS-5806",
+      "description": null,
+      "products": [
+        "Presatovir"
+      ]
+    },
+    {
+      "product_id": 53,
+      "name": "Complera/Eviplera (FTC/RPV/TDF)",
+      "description": null,
+      "products": [
+        "Complera"
+      ]
+    },
+    {
+      "product_id": 54,
+      "name": "GS-5816 Velpatasvir",
+      "description": null,
+      "products": [
+        "Velpatasvir"
+      ]
+    },
+    {
+      "product_id": 55,
+      "name": "Cayston (AZLI)",
+      "description": null,
+      "products": [
+        "Cayston"
+      ]
+    },
+    {
+      "product_id": 56,
+      "name": "GS-4774 GlobeImmune",
+      "description": null,
+      "products": [
+        "GlobeImmune"
+      ]
+    },
+    {
+      "product_id": 57,
+      "name": "ATV + Tybost (COBI) Combination product",
+      "description": null,
+      "products": [
+        "Reyataz",
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 58,
+      "name": "Momelotinib",
+      "description": "GS-0387",
+      "products": [
+        "Ojjaara"
+      ]
+    },
+    {
+      "product_id": 59,
+      "name": "Zydelig (IDELA)",
+      "description": null,
+      "products": [
+        "Zydelig"
+      ]
+    },
+    {
+      "product_id": 60,
+      "name": "Ribavirin",
+      "description": "Ribasphere",
+      "products": [
+        "Copegus"
+      ]
+    },
+    {
+      "product_id": 61,
+      "name": "Macugen",
+      "description": null,
+      "products": [
+        "Macugen"
+      ]
+    },
+    {
+      "product_id": 62,
+      "name": "Sovaldi",
+      "description": null,
+      "products": [
+        "Sovaldi"
+      ]
+    },
+    {
+      "product_id": 63,
+      "name": "Atazanavir/Cobi FDC (Evotaz)",
+      "description": "ATZ + COBI",
+      "products": [
+        "Evotaz"
+      ]
+    },
+    {
+      "product_id": 65,
+      "name": "DRV + Tybost (COBI) (pediatric Study 216-0128)",
+      "description": null,
+      "products": [
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 66,
+      "name": "DRV + E/C/F/TAF (GS-US-292-0119)",
+      "description": null,
+      "products": [
+        "Genvoya"
+      ]
+    },
+    {
+      "product_id": 67,
+      "name": "R/F/TAF",
+      "description": "BE study with RPV/TAF (GS-US-366-1150 )",
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 68,
+      "name": "Zydelig",
+      "description": null,
+      "products": [
+        "Zydelig"
+      ]
+    },
+    {
+      "product_id": 69,
+      "name": "Harvoni (LDV/SOF)",
+      "description": null,
+      "products": [
+        "Harvoni"
+      ]
+    },
+    {
+      "product_id": 70,
+      "name": "R/F/TAF (rilpivirine, emtricitabine and tenofovir alafenamide for GS-US-366-1651)",
+      "description": null,
+      "products": [
+        "Descovy",
+        "Edurant"
+      ]
+    },
+    {
+      "product_id": 71,
+      "name": "DRV/TAF/COBI/FTC (TMC114IFD3003)",
+      "description": null,
+      "products": [
+        "Vemlidy",
+        "Emtriva"
+      ]
+    },
+    {
+      "product_id": 72,
+      "name": "DRV/TAF/COBI/FTC (rBA and BE Studies)",
+      "description": null,
+      "products": [
+        "Vemlidy",
+        "Emtriva"
+      ]
+    },
+    {
+      "product_id": 73,
+      "name": "Protocol BPS-314d-MR-PAH-104 with Ambrisentan",
+      "description": null,
+      "products": [
+        "Letairis"
+      ]
+    },
+    {
+      "product_id": 74,
+      "name": "Celgene Trial Drug Abraxane to be used in Gilead Sponsored Clinical Study GS-US-370-1296",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 75,
+      "name": "GS-6615 Eleclazine",
+      "description": null,
+      "products": [
+        "Eleclazine"
+      ]
+    },
+    {
+      "product_id": 76,
+      "name": "Bendamustine",
+      "description": null,
+      "products": [
+        "Bendamustine"
+      ]
+    },
+    {
+      "product_id": 77,
+      "name": "Rituximab",
+      "description": null,
+      "products": [
+        "Rituximab"
+      ]
+    },
+    {
+      "product_id": 78,
+      "name": "GS-4059 Tirabrutinib",
+      "description": null,
+      "products": [
+        "Tirabrutinib"
+      ]
+    },
+    {
+      "product_id": 79,
+      "name": "F/TAF",
+      "description": "Emtricitabine/Tenofovir Alafenamide Fixed-dose combination",
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 80,
+      "name": "Protocol MYR-202 with Viread (TDF)",
+      "description": "Protocol MYR-202 with Viread",
+      "products": [
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 81,
+      "name": "Protocol SBP-9200-HBV-201 with Viread (TDF)",
+      "description": "Protocol SBP-9200-HBV-201 with Viread",
+      "products": [
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 82,
+      "name": "Sofosbuvir/GS-5816 Velpatasvir",
+      "description": null,
+      "products": [
+        "Sovaldi",
+        "Velpatasvir"
+      ]
+    },
+    {
+      "product_id": 83,
+      "name": "Filgotinib",
+      "description": null,
+      "products": [
+        "Jyseleca"
+      ]
+    },
+    {
+      "product_id": 84,
+      "name": "GS-9883 Bictegravir/F/TAF",
+      "description": null,
+      "products": [
+        "Bictegravir",
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 85,
+      "name": "Genvoya (EVG/COBI/FTC/TAF)",
+      "description": null,
+      "products": [
+        "Genvoya"
+      ]
+    },
+    {
+      "product_id": 86,
+      "name": "E/C/F/TAF",
+      "description": "E/C/F/TAF",
+      "products": [
+        "Genvoya"
+      ]
+    },
+    {
+      "product_id": 87,
+      "name": "D/C/F/TAF",
+      "description": "darunavir/cobicistat/emtricitabine/tenofovir alafenamide",
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 88,
+      "name": "Rilpivirine",
+      "description": null,
+      "products": [
+        "Edurant"
+      ]
+    },
+    {
+      "product_id": 89,
+      "name": "Descovy",
+      "description": null,
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 91,
+      "name": "Odefsey (FTC/RPV/TAF)",
+      "description": null,
+      "products": [
+        "Odefsey"
+      ]
+    },
+    {
+      "product_id": 92,
+      "name": "GS-9876",
+      "description": null,
+      "products": [
+        "Lanraplenib"
+      ]
+    },
+    {
+      "product_id": 93,
+      "name": "Epclusa (SOF/VEL)",
+      "description": null,
+      "products": [
+        "Epclusa"
+      ]
+    },
+    {
+      "product_id": 96,
+      "name": "Adalimumab",
+      "description": null,
+      "products": [
+        "Adalimumab"
+      ]
+    },
+    {
+      "product_id": 97,
+      "name": "Methotrexate",
+      "description": null,
+      "products": [
+        "Methotrexate"
+      ]
+    },
+    {
+      "product_id": 98,
+      "name": "Vemlidy",
+      "description": null,
+      "products": [
+        "Vemlidy"
+      ]
+    },
+    {
+      "product_id": 99,
+      "name": "GS-9674",
+      "description": null,
+      "products": [
+        "Cilofexor"
+      ]
+    },
+    {
+      "product_id": 100,
+      "name": "GS-4997",
+      "description": null,
+      "products": [
+        "Selonsertib"
+      ]
+    },
+    {
+      "product_id": 101,
+      "name": "Prednisolone",
+      "description": null,
+      "products": [
+        "Prednisolone"
+      ]
+    },
+    {
+      "product_id": 102,
+      "name": "Copegus",
+      "description": "Ribavirin",
+      "products": [
+        "Copegus"
+      ]
+    },
+    {
+      "product_id": 103,
+      "name": "Cytarabine",
+      "description": null,
+      "products": [
+        "Cytarabine"
+      ]
+    },
+    {
+      "product_id": 104,
+      "name": "Tadalafil",
+      "description": null,
+      "products": [
+        "Tadalafil"
+      ]
+    },
+    {
+      "product_id": 105,
+      "name": "Entospletinib",
+      "description": null,
+      "products": [
+        "Entospletinib"
+      ]
+    },
+    {
+      "product_id": 106,
+      "name": "Tybost (COBI)",
+      "description": null,
+      "products": [
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 107,
+      "name": "Andecaliximab, Nivolumab (GS-US-296-1884)",
+      "description": "(GS-US-296-1884)",
+      "products": [
+        "Andecaliximab",
+        "Nivolumab"
+      ]
+    },
+    {
+      "product_id": 108,
+      "name": "Sovaldi (SOF), Copegus (PMS for GT3)",
+      "description": null,
+      "products": [
+        "Sovaldi",
+        "Copegus"
+      ]
+    },
+    {
+      "product_id": 109,
+      "name": "Dolutegravir",
+      "description": null,
+      "products": [
+        "Dolutegravir"
+      ]
+    },
+    {
+      "product_id": 110,
+      "name": "Vemlidy (TAF), GS-9992/SB-9200",
+      "description": "tenofovir alafenamide and GS-9992/SB 9200",
+      "products": [
+        "Vemlidy"
+      ]
+    },
+    {
+      "product_id": 111,
+      "name": "GS-9131",
+      "description": null,
+      "products": [
+        "GS-9131"
+      ]
+    },
+    {
+      "product_id": 112,
+      "name": "Biktarvy",
+      "description": null,
+      "products": [
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 113,
+      "name": "Darunavir",
+      "description": null,
+      "products": [
+        "Prezista"
+      ]
+    },
+    {
+      "product_id": 114,
+      "name": "Ritonavir",
+      "description": null,
+      "products": [
+        "Ritonavir"
+      ]
+    },
+    {
+      "product_id": 115,
+      "name": "Vosevi",
+      "description": null,
+      "products": [
+        "Vosevi"
+      ]
+    },
+    {
+      "product_id": 116,
+      "name": "Biktarvy (BIC/FTC/TAF)",
+      "description": null,
+      "products": [
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 117,
+      "name": "Yescarta",
+      "description": null,
+      "products": [
+        "Yescarta"
+      ]
+    },
+    {
+      "product_id": 118,
+      "name": "KTE-C19",
+      "description": null,
+      "products": [
+        "Yescarta"
+      ]
+    },
+    {
+      "product_id": 119,
+      "name": "Utomilumab",
+      "description": null,
+      "products": [
+        "Utomilumab"
+      ]
+    },
+    {
+      "product_id": 120,
+      "name": "Axicabtagene ciloleucel",
+      "description": null,
+      "products": [
+        "Yescarta"
+      ]
+    },
+    {
+      "product_id": 121,
+      "name": "GS-9620 Vesatolimod",
+      "description": null,
+      "products": [
+        "Vesatolimod"
+      ]
+    },
+    {
+      "product_id": 122,
+      "name": "GS-0976 Firsocostat, GS-9674 Cilofexor, Semaglutide",
+      "description": null,
+      "products": [
+        "Firsocostat",
+        "Cilofexor",
+        "Semaglutide"
+      ]
+    },
+    {
+      "product_id": 123,
+      "name": "Tybost (COBI), FTC/TAF (TMC114FD2HTX1005)",
+      "description": null,
+      "products": [
+        "Tybost",
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 124,
+      "name": "GS-4875",
+      "description": null,
+      "products": [
+        "GS-4875"
+      ]
+    },
+    {
+      "product_id": 125,
+      "name": "GS-6207 Lenacapavir",
+      "description": null,
+      "products": [
+        "Lenacapavir (GS-6207)"
+      ]
+    },
+    {
+      "product_id": 126,
+      "name": "Remdesivir (GS-5734)",
+      "description": null,
+      "products": [
+        "Remdesivir (GS-5734)"
+      ]
+    },
+    {
+      "product_id": 128,
+      "name": "Magrolimab",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 129,
+      "name": "GS-4721 Magrolimab, atezolizumab",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 130,
+      "name": "GS-4721 Magrolimab, rituximab, acalabrutinib",
+      "description": null,
+      "products": [
+        "Magrolimab",
+        "Rituximab"
+      ]
+    },
+    {
+      "product_id": 131,
+      "name": "Veklury (RDV), tocilizumab",
+      "description": null,
+      "products": [
+        "Veklury",
+        "Tocilizumab"
+      ]
+    },
+    {
+      "product_id": 132,
+      "name": "Veklury",
+      "description": null,
+      "products": [
+        "Veklury"
+      ]
+    },
+    {
+      "product_id": 133,
+      "name": "Avelumab",
+      "description": null,
+      "products": [
+        "Avelumab"
+      ]
+    },
+    {
+      "product_id": 134,
+      "name": "Tybost (COBI), FTC/TAF (TMC114FD2HTX1007)",
+      "description": null,
+      "products": [
+        "Tybost",
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 135,
+      "name": "GS-4721 Magrolimab, cetuximab",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 136,
+      "name": "KTE-X19",
+      "description": null,
+      "products": [
+        "Tecartus"
+      ]
+    },
+    {
+      "product_id": 137,
+      "name": "D/C/F/TAF TMC114FD2HTX3001 Naive",
+      "description": null,
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 138,
+      "name": "D/C/F/TAF TMC114FD3013 Switch",
+      "description": null,
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 140,
+      "name": "Complera/Eviplera",
+      "description": null,
+      "products": [
+        "Complera"
+      ]
+    },
+    {
+      "product_id": 141,
+      "name": "DRV + Tybost (COBI) (TMC114IFD1004 pediatric BE study)",
+      "description": null,
+      "products": [
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 142,
+      "name": "Jyseleca (FIL)",
+      "description": null,
+      "products": [
+        "Jyseleca"
+      ]
+    },
+    {
+      "product_id": 143,
+      "name": "Lanraplenib",
+      "description": null,
+      "products": [
+        "Lanraplenib"
+      ]
+    },
+    {
+      "product_id": 145,
+      "name": "Sacituzumab Govitecan",
+      "description": null,
+      "products": [
+        "Trodelvy"
+      ]
+    },
+    {
+      "product_id": 146,
+      "name": "Hepcludex (BLV)/Myrcludex",
+      "description": "bulevirtide",
+      "products": [
+        "Hepcludex"
+      ]
+    },
+    {
+      "product_id": 147,
+      "name": "GS-4721 Magrolimab",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 148,
+      "name": "GS-6207 Lenacapavir, Islatravir",
+      "description": null,
+      "products": [
+        "Lenacapavir (GS-6207)",
+        "Islatravir"
+      ]
+    },
+    {
+      "product_id": 149,
+      "name": "Yescarta, KTE-X19",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Tecartus"
+      ]
+    },
+    {
+      "product_id": 150,
+      "name": "Lenacapavir",
+      "description": null,
+      "products": [
+        "Sunlenca"
+      ]
+    },
+    {
+      "product_id": 151,
+      "name": "bNAbs GS-5423 Teropavimaband GS-2872 Zinlirvimab",
+      "description": null,
+      "products": [
+        "Teropavimab",
+        "Zinlirvimab"
+      ]
+    },
+    {
+      "product_id": 152,
+      "name": "GS-9688 Selgantolimod, Nivo, VIR-2218 (465) and Vemlidy (TAF)",
+      "description": "Selgantolimod, Nivolumab, VIR-2218 and Tenofovir Alafenamide",
+      "products": [
+        "Selgantolimod",
+        "VIR-2218",
+        "Vemlidy"
+      ]
+    },
+    {
+      "product_id": 153,
+      "name": "Tenafovir Alafenamide",
+      "description": "TAF",
+      "products": [
+        "Tenafovir Alafenamide"
+      ]
+    },
+    {
+      "product_id": 155,
+      "name": "GS-9688 Selgantolimod, VIR-2218",
+      "description": null,
+      "products": [
+        "Selgantolimod",
+        "VIR-2218"
+      ]
+    },
+    {
+      "product_id": 156,
+      "name": "GS-0976 Firsocostat/GS-9674 Cilofexor; semaglutide",
+      "description": null,
+      "products": [
+        "Firsocostat",
+        "Cilofexor",
+        "Semaglutide"
+      ]
+    },
+    {
+      "product_id": 157,
+      "name": "Trodelvy",
+      "description": "Sacituzumab Govitecan",
+      "products": [
+        "Trodelvy"
+      ]
+    },
+    {
+      "product_id": 160,
+      "name": "Trodelvy (SG), Paclitaxel, Docetaxel and Vinflunine",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Paclitaxel",
+        "Docetaxel",
+        "vinflunine"
+      ]
+    },
+    {
+      "product_id": 161,
+      "name": "Paclitaxel",
+      "description": null,
+      "products": [
+        "Paclitaxel"
+      ]
+    },
+    {
+      "product_id": 162,
+      "name": "Docetaxel",
+      "description": null,
+      "products": [
+        "Docetaxel"
+      ]
+    },
+    {
+      "product_id": 163,
+      "name": "vinflunine",
+      "description": null,
+      "products": [
+        "vinflunine"
+      ]
+    },
+    {
+      "product_id": 164,
+      "name": "Sacituzumab govitecan; pembrolizumab",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Pembrolizumab"
+      ]
+    },
+    {
+      "product_id": 165,
+      "name": "Trodelvy (SG); atezolizumab",
+      "description": null,
+      "products": [
+        "Trodelvy"
+      ]
+    },
+    {
+      "product_id": 166,
+      "name": "Tenofovir Alafenamide",
+      "description": "TAF",
+      "products": [
+        "Vemlidy"
+      ]
+    },
+    {
+      "product_id": 167,
+      "name": "GS-1966",
+      "description": null,
+      "products": [
+        "GS-1966"
+      ]
+    },
+    {
+      "product_id": 168,
+      "name": "GS-1144",
+      "description": null,
+      "products": [
+        "GS-1144"
+      ]
+    },
+    {
+      "product_id": 169,
+      "name": "Tecartus",
+      "description": null,
+      "products": [
+        "Tecartus"
+      ]
+    },
+    {
+      "product_id": 170,
+      "name": "Trodelvy (SG); Docetaxel",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Docetaxel"
+      ]
+    },
+    {
+      "product_id": 171,
+      "name": "GS-4721 Magrolimab, Azacitidine, Venetoclax, Cytarabine, Daunorubicin and Idarubicin",
+      "description": null,
+      "products": [
+        "Magrolimab",
+        "Azacitidine",
+        "Venetoclax",
+        "Cytarabine",
+        "Daunorubicin",
+        "Idarubicin"
+      ]
+    },
+    {
+      "product_id": 172,
+      "name": "Cayston (aztreonam lysine)",
+      "description": null,
+      "products": [
+        "Cayston"
+      ]
+    },
+    {
+      "product_id": 173,
+      "name": "Pembrolizumab",
+      "description": null,
+      "products": [
+        "Pembrolizumab"
+      ]
+    },
+    {
+      "product_id": 174,
+      "name": "Carboplatin",
+      "description": null,
+      "products": [
+        "Carboplatin"
+      ]
+    },
+    {
+      "product_id": 175,
+      "name": "Cisplatin",
+      "description": null,
+      "products": [
+        "Cisplatin"
+      ]
+    },
+    {
+      "product_id": 176,
+      "name": "Venetoclax",
+      "description": null,
+      "products": [
+        "Venetoclax"
+      ]
+    },
+    {
+      "product_id": 177,
+      "name": "Azacitidine",
+      "description": null,
+      "products": [
+        "Azacitidine"
+      ]
+    },
+    {
+      "product_id": 178,
+      "name": "GS-4721 Magrolimab, sabatolimab",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 179,
+      "name": "nab-Paclitaxel, Paclitaxel, Gemcitabine and Carboplatin",
+      "description": null,
+      "products": [
+        "Nab-Paclitaxel",
+        "Paclitaxel",
+        "Gemcitabine",
+        "Carboplatin"
+      ]
+    },
+    {
+      "product_id": 180,
+      "name": "Pembrolizumab, nab-Paclitaxel, Paclitaxel, Gemcitabine and Carboplatin",
+      "description": null,
+      "products": [
+        "Pembrolizumab",
+        "Nab-Paclitaxel",
+        "Paclitaxel",
+        "Gemcitabine",
+        "Carboplatin"
+      ]
+    },
+    {
+      "product_id": 181,
+      "name": "GS-3583",
+      "description": null,
+      "products": [
+        "GS-3583"
+      ]
+    },
+    {
+      "product_id": 182,
+      "name": "GS-1811",
+      "description": null,
+      "products": [
+        "GS-1811"
+      ]
+    },
+    {
+      "product_id": 183,
+      "name": "GS-0122 Zimberelimab",
+      "description": null,
+      "products": [
+        "Zimberelimab"
+      ]
+    },
+    {
+      "product_id": 184,
+      "name": "GS-0154 Domvanalimab",
+      "description": null,
+      "products": [
+        "Domvanalimab"
+      ]
+    },
+    {
+      "product_id": 185,
+      "name": "GS-0308 Ralzapastotug",
+      "description": null,
+      "products": [
+        "Ralzapastotug"
+      ]
+    },
+    {
+      "product_id": 188,
+      "name": "quemliclustat",
+      "description": null,
+      "products": [
+        "Quemliclustat"
+      ]
+    },
+    {
+      "product_id": 189,
+      "name": "GS-0928 Etrumadenant",
+      "description": null,
+      "products": [
+        "Etrumadenant"
+      ]
+    },
+    {
+      "product_id": 190,
+      "name": "Hepcludex (BLV), Pegylated Interferon alfa-2a",
+      "description": null,
+      "products": [
+        "Hepcludex"
+      ]
+    },
+    {
+      "product_id": 191,
+      "name": "Bulevirtide (Hepcludex)",
+      "description": null,
+      "products": [
+        "Hepcludex"
+      ]
+    },
+    {
+      "product_id": 192,
+      "name": "GS-4721 Magrolimab, GS-0122 Zimberelimab, Pembrolizumab, Fluorouracil, Cisplatin, Carboplatin, Docetaxel",
+      "description": "for GS-US-548-5916",
+      "products": [
+        "Magrolimab",
+        "Zimberelimab",
+        "Pembrolizumab",
+        "Fluorouracil",
+        "Cisplatin",
+        "Carboplatin",
+        "Docetaxel"
+      ]
+    },
+    {
+      "product_id": 193,
+      "name": "Sunlenca",
+      "description": "lenacapavir",
+      "products": [
+        "Sunlenca"
+      ]
+    },
+    {
+      "product_id": 194,
+      "name": "GS-5245",
+      "description": null,
+      "products": [
+        "Obeldesivir"
+      ]
+    },
+    {
+      "product_id": 195,
+      "name": "GS-0122 Zimberelimab, GS-0154 Domvanalimab, Pembrolizumab, Carboplatin, Cisplatin, Pemetrexed, Paclitaxel, Nab-paclitaxel",
+      "description": "for GS-US-626-6216",
+      "products": [
+        "Zimberelimab",
+        "Domvanalimab",
+        "Pembrolizumab",
+        "Carboplatin",
+        "Cisplatin",
+        "Pemetrexed",
+        "Paclitaxel",
+        "Nab-Paclitaxel"
+      ]
+    },
+    {
+      "product_id": 196,
+      "name": "GS-4528",
+      "description": null,
+      "products": [
+        "GS-4528"
+      ]
+    },
+    {
+      "product_id": 197,
+      "name": "GS-4721 Magrolimab, decitabine/cedazuridine",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 198,
+      "name": "GS-4721 Magrolimab, pivekinab sunirine",
+      "description": null,
+      "products": [
+        "Magrolimab"
+      ]
+    },
+    {
+      "product_id": 199,
+      "name": "bNAbs 3BNC117-LS, GS-5423 Teropavimab, 10-1074-LS, GS-2872 Zinlirvimab, 3BNC117-LS-J, 10-1074-LS-J",
+      "description": null,
+      "products": [
+        "Teropavimab",
+        "Zinlirvimab"
+      ]
+    },
+    {
+      "product_id": 200,
+      "name": "Eribulin",
+      "description": null,
+      "products": [
+        "Eribulin"
+      ]
+    },
+    {
+      "product_id": 201,
+      "name": "Capecitabine",
+      "description": null,
+      "products": [
+        "Capecitabine"
+      ]
+    },
+    {
+      "product_id": 202,
+      "name": "Vinorelbine",
+      "description": null,
+      "products": [
+        "Vinorelbine"
+      ]
+    },
+    {
+      "product_id": 203,
+      "name": "Gemcitabine",
+      "description": null,
+      "products": [
+        "Gemcitabine"
+      ]
+    },
+    {
+      "product_id": 204,
+      "name": "Trodelvy (SG), Pembrolizumab, Capecitabine",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Pembrolizumab",
+        "Capecitabine"
+      ]
+    },
+    {
+      "product_id": 205,
+      "name": "GS-1720",
+      "description": null,
+      "products": [
+        "GS-1720"
+      ]
+    },
+    {
+      "product_id": 206,
+      "name": "Eleclazine",
+      "description": null,
+      "products": [
+        "Eleclazine"
+      ]
+    },
+    {
+      "product_id": 207,
+      "name": "Trodelvy (SG), Paclitaxel, nab- Paclitaxel, Capecitabine",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Paclitaxel",
+        "Nab-Paclitaxel",
+        "Capecitabine"
+      ]
+    },
+    {
+      "product_id": 209,
+      "name": "GS-5290",
+      "description": null,
+      "products": [
+        "Tilpisertib fosmecarbil"
+      ]
+    },
+    {
+      "product_id": 210,
+      "name": "KITE-222",
+      "description": null,
+      "products": [
+        "KITE-222"
+      ]
+    },
+    {
+      "product_id": 211,
+      "name": "GS-1811 and GS-0122 Zimberlimab",
+      "description": null,
+      "products": [
+        "GS-1811"
+      ]
+    },
+    {
+      "product_id": 212,
+      "name": "Yescarta (AXI-CEL), rituximab, lenalidomide, cyclophosphamide, doxorubicin, vincristine, prednisone, bendamustine",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Rituximab",
+        "Lenalidomide",
+        "Cyclophosphamide",
+        "Doxorubicin",
+        "Vincristine",
+        "Prednisone",
+        "Bendamustine"
+      ]
+    },
+    {
+      "product_id": 213,
+      "name": "Nab-paclitaxel and Paclitaxel",
+      "description": null,
+      "products": [
+        "Nab-Paclitaxel",
+        "Paclitaxel"
+      ]
+    },
+    {
+      "product_id": 214,
+      "name": "CILO/FIR FCD, Semaglutide",
+      "description": null,
+      "products": [
+        "Semaglutide"
+      ]
+    },
+    {
+      "product_id": 215,
+      "name": "GS-4721 Magrolimab, Bevacizumab, Leucovorin, Levoleucovorin, Fluorouracil, and Irinotecan",
+      "description": "(GS-US-587-6156)",
+      "products": [
+        "Magrolimab",
+        "Bevacizumab",
+        "Leucovorin",
+        "Levoleucovorin",
+        "Fluorouracil",
+        "Irinotecan"
+      ]
+    },
+    {
+      "product_id": 216,
+      "name": "Islatravir/GS-6207 Lenacapavir FDC",
+      "description": "FDC of LEN/ISLA",
+      "products": [
+        "Islatravir",
+        "Lenacapavir (GS-6207)"
+      ]
+    },
+    {
+      "product_id": 218,
+      "name": "Islatravir",
+      "description": null,
+      "products": [
+        "Islatravir"
+      ]
+    },
+    {
+      "product_id": 219,
+      "name": "GS-4721 Magrolimab, Azacitidine, Venetoclax, Mitoxantrone, Etoposide, Cytarabine",
+      "description": null,
+      "products": [
+        "Magrolimab",
+        "Azacitidine",
+        "Venetoclax",
+        "Etoposide",
+        "Cytarabine"
+      ]
+    },
+    {
+      "product_id": 220,
+      "name": "KTE-X19 and Tecartus (BREXU-CEL)",
+      "description": null,
+      "products": [
+        "Tecartus"
+      ]
+    },
+    {
+      "product_id": 221,
+      "name": "Veklury (RDV)",
+      "description": null,
+      "products": [
+        "Veklury"
+      ]
+    },
+    {
+      "product_id": 222,
+      "name": "GS-0272",
+      "description": null,
+      "products": [
+        "GS-0272"
+      ]
+    },
+    {
+      "product_id": 223,
+      "name": "KTE-C19 (axicabtagene ciloleucel), Tecartus (BREXU-CEL), KITE-222, KITE-363, KITE-439, KITE-585 and KITE-718",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Tecartus",
+        "KITE-222",
+        "KITE-363",
+        "KITE-439",
+        "KITE-585",
+        "KITE-718"
+      ]
+    },
+    {
+      "product_id": 224,
+      "name": "Sunlenca (LEN), GS-5423 Teropavimab, GS-2872 Zinlirvimab",
+      "description": null,
+      "products": [
+        "Sunlenca",
+        "Teropavimab",
+        "Zinlirvimab"
+      ]
+    },
+    {
+      "product_id": 225,
+      "name": "GS-6212",
+      "description": null,
+      "products": [
+        "GS-6212"
+      ]
+    },
+    {
+      "product_id": 226,
+      "name": "GS-2829 + GS-6779 Hookipa HBV Vaccine",
+      "description": "GS-2829 + GS-6779 Hookipa HBV Vaccine (642) - GS-US-642-5670",
+      "products": []
+    },
+    {
+      "product_id": 227,
+      "name": "Scripps prodrug",
+      "description": "prodrug ISLA",
+      "products": []
+    },
+    {
+      "product_id": 228,
+      "name": "KITE-197",
+      "description": null,
+      "products": [
+        "KITE-197"
+      ]
+    },
+    {
+      "product_id": 229,
+      "name": "Trodelvy (SG), Avelumab",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Avelumab"
+      ]
+    },
+    {
+      "product_id": 230,
+      "name": "Letairis",
+      "description": null,
+      "products": [
+        "Letairis"
+      ]
+    },
+    {
+      "product_id": 231,
+      "name": "Letairis (ABS)",
+      "description": null,
+      "products": [
+        "Letairis"
+      ]
+    },
+    {
+      "product_id": 232,
+      "name": "Letairis (ambrisentan)",
+      "description": null,
+      "products": [
+        "Letairis"
+      ]
+    },
+    {
+      "product_id": 233,
+      "name": "CART-ddBCMA/Kite-772",
+      "description": null,
+      "products": [
+        "CART-ddBCMA/Kite-772"
+      ]
+    },
+    {
+      "product_id": 234,
+      "name": "CART-ddBCMA/anito-cel",
+      "description": null,
+      "products": [
+        "Anito-cel"
+      ]
+    },
+    {
+      "product_id": 235,
+      "name": "Sacituzumab govitecan; IDE397",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "IDE397"
+      ]
+    },
+    {
+      "product_id": 236,
+      "name": "Sacituzumab govitecan; DF1001",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "DF1001"
+      ]
+    },
+    {
+      "product_id": 237,
+      "name": "Nivolumab",
+      "description": null,
+      "products": [
+        "Nivolumab"
+      ]
+    },
+    {
+      "product_id": 239,
+      "name": "Pemetrexed",
+      "description": null,
+      "products": [
+        "Pemetrexed"
+      ]
+    },
+    {
+      "product_id": 240,
+      "name": "GS-6207 Lenacapavir, GS-9883 Bictegravir/GS-6207 Lenacapavir Fixed-Dose Combination, Bictegravir/Emtricitabine/Tenofovir Alafenamide",
+      "description": null,
+      "products": [
+        "Lenacapavir (GS-6207)",
+        "Bictegravir",
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 241,
+      "name": "GS-1427",
+      "description": null,
+      "products": [
+        "GS-1427"
+      ]
+    },
+    {
+      "product_id": 243,
+      "name": "Ustekinumab",
+      "description": null,
+      "products": [
+        "Ustekinumab"
+      ]
+    },
+    {
+      "product_id": 244,
+      "name": "B/F/TAF",
+      "description": null,
+      "products": [
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 245,
+      "name": "Atazanavir",
+      "description": null,
+      "products": [
+        "Reyataz"
+      ]
+    },
+    {
+      "product_id": 246,
+      "name": "Lopinavir/Ritonavir",
+      "description": null,
+      "products": [
+        "Lopinavir/Ritonavir"
+      ]
+    },
+    {
+      "product_id": 247,
+      "name": "Enfortumab Vedotin",
+      "description": null,
+      "products": [
+        "Enfortumab Vedotin"
+      ]
+    },
+    {
+      "product_id": 248,
+      "name": "Quemliclustat",
+      "description": null,
+      "products": [
+        "Quemliclustat"
+      ]
+    },
+    {
+      "product_id": 249,
+      "name": "Cisplatin, Carboplatin, Paclitaxel, Nab-Paclitaxel, Pemetrexed, Docetaxel",
+      "description": null,
+      "products": [
+        "Cisplatin",
+        "Carboplatin",
+        "Paclitaxel",
+        "Nab-Paclitaxel",
+        "Pemetrexed",
+        "Docetaxel"
+      ]
+    },
+    {
+      "product_id": 250,
+      "name": "Yescarta (AXI-CEL), Etoposide, Prednisone, Vincristine, Cyclophosphamide, Doxorubicin, and Rituximab",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Etoposide",
+        "Prednisone",
+        "Vincristine",
+        "Cyclophosphamide",
+        "Doxorubicin",
+        "Rituximab"
+      ]
+    },
+    {
+      "product_id": 251,
+      "name": "Sacituzumab Govitecan, Paclitaxel and Doxorubicin",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Paclitaxel",
+        "Doxorubicin"
+      ]
+    },
+    {
+      "product_id": 252,
+      "name": "Livdelzi (SEL)",
+      "description": null,
+      "products": [
+        "Livdelzi"
+      ]
+    },
+    {
+      "product_id": 253,
+      "name": "Sunlenca (LEN)/Islatravir, Biktarvy (BIC/FTC/TAF)",
+      "description": null,
+      "products": [
+        "Sunlenca",
+        "Islatravir",
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 254,
+      "name": "Sunlenca (LEN)/Islatravir",
+      "description": null,
+      "products": [
+        "Sunlenca",
+        "Islatravir"
+      ]
+    },
+    {
+      "product_id": 255,
+      "name": "Biktarvy (BIC/TAF/FTC), Truvada (FTC/TDF), Dolutegravir",
+      "description": null,
+      "products": [
+        "Biktarvy",
+        "Truvada",
+        "Dolutegravir"
+      ]
+    },
+    {
+      "product_id": 256,
+      "name": "Trodelvy (SG), Carboplatin, Gemcitabine, nab-Paclitaxel, Paclitaxel, Pembrolizumab",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Carboplatin",
+        "Gemcitabine",
+        "Nab-Paclitaxel",
+        "Paclitaxel",
+        "Pembrolizumab"
+      ]
+    },
+    {
+      "product_id": 260,
+      "name": "Trodelvy (SG), Capecitabine, Pembrolizumab",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Capecitabine",
+        "Pembrolizumab"
+      ]
+    },
+    {
+      "product_id": 261,
+      "name": "Trodelvy (SG), Capecitabine, nab- Paclitaxel, Paclitaxel",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Capecitabine",
+        "Nab-Paclitaxel",
+        "Paclitaxel"
+      ]
+    },
+    {
+      "product_id": 262,
+      "name": "Trodelvy (SG), Doxoribicin, Paclitaxel",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Paclitaxel"
+      ]
+    },
+    {
+      "product_id": 263,
+      "name": "Yescarta (AXI-CEL), Bendamustine, Cyclophosphamide, Doxorubicin, Lenalidomide, Prednisone, Vincristine, Rituximab",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Bendamustine",
+        "Cyclophosphamide",
+        "Doxorubicin",
+        "Lenalidomide",
+        "Prednisone",
+        "Vincristine",
+        "Rituximab"
+      ]
+    },
+    {
+      "product_id": 264,
+      "name": "Yescarta (AXI-CEL), Cyclophosphamide, Doxorubicin, Etoposide, Prednisone, Rituximab, Vincristine",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Cyclophosphamide",
+        "Doxorubicin",
+        "Etoposide",
+        "Prednisone",
+        "Rituximab",
+        "Vincristine"
+      ]
+    },
+    {
+      "product_id": 265,
+      "name": "Sunlenca/Yeztugo (Lenacapavir)",
+      "description": null,
+      "products": [
+        "Sunlenca",
+        "Yeztugo"
+      ]
+    },
+    {
+      "product_id": 266,
+      "name": "Vemlidy (TAF)",
+      "description": null,
+      "products": [
+        "Vemlidy"
+      ]
+    },
+    {
+      "product_id": 269,
+      "name": "GS-9674 Cilofexor/GS-0976 Firsocostat, Semaglutide",
+      "description": null,
+      "products": [
+        "Cilofexor",
+        "Firsocostat",
+        "Semaglutide"
+      ]
+    },
+    {
+      "product_id": 270,
+      "name": "GS-5290 Tilpisertib Fosmecarbil",
+      "description": null,
+      "products": [
+        "Tilpisertib fosmecarbil"
+      ]
+    },
+    {
+      "product_id": 271,
+      "name": "GS-4721 Magrolimab, Azacitidine, Cytarabine, Daunorubicin, Idarubicin, Venetoclax",
+      "description": null,
+      "products": [
+        "Magrolimab",
+        "Azacitidine",
+        "Cytarabine",
+        "Daunorubicin",
+        "Idarubicin",
+        "Venetoclax"
+      ]
+    },
+    {
+      "product_id": 272,
+      "name": "Trodelvy (SG)",
+      "description": null,
+      "products": [
+        "Trodelvy"
+      ]
+    },
+    {
+      "product_id": 273,
+      "name": "Trodelvy (SG), Docetaxel",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Docetaxel"
+      ]
+    },
+    {
+      "product_id": 274,
+      "name": "Trodelvy (SG), Pembrolizumab, nab-Paclitaxel, Paclitaxel, Gemcitabine and Carboplatin",
+      "description": null,
+      "products": [
+        "Trodelvy",
+        "Pembrolizumab",
+        "Nab-Paclitaxel",
+        "Paclitaxel",
+        "Gemcitabine",
+        "Carboplatin"
+      ]
+    },
+    {
+      "product_id": 275,
+      "name": "GS-9883 Bictegravir, GS-9883 Bictegravir/GS-6207 Lenacapavir, Sunlenca (LEN)",
+      "description": null,
+      "products": [
+        "Bictegravir",
+        "Lenacapavir (GS-6207)",
+        "Sunlenca"
+      ]
+    },
+    {
+      "product_id": 276,
+      "name": "GS-9883 Bictegravir/GS-6207 Lenacapavir, Biktarvy (BIC/FTC/TAF), Sunlenca (LEN)",
+      "description": null,
+      "products": [
+        "Bictegravir",
+        "Lenacapavir (GS-6207)",
+        "Sunlenca",
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 277,
+      "name": "Yescarta (AXI-CEL)",
+      "description": null,
+      "products": [
+        "Yescarta"
+      ]
+    },
+    {
+      "product_id": 278,
+      "name": "Tecartus (BREXU-CEL)",
+      "description": null,
+      "products": [
+        "Tecartus"
+      ]
+    },
+    {
+      "product_id": 279,
+      "name": "Tecartus (BREXU-CEL, Yescarta (AXI-CEL), KITE-222, KITE-363, KITE-439, KITE-585 and KITE-718",
+      "description": null,
+      "products": [
+        "Tecartus",
+        "Yescarta",
+        "KITE-222",
+        "KITE-363",
+        "KITE-439",
+        "KITE-585",
+        "KITE-718"
+      ]
+    },
+    {
+      "product_id": 280,
+      "name": "GS-9883 Bictegravir/GS-207 Lenacapavir",
+      "description": null,
+      "products": [
+        "Bictegravir",
+        "Sunlenca"
+      ]
+    },
+    {
+      "product_id": 281,
+      "name": "GS-5245 Obeldesivir",
+      "description": null,
+      "products": [
+        "Obeldesivir"
+      ]
+    },
+    {
+      "product_id": 282,
+      "name": "Islatravir/GS-6207 Lenacapavir, Biktarvy (BIC/FTC/TAF)",
+      "description": null,
+      "products": [
+        "Islatravir",
+        "Lenacapavir (GS-6207)",
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 283,
+      "name": "Islatravir/GS-6207 Lenacapavir",
+      "description": null,
+      "products": [
+        "Islatravir",
+        "Lenacapavir (GS-6207)"
+      ]
+    },
+    {
+      "product_id": 284,
+      "name": "GS-4182",
+      "description": null,
+      "products": [
+        "GS-4182"
+      ]
+    },
+    {
+      "product_id": 285,
+      "name": "GS-1720/GS-4182",
+      "description": null,
+      "products": [
+        "GS-1720/GS-4182"
+      ]
+    },
+    {
+      "product_id": 286,
+      "name": "Doxorubicin",
+      "description": null,
+      "products": [
+        "Doxorubicin"
+      ]
+    },
+    {
+      "product_id": 287,
+      "name": "GS-0680 Quemliclustat",
+      "description": null,
+      "products": [
+        "Quemliclustat"
+      ]
+    },
+    {
+      "product_id": 288,
+      "name": "Viread (TDF)",
+      "description": null,
+      "products": [
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 289,
+      "name": "Descovy (FTC/TAF)",
+      "description": null,
+      "products": [
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 290,
+      "name": "Descovy (FTC/TAF) ATV",
+      "description": null,
+      "products": [
+        "Descovy",
+        "Reyataz"
+      ]
+    },
+    {
+      "product_id": 291,
+      "name": "Descovy (FTC/TAF) ATV + Tybost (COBI) Combination product",
+      "description": null,
+      "products": [
+        "Descovy",
+        "Reyataz",
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 292,
+      "name": "GS-5423 Teropavimab",
+      "description": null,
+      "products": [
+        "Teropavimab"
+      ]
+    },
+    {
+      "product_id": 293,
+      "name": "GS-2872 Zinlirvimab",
+      "description": null,
+      "products": [
+        "Zinlirvimab"
+      ]
+    },
+    {
+      "product_id": 294,
+      "name": "GS-9883 Bictegravir",
+      "description": null,
+      "products": [
+        "Bictegravir"
+      ]
+    },
+    {
+      "product_id": 295,
+      "name": "GS-9883 Bictegravir/GS-6207 Lenacapavir",
+      "description": null,
+      "products": [
+        "Bictegravir",
+        "Lenacapavir (GS-6207)"
+      ]
+    },
+    {
+      "product_id": 296,
+      "name": "Hepcludex (BLV)",
+      "description": null,
+      "products": [
+        "Hepcludex"
+      ]
+    },
+    {
+      "product_id": 297,
+      "name": "Nab-Paclitaxel",
+      "description": null,
+      "products": [
+        "Nab-Paclitaxel"
+      ]
+    },
+    {
+      "product_id": 298,
+      "name": "GS-9674 Cilofexor",
+      "description": null,
+      "products": [
+        "Cilofexor"
+      ]
+    },
+    {
+      "product_id": 299,
+      "name": "GS-9674 Cilofexor/GS-0976 Firsocostat",
+      "description": null,
+      "products": [
+        "Cilofexor",
+        "Firsocostat"
+      ]
+    },
+    {
+      "product_id": 300,
+      "name": "Semaglutide",
+      "description": null,
+      "products": [
+        "Semaglutide"
+      ]
+    },
+    {
+      "product_id": 301,
+      "name": "GS-9688 Selgantolimod",
+      "description": null,
+      "products": [
+        "Selgantolimod"
+      ]
+    },
+    {
+      "product_id": 302,
+      "name": "VIR-2218",
+      "description": null,
+      "products": [
+        "VIR-2218"
+      ]
+    },
+    {
+      "product_id": 303,
+      "name": "Daunorubicin",
+      "description": null,
+      "products": [
+        "Daunorubicin"
+      ]
+    },
+    {
+      "product_id": 304,
+      "name": "Idarubicin",
+      "description": null,
+      "products": [
+        "Idarubicin"
+      ]
+    },
+    {
+      "product_id": 305,
+      "name": "Fluorouracil",
+      "description": null,
+      "products": [
+        "Fluorouracil"
+      ]
+    },
+    {
+      "product_id": 307,
+      "name": "KITE-363",
+      "description": null,
+      "products": [
+        "KITE-363"
+      ]
+    },
+    {
+      "product_id": 308,
+      "name": "KITE-439",
+      "description": null,
+      "products": [
+        "KITE-439"
+      ]
+    },
+    {
+      "product_id": 309,
+      "name": "KITE-585",
+      "description": null,
+      "products": [
+        "KITE-585"
+      ]
+    },
+    {
+      "product_id": 310,
+      "name": "KITE-718",
+      "description": null,
+      "products": [
+        "KITE-718"
+      ]
+    },
+    {
+      "product_id": 311,
+      "name": "DF1001",
+      "description": null,
+      "products": [
+        "DF1001"
+      ]
+    },
+    {
+      "product_id": 312,
+      "name": "IDE397",
+      "description": null,
+      "products": [
+        "IDE397"
+      ]
+    },
+    {
+      "product_id": 313,
+      "name": "Cyclophosphamide",
+      "description": null,
+      "products": [
+        "Cyclophosphamide"
+      ]
+    },
+    {
+      "product_id": 314,
+      "name": "Lenalidomide",
+      "description": null,
+      "products": [
+        "Lenalidomide"
+      ]
+    },
+    {
+      "product_id": 315,
+      "name": "Vincristine",
+      "description": null,
+      "products": [
+        "Vincristine"
+      ]
+    },
+    {
+      "product_id": 316,
+      "name": "Etoposide",
+      "description": null,
+      "products": [
+        "Etoposide"
+      ]
+    },
+    {
+      "product_id": 317,
+      "name": "Prednisone",
+      "description": null,
+      "products": [
+        "Prednisone"
+      ]
+    },
+    {
+      "product_id": 318,
+      "name": "Bevacizumab",
+      "description": null,
+      "products": [
+        "Bevacizumab"
+      ]
+    },
+    {
+      "product_id": 319,
+      "name": "Leucovorin",
+      "description": null,
+      "products": [
+        "Leucovorin"
+      ]
+    },
+    {
+      "product_id": 320,
+      "name": "Levoleucovorin",
+      "description": null,
+      "products": [
+        "Levoleucovorin"
+      ]
+    },
+    {
+      "product_id": 322,
+      "name": "Irinotecan",
+      "description": null,
+      "products": [
+        "Irinotecan"
+      ]
+    },
+    {
+      "product_id": 323,
+      "name": "SL/LEN Oral Combo",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 324,
+      "name": "ISL/LEN Oral Combo",
+      "description": null,
+      "products": [
+        "Islatravir"
+      ]
+    },
+    {
+      "product_id": 325,
+      "name": "Stribild (EVG/COBI/FTC/TDF)",
+      "description": null,
+      "products": [
+        "Stribild"
+      ]
+    },
+    {
+      "product_id": 328,
+      "name": "Abacavir/Dolutegravir/Lamivudine",
+      "description": null,
+      "products": [
+        "Abacavir/Dolutegravir/Lamivudine"
+      ]
+    },
+    {
+      "product_id": 329,
+      "name": "Dolutegravir/Lamivudine/Tenofovir Disoproxil FUMARATE",
+      "description": null,
+      "products": [
+        "Dolutegravir/Lamivudine",
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 330,
+      "name": "Dolutegravir/Lamivudine",
+      "description": null,
+      "products": [
+        "Dolutegravir/Lamivudine"
+      ]
+    },
+    {
+      "product_id": 331,
+      "name": "Raltegravir",
+      "description": null,
+      "products": [
+        "Raltegravir"
+      ]
+    },
+    {
+      "product_id": 332,
+      "name": "Lamivudine/Tenofovir Disoproxil Fumarate",
+      "description": null,
+      "products": [
+        "Lamivudine",
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 333,
+      "name": "Cobicistat/Darunavir/Emtricitabine/Tenofovir Alafenamide Fumarate",
+      "description": null,
+      "products": [
+        "Tybost",
+        "Prezista",
+        "Descovy"
+      ]
+    },
+    {
+      "product_id": 334,
+      "name": "Doravirine",
+      "description": null,
+      "products": [
+        "Doravirine"
+      ]
+    },
+    {
+      "product_id": 335,
+      "name": "Doravirine/Lamivudine/Tenofovir Disoproxil Fumarate",
+      "description": null,
+      "products": [
+        "Doravirine",
+        "Lamivudine",
+        "Viread"
+      ]
+    },
+    {
+      "product_id": 336,
+      "name": "STAR0602, Trodelvy (SG)",
+      "description": null,
+      "products": [
+        "Trodelvy"
+      ]
+    },
+    {
+      "product_id": 337,
+      "name": "KITE-772 Anitocabtagene Autoleucel",
+      "description": null,
+      "products": [
+        "Anito-cel"
+      ]
+    },
+    {
+      "product_id": 338,
+      "name": "Bortezomib",
+      "description": null,
+      "products": [
+        "Bortezomib"
+      ]
+    },
+    {
+      "product_id": 339,
+      "name": "Carfilzomib",
+      "description": null,
+      "products": [
+        "Carfilzomib"
+      ]
+    },
+    {
+      "product_id": 340,
+      "name": "Daratumumab",
+      "description": null,
+      "products": [
+        "Daratumumab"
+      ]
+    },
+    {
+      "product_id": 341,
+      "name": "Dexamethasone",
+      "description": null,
+      "products": [
+        "Dexamethasone"
+      ]
+    },
+    {
+      "product_id": 342,
+      "name": "Pomalidomide",
+      "description": null,
+      "products": [
+        "Pomalidomide"
+      ]
+    },
+    {
+      "product_id": 343,
+      "name": "Acetaminophen (paracetamol)",
+      "description": null,
+      "products": [
+        "Acetaminophen"
+      ]
+    },
+    {
+      "product_id": 344,
+      "name": "Diphenhydramine",
+      "description": null,
+      "products": [
+        "Diphenhydramine"
+      ]
+    },
+    {
+      "product_id": 345,
+      "name": "Tocilizumab",
+      "description": null,
+      "products": [
+        "Tocilizumab"
+      ]
+    },
+    {
+      "product_id": 350,
+      "name": "Methylprednisolone",
+      "description": null,
+      "products": [
+        "Methylprednisolone"
+      ]
+    },
+    {
+      "product_id": 351,
+      "name": "Acyclovir",
+      "description": null,
+      "products": [
+        "Acyclovir"
+      ]
+    },
+    {
+      "product_id": 352,
+      "name": "Famciclovir",
+      "description": null,
+      "products": [
+        "Famciclovir"
+      ]
+    },
+    {
+      "product_id": 353,
+      "name": "Levofloxacin",
+      "description": null,
+      "products": [
+        "Levofloxacin"
+      ]
+    },
+    {
+      "product_id": 354,
+      "name": "Posaconazole",
+      "description": null,
+      "products": [
+        "Posaconazole"
+      ]
+    },
+    {
+      "product_id": 355,
+      "name": "Amphotericin B",
+      "description": null,
+      "products": [
+        "Amphotericin B"
+      ]
+    },
+    {
+      "product_id": 356,
+      "name": "Isavuconazole",
+      "description": null,
+      "products": [
+        "Isavuconazole"
+      ]
+    },
+    {
+      "product_id": 357,
+      "name": "Cefepime",
+      "description": null,
+      "products": [
+        "Cefepime"
+      ]
+    },
+    {
+      "product_id": 358,
+      "name": "Piperacillin",
+      "description": null,
+      "products": [
+        "Piperacillin"
+      ]
+    },
+    {
+      "product_id": 359,
+      "name": "Tazobactam",
+      "description": null,
+      "products": [
+        "Tazobactam"
+      ]
+    },
+    {
+      "product_id": 360,
+      "name": "Meropenem",
+      "description": null,
+      "products": [
+        "Meropenem"
+      ]
+    },
+    {
+      "product_id": 361,
+      "name": "Vancomycin",
+      "description": null,
+      "products": [
+        "Vancomycin"
+      ]
+    },
+    {
+      "product_id": 362,
+      "name": "Mesna",
+      "description": null,
+      "products": [
+        "Mesna"
+      ]
+    },
+    {
+      "product_id": 363,
+      "name": "Fludarabine",
+      "description": null,
+      "products": [
+        "Fludarabine"
+      ]
+    },
+    {
+      "product_id": 364,
+      "name": "AVZO-021, Trodelvy (SG)",
+      "description": null,
+      "products": [
+        "Trodelvy"
+      ]
+    },
+    {
+      "product_id": 365,
+      "name": "Biktarvy (BIC/FTC/TAF), GS-1720, GS-1720/GS-4182 , GS-4182",
+      "description": null,
+      "products": [
+        "Biktarvy",
+        "GS-1720/GS-4182"
+      ]
+    },
+    {
+      "product_id": 366,
+      "name": "Acetaminophen (paracetamol), Acyclovir, Amphotericin B, Bortezomib, Carfilzomib, Cefepime, Cyclophosphamide, Daratumumab, Dexamethasone, Diphenhydramine, Famciclovir, Fludarabine, Isavuconazole, KITE-772 Anitocabtagene Autoleucel, Levofloxacin, Meropenem,",
+      "description": null,
+      "products": [
+        "Acetaminophen",
+        "Acyclovir",
+        "Amphotericin B",
+        "Bortezomib",
+        "Carfilzomib",
+        "Cefepime",
+        "Cyclophosphamide",
+        "Daratumumab",
+        "Dexamethasone",
+        "Diphenhydramine",
+        "Famciclovir",
+        "Fludarabine",
+        "Isavuconazole",
+        "Anito-cel",
+        "Levofloxacin",
+        "Meropenem"
+      ]
+    },
+    {
+      "product_id": 367,
+      "name": "KITE-753",
+      "description": null,
+      "products": [
+        "KITE-753"
+      ]
+    },
+    {
+      "product_id": 368,
+      "name": "Amrubicin",
+      "description": null,
+      "products": [
+        "Amrubicin"
+      ]
+    },
+    {
+      "product_id": 369,
+      "name": "Topotecan",
+      "description": null,
+      "products": [
+        "Topotecan"
+      ]
+    },
+    {
+      "product_id": 370,
+      "name": "GS-0151",
+      "description": null,
+      "products": [
+        "GS-0151"
+      ]
+    },
+    {
+      "product_id": 371,
+      "name": "methotrexate, hydroxychloroquine, chloroquine, sulfasalazine, leflunomide, prednisone, folic acid",
+      "description": null,
+      "products": [
+        "Methotrexate",
+        "Prednisone"
+      ]
+    },
+    {
+      "product_id": 372,
+      "name": "methotrexate, hydroxychloroquine, chloroquine, sulfasalazine, leflunomide, prednisone",
+      "description": null,
+      "products": [
+        "Methotrexate",
+        "Prednisone"
+      ]
+    },
+    {
+      "product_id": 373,
+      "name": "Famotidine, Hydrocortisone, Fosaprepitant, Aprepitant, Olanzapine, Dolasetron, Granisetron, Ondansetron, Palonosetron, Droperidol, Haloperidol, Dronabinol, Nabilone, Filgrastim, Pegfilgrastim, Darbepoetin, Denosumab, Pamidronate, Ibandronate, Alendronate,",
+      "description": "GS-US-598-6168",
+      "products": []
+    },
+    {
+      "product_id": 374,
+      "name": "Zoledronate, Minodronate, Risedronate, Loperamide",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 375,
+      "name": "zimberelimab, COM503",
+      "description": null,
+      "products": [
+        "Zimberelimab"
+      ]
+    },
+    {
+      "product_id": 376,
+      "name": "Lyvdelzi",
+      "description": null,
+      "products": [
+        "Lyvdelzi"
+      ]
+    },
+    {
+      "product_id": 377,
+      "name": "GS-3242",
+      "description": null,
+      "products": [
+        "GS-3242"
+      ]
+    },
+    {
+      "product_id": 378,
+      "name": "GS-4321",
+      "description": null,
+      "products": [
+        "GS-4321"
+      ]
+    },
+    {
+      "product_id": 379,
+      "name": "GS-1219",
+      "description": null,
+      "products": [
+        "GS-1219"
+      ]
+    },
+    {
+      "product_id": 380,
+      "name": "PD-L1 (SP263) CDx Assay, zimberelimab, domvanalimab",
+      "description": null,
+      "products": [
+        "Zimberelimab",
+        "Domvanalimab"
+      ]
+    },
+    {
+      "product_id": 381,
+      "name": "Yeytuo (Lenacapavir)",
+      "description": null,
+      "products": [
+        "Yeytuo"
+      ]
+    },
+    {
+      "product_id": 382,
+      "name": "zimberelimab, XTX301",
+      "description": null,
+      "products": [
+        "Zimberelimab"
+      ]
+    },
+    {
+      "product_id": 383,
+      "name": "Abacavir/Lamivudine",
+      "description": null,
+      "products": [
+        "Abacavir/Lamivudine"
+      ]
+    },
+    {
+      "product_id": 384,
+      "name": "DARUNAVIR-COBICISTAT",
+      "description": null,
+      "products": [
+        "Prezista",
+        "Tybost"
+      ]
+    },
+    {
+      "product_id": 385,
+      "name": "Lamivudine",
+      "description": null,
+      "products": [
+        "Lamivudine"
+      ]
+    },
+    {
+      "product_id": 386,
+      "name": "Encequidar",
+      "description": null,
+      "products": [
+        "Encequidar"
+      ]
+    },
+    {
+      "product_id": 387,
+      "name": "axicabtagene ciloleucel; brexucabtagene autoleucel",
+      "description": null,
+      "products": [
+        "Yescarta",
+        "Tecartus"
+      ]
+    },
+    {
+      "product_id": 389,
+      "name": "rifluridine-Tipiracil",
+      "description": null,
+      "products": [
+        "rifluridine-Tipiracil"
+      ]
+    },
+    {
+      "product_id": 390,
+      "name": "Trifluridine-Tipiracil",
+      "description": null,
+      "products": [
+        "Trifluridine-Tipiracil"
+      ]
+    },
+    {
+      "product_id": 391,
+      "name": "Anitocabtagene autoleucel",
+      "description": null,
+      "products": [
+        "Anito-cel"
+      ]
+    },
+    {
+      "product_id": 392,
+      "name": "Lurbinectedin",
+      "description": null,
+      "products": [
+        "Lurbinectedin"
+      ]
+    },
+    {
+      "product_id": 393,
+      "name": "Cabotegravir",
+      "description": null,
+      "products": [
+        "Cabotegravir"
+      ]
+    },
+    {
+      "product_id": 394,
+      "name": "INT2104",
+      "description": null,
+      "products": [
+        "INT2104"
+      ]
+    },
+    {
+      "product_id": 395,
+      "name": "PhenoSense HIV Monoclonal Antibody Assay",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 396,
+      "name": "Stable Baseline Regimen",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 400,
+      "name": "PhenoSense® HIV Monoclonal Antibody (mAb) Assay for Lenacapavir/Teropavimab /Zinlirvimab",
+      "description": null,
+      "products": [
+        "Sunlenca",
+        "Teropavimab",
+        "Zinlirvimab"
+      ]
+    },
+    {
+      "product_id": 401,
+      "name": "Tempus xT CDx MTAP",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 402,
+      "name": "GS-0201",
+      "description": null,
+      "products": [
+        "GS-0201"
+      ]
+    },
+    {
+      "product_id": 403,
+      "name": "GS-5718",
+      "description": null,
+      "products": [
+        "GS-5718"
+      ]
+    },
+    {
+      "product_id": 404,
+      "name": "Seladelpar",
+      "description": null,
+      "products": [
+        "Livdelzi"
+      ]
+    },
+    {
+      "product_id": 406,
+      "name": "Cilofexor",
+      "description": null,
+      "products": [
+        "Cilofexor"
+      ]
+    },
+    {
+      "product_id": 407,
+      "name": "Bictegravir/Emtricitabine/Tenofovir Alafenamide (B/F/TAF)",
+      "description": null,
+      "products": [
+        "Biktarvy"
+      ]
+    },
+    {
+      "product_id": 408,
+      "name": "TUB-040 (GS-8824)",
+      "description": null,
+      "products": [
+        "TUB-040"
+      ]
+    },
+    {
+      "product_id": 409,
+      "name": "TUB-040 (GS-8824), NaPi2b AV25 IHC Assay",
+      "description": null,
+      "products": [
+        "TUB-040"
+      ]
+    },
+    {
+      "product_id": 410,
+      "name": "GS-1179, Valacyclovir, HSV Western Blot assay",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 411,
+      "name": "Isatuximab",
+      "description": null,
+      "products": [
+        "Isatuximab"
+      ]
+    },
+    {
+      "product_id": 412,
+      "name": "Proviral HIV DNA Genotyping Assay",
+      "description": null,
+      "products": []
+    },
+    {
+      "product_id": 414,
+      "name": "Subcutaneous Lenacapavir device constituents",
+      "description": null,
+      "products": [
+        "Sunlenca"
+      ]
+    },
+    {
+      "product_id": 415,
+      "name": "Proviral Genotyping Assay for Lenacapavir/Teropavimab /Zinlirvimab",
+      "description": null,
+      "products": [
+        "Sunlenca",
+        "Teropavimab",
+        "Zinlirvimab"
+      ]
+    },
+    {
+      "product_id": 416,
+      "name": "HSV1-2 Western Blot Assay for GS-1179",
+      "description": null,
+      "products": []
+    }
+  ]
+}

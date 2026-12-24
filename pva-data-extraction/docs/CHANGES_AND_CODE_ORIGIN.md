@@ -248,8 +248,8 @@ Validator files changed since the last sync (17 Dec, 16:00), found by modificati
 
 | Validator file | Change | Action in this branch |
 |---|---|---|
-| `src/inventory_sharepoint_paginated.py` | Removed `File_x0020_Size` from `$select` (cause of HTTP 400); reads `odata.nextLink`; raises HTTP errors with body text. Now lists {library files} SDEA files | **Already covered**: `src/sharepoint/client.py` has both fixes since round 1 and lists the same {library files} files |
-| `src/match_excel_sharepoint.py` (new) | Matches `document_register.xlsx` ({register rows} rows) to SharePoint files by the `<DocumentID>_` file-name prefix | **Ported** (below) |
+| `src/inventory_sharepoint_paginated.py` | Removed `File_x0020_Size` from `$select` (cause of HTTP 400); reads `odata.nextLink`; raises HTTP errors with body text. Now lists 10,129 SDEA files | **Already covered**: `src/sharepoint/client.py` has both fixes since round 1 and lists the same 10,129 files |
+| `src/match_excel_sharepoint.py` (new) | Matches `document_register.xlsx` (3,370 rows) to SharePoint files by the `<DocumentID>_` file-name prefix | **Ported** (below) |
 | `document_register.xlsx` (new) | Document register: DocumentID, ContractID, DocumentTypeID, Name, CreationDate, Active, Classtype, DocumentType | **Not copied** (business data); referenced by path, git-ignored patterns added |
 | `reports/inventory/*`, `excel_matching/*` | Generated reports | Not copied |
 
@@ -266,9 +266,9 @@ New and changed files:
 
 Verification:
 
-- Port vs validator output, from the validator's own inventory CSV: **identical** for all {register rows} rows ({register rows} MATCHED).
-- Port vs live read-only SharePoint listing: **identical** ({register rows} MATCHED, 0 review/missing/ambiguous).
-  Additionally **{unregistered files} of the {library files} SharePoint files are not in the Active register** (likely inactive documents; to confirm).
+- Port vs validator output, from the validator's own inventory CSV: **identical** for all 3,370 rows (3,370 MATCHED).
+- Port vs live read-only SharePoint listing: **identical** (3,370 MATCHED, 0 review/missing/ambiguous).
+  Additionally **6,759 of the 10,129 SharePoint files are not in the Active register** (likely inactive documents; to confirm). Counts as measured in the 21 Dec full run.
 - Pipeline with `--register` on the first 60 SdeaLibrary files (in memory, OCR on):
   25 found in the register; type check **5 consistent, 6 mismatch, 1 not comparable**.
   The mismatches are e-mail notifications, memos to file, an MPTL and a delegation agreement that the
@@ -321,3 +321,22 @@ have them; it also stopped responding because every request re-read the growing 
 insufficient_text 668, unsupported_format 466 (427 .msg, 35 .eml, 2 .doc, 2 without extension), duplicate_content 130.
 Template status: 1,721 unverified candidate, 167 ambiguous, 140 no template for document type, 29 no family templates,
 49 unclassified. Register type check: 1,364 consistent, 700 mismatch, 42 not comparable.
+
+## 8. Round 9 - production readiness (21 Dec 2026)
+
+Driven by the measured full-register run of 18 Dec (3,370 documents) and the requirements from the
+SDEA Data Extraction meeting (18 Dec). All code is new or modified in this repository; no code was
+copied from outside sources. Reference data (product catalog, countries) is public product/country
+information maintained in `config/reference_data/`.
+
+| Area | Change | Why (evidence from the 18 Dec run) |
+|---|---|---|
+| `content_parser.py` | `.msg` (olefile) and `.eml` parsers; short documents >= `PVA_MIN_TEXT_CHARS` processed and flagged `short_text`; OCR of near-empty pages | 462 e-mails were `unsupported_format`; 668 short memos/notifications were rejected as `insufficient_text` |
+| `rule_based_family_matcher.py` | File name used as title evidence (method `FILE_NAME`), e-mail header detection, families `SDEA_AGREEMENT`, `AGREEMENT_SUMMARY`, `INTERNAL_MEMO`; MPTL rules corrected ("Medicinal Products and Territories List", previously "Master Product Transfer Letter") | 578 register "Summary" documents (memos, e-mails) were classified as contact lists/ACRDs; 70 MPTLs were classified as PVA agreements |
+| `template_match_service.py` | `SDEA_AGREEMENT` ranked against PVA templates (`family_equivalence`, confidence capped at medium) | Business clarification: PVA and SDEA are the same document type |
+| `document_pipeline.py` | Register lookup before processing; `--scope agreements` (default); `--text-cache` and `--source replay`; run manifest and `manifest.csv`; contract enrichment | Data extraction only for the 716 agreements; reproducible re-runs; provenance of every run |
+| `business_metadata.py`, `reference_data.py` | Product catalog (brand, ingredient, codes, therapeutic area), territory patterns (definitions, CTSRP allocated countries, appendix lists, addressee country), provisional third-party vocabularies, `contractual_obligations`, `financial_terms`, file-name partner/effective date, Gilead-group exclusion | Products missing on 608/704 agreements, therapeutic area on 608, territory on 684, third-party category on 704 |
+| `contract_enrichment.py` | Missing agreement fields filled from the same contract's MPTL/summary (`source = related_document`, always `review_required`) | Distributor PVAs list products and territories in the MPTL |
+| `document_register.py` | Optional SharePoint ID column as primary key (`PVA_REGISTER_ID_FIELD`), `ID_CONFLICT`, `match_basis` | Register identity no longer depends only on file-name prefixes |
+| `ground_truth_validation.py`, `compare_runs.py`, `sharepoint/preflight.py` | Accuracy/delta against reviewed data or an SDEA export; run comparison; read-only preflight | Acceptance evidence, reproducibility, safe production start |
+| Clean-up | Removed empty placeholder modules, `*_bkp.py`, `metadata_extractor copy.py`; untracked `__pycache__`; `pytest.ini`; verified `requirements.txt`; `bulk_processor` deprecated | Repository hygiene; one supported processing path |

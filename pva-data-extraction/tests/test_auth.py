@@ -1,3 +1,4 @@
+# pylint: disable=unused-argument  # fakes accept the same arguments as the objects they replace
 import subprocess
 
 import pytest
@@ -24,9 +25,12 @@ class TokenHttp:
         class Response:
             status_code = 200
 
-            def json(self_inner):
-                return payload
-        return Response()
+            def __init__(self, body):
+                self.body = body
+
+            def json(self):
+                return self.body
+        return Response(payload)
 
 
 def provider(http, runner=None, clock=lambda: 1000.0):

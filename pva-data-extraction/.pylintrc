@@ -1,0 +1,36 @@
+[MAIN]
+# Imports are written from the project root ("from src.extraction import ..."); make it importable
+# whether Pylint runs from this folder or from the repository root (VS Code workspace).
+init-hook=import os, sys; [sys.path.insert(0, p) for p in (os.path.join(os.getcwd(), "pva-data-extraction"), os.getcwd()) if os.path.isdir(os.path.join(p, "src")) and p not in sys.path]
+ignore=.venv,output,__pycache__
+
+[FORMAT]
+# Project convention: 120-character lines.
+max-line-length=120
+# business_metadata.py holds the whole rule-based field extractor (one module by design).
+max-module-lines=1600
+# Long URLs and regular expressions may not be wrapped.
+ignore-long-lines=^\s*(# )?<?https?://\S+>?$
+
+[BASIC]
+# do_GET / do_POST are the method names http.server requires.
+good-names=i,j,k,n,m,p,q,r,s,t,v,x,_,do_GET,do_POST,do_HEAD
+
+[MESSAGES CONTROL]
+# Project conventions (not defects):
+#   C0114/C0115/C0116  docstrings only where the code needs explanation (module docstrings describe the tools)
+#   C0415              lazy imports: optional OCR/Word dependencies and avoiding import cycles
+#   W0718              the pipeline never stops on one document: every failure becomes a per-document status
+#   W0621              pytest fixtures are parameters named like the fixture; legacy command-line modules use
+#                      module-level demo variables with the same names as function parameters
+disable=missing-module-docstring,
+        missing-class-docstring,
+        missing-function-docstring,
+        import-outside-toplevel,
+        broad-exception-caught,
+        redefined-outer-name
+
+[DESIGN]
+# The extraction functions are long, flat rule lists by design; refactor hints are reported by VS Code as hints only.
+max-args=10
+max-positional-arguments=10

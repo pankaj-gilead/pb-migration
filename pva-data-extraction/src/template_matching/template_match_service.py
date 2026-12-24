@@ -20,11 +20,19 @@ module therefore ranks candidates by document-vs-template evidence only:
 The repository score is still reported as `repository_score` for comparison.
 
 Document types without any model template
------------------------------------------
-The template repository has no SDEA or agreement-summary model. Such documents
-are classified (e.g. as PVA_AGREEMENT) but must not be assigned a PVA template;
-status is NO_TEMPLATE_FOR_DOCUMENT_TYPE and the nearest templates are listed
-only as `closest_reference_templates`.
+------------------------------------------
+The template repository has no agreement-summary, internal-memo or termination-letter
+model. Such documents are classified but not assigned a template; status is
+NO_TEMPLATE_FOR_DOCUMENT_TYPE (or NO_FAMILY_TEMPLATES) and the nearest templates are
+listed only as `closest_reference_templates`.
+
+SDEA = PVA
+----------
+The business confirmed (SDEA Data Extraction meeting, 18 Dec) that PVA and SDEA (SDA)
+agreements are effectively the same document type; the PVA model documents are the
+current SDEA templates. SDEA_AGREEMENT documents are therefore ranked against the
+PVA_AGREEMENT templates (`template_family`), flagged with `family_equivalence`, and their
+confidence is capped at "medium" because legacy SDEAs pre-date the current PVA models.
 
 Confidence levels are NOT probabilities and are not calibrated against known
 document/template pairs:
@@ -46,27 +54,40 @@ TEXT_WEIGHT, HEADING_WEIGHT = 0.75, 0.25
 HIGH_SCORE, HIGH_MARGIN = 0.45, 0.10
 MEDIUM_SCORE, MEDIUM_MARGIN = 0.30, 0.05
 AMBIGUOUS_MARGIN = 0.02
+# Below this best score, a family with several templates reports LOW_SIMILARITY instead of a candidate.
+MIN_MATCH_SCORE = 0.10
 
 # business_metadata `type_of_document` values for which no model template exists.
 DOCUMENT_TYPES_WITHOUT_TEMPLATES = {
-    "Safety Data Exchange Agreement": "The template repository has no SDEA model template.",
     "Agreement Summary": "The template repository has no agreement-summary model template.",
     "Termination Document": "Termination letter templates are legacy .doc files not in the template repository.",
+    "Internal Memo": "The template repository has no internal-memo model template.",
+    "Letter of Intent": "The template repository has no letter-of-intent model template.",
 }
+
+# Families ranked against another family's templates (see "SDEA = PVA" above).
+TEMPLATE_FAMILY_EQUIVALENTS = {"SDEA_AGREEMENT": "PVA_AGREEMENT"}
+EQUIVALENCE_BASIS = ("PVA and SDEA agreements are the same document type (business clarification, "
+                     "SDEA Data Extraction meeting 18 Dec); PVA model documents are the SDEA templates.")
 
 EXTRACTION_RULE_SETS = {
     "PVA_AGREEMENT": "pva_agreement_rules",
+    "SDEA_AGREEMENT": "sdea_rules",
     "PVA_CONTACT_LIST": "contact_list_rules",
     "SDEA_CONTACT_LIST": "contact_list_rules",
     "CTSRP_CONTACT_LIST": "contact_list_rules",
     "CTSRP_AGREEMENT": "ctsrp_rules",
     "CTSRP_CHECKLIST": "checklist_rules",
     "PVA_NOTIFICATION": "notification_rules",
+    "AGREEMENT_SUMMARY": "summary_rules",
+    "INTERNAL_MEMO": "memo_rules",
+    "LETTER_OF_INTENT": "letter_of_intent_rules",
     "ACRD": "acrd_rules",
     "MPTL": "mptl_rules",
     "WORK_ORDER": "work_order_rules",
 }
 SDEA_RULE_SET = "sdea_rules"
+TITLE_LEVEL_METHODS = ("TITLE", "FILE_NAME")
 
 
 def load_template_repository(path=TEMPLATE_REPOSITORY_FILE):
@@ -80,7 +101,7 @@ def load_template_repository(path=TEMPLATE_REPOSITORY_FILE):
 
 def confidence_level(classification_method, top_score, second_score):
     margin = top_score - second_score
-    if classification_method == "TITLE" and top_score >= HIGH_SCORE and margin >= HIGH_MARGIN:
+    if classification_method in TITLE_LEVEL_METHODS and top_score >= HIGH_SCORE and margin >= HIGH_MARGIN:
         return "high"
     if top_score >= MEDIUM_SCORE and margin >= MEDIUM_MARGIN:
         return "medium"
@@ -92,16 +113,55 @@ def match_score(candidate):
                  + HEADING_WEIGHT * float(candidate.get("heading_score") or 0), 4)
 
 
-def classify(parsed):
-    classification = classify_text(parsed.classification_text, parsed.title_hint)
-    return {
+EMAIL_TYPES = (".eml", ".msg")
+
+
+def classify(parsed, file_name=None, contract_class=None):
+    # An e-mail subject is not a document title ("RE: PVA contact list" is still an e-mail), and an
+    # e-mail's file name ("MPTL Side Letter.msg") names its topic, not its type: the header decides.
+    is_email = parsed.file_type in EMAIL_TYPES
+    title_hint = None if is_email else parsed.title_hint
+    classification = classify_text(parsed.classification_text, title_hint, None if is_email else file_name)
+    summary = {
         "family": classification.get("family"),
         "status": classification.get("status"),
         "method": classification.get("classification_method"),
         "rule_score": classification.get("score"),
         "matched_terms": classification.get("matched_terms", []),
         "all_scores": {k: v for k, v in (classification.get("all_scores") or {}).items() if v},
-    }, classification
+    }
+    align_with_contract_class(summary, classification, contract_class)
+    return summary, classification
+
+
+# The SDEA system's contract class (PVA / CTSRP) decides the agreement and contact-list family:
+# e.g. a "CTMA Supplement" registered under a PVA contract is ranked against PVA templates and
+# extracted with PVA rules. Measured on run replay_20261222_110608, the classifier's family
+# contradicted the contract class for 22 of 707 agreements (3.1%).
+FAMILY_FOR_CLASS = {
+    ("PVA_AGREEMENT", "CTSRP"): "CTSRP_AGREEMENT",
+    ("SDEA_AGREEMENT", "CTSRP"): "CTSRP_AGREEMENT",
+    ("CTSRP_AGREEMENT", "PVA"): "PVA_AGREEMENT",
+    ("PVA_CONTACT_LIST", "CTSRP"): "CTSRP_CONTACT_LIST",
+    ("SDEA_CONTACT_LIST", "CTSRP"): "CTSRP_CONTACT_LIST",
+    ("CTSRP_CONTACT_LIST", "PVA"): "PVA_CONTACT_LIST",
+}
+
+
+def align_with_contract_class(summary, classification, contract_class):
+    """Correct a family that contradicts the contract's class; the classifier's family is kept as
+    `classifier_family` and the decision as `class_check`."""
+    if not contract_class:
+        return
+    summary["contract_class"] = contract_class
+    family = summary.get("family")
+    aligned = FAMILY_FOR_CLASS.get((family, contract_class))
+    if aligned:
+        summary.update(family=aligned, classifier_family=family, class_check="corrected_by_contract_class")
+        classification["family"] = aligned
+        classification["classifier_family"] = family
+    elif family:
+        summary["class_check"] = "no_conflict"
 
 
 def _candidate(match):
@@ -131,7 +191,12 @@ def match_template(parsed, family, classification_method, repository, top_n=3, d
     if repository is None:
         result["status"] = "REPOSITORY_UNAVAILABLE"
         return result
-    family_size = sum(1 for t in repository if t.get("template_type") == family)
+    template_family = TEMPLATE_FAMILY_EQUIVALENTS.get(family, family)
+    result["template_family"] = template_family
+    if template_family != family:
+        result["family_equivalence"] = {"family": family, "templates_of": template_family,
+                                        "basis": EQUIVALENCE_BASIS}
+    family_size = sum(1 for t in repository if t.get("template_type") == template_family)
     if not family_size:
         result["status"] = "NO_FAMILY_TEMPLATES"
         result["note"] = f"The template repository has no {family} model template."
@@ -139,7 +204,8 @@ def match_template(parsed, family, classification_method, repository, top_n=3, d
 
     try:
         with redirect_stdout(io.StringIO()):
-            matches = fingerprint_match(parsed.matching_text, family, top_n=family_size, repository=repository)
+            matches = fingerprint_match(parsed.matching_text, template_family, top_n=family_size,
+                                        repository=repository)
     except Exception as exc:
         result["status"] = f"MATCHER_ERROR: {type(exc).__name__}"
         return result
@@ -161,8 +227,18 @@ def match_template(parsed, family, classification_method, repository, top_n=3, d
 
     top = ranked[0]
     top_score = match_score(top)
+    if top_score < MIN_MATCH_SCORE and family_size > 1:
+        # Every template is dissimilar (e.g. an e-mail vs. the notification forms): near-equal tiny
+        # scores are not a meaningful ranking.
+        result.update(status="LOW_SIMILARITY", note=(
+            f"Best match score {top_score} is below {MIN_MATCH_SCORE}; the document does not resemble any "
+            f"{template_family} model template. Closest templates are shown for reference only."),
+            closest_reference_templates=[_candidate(m) for m in ranked[:top_n]])
+        return result
     second = match_score(ranked[1]) if len(ranked) > 1 else 0.0
     level = confidence_level(classification_method, top_score, second)
+    if template_family != family and level == "high":
+        level = "medium"
     margin = round(top_score - second, 4)
     result.update(
         status="VERIFIED_MATCH" if EXACT_TEMPLATE_IDENTIFICATION_VERIFIED else "UNVERIFIED_CANDIDATE",

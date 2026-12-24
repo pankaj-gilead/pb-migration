@@ -27,7 +27,7 @@ def get_document_text(document_path):
     if extension == ".pdf":
 
         data = read_pdf(document_path)
-        return data["text"]
+        return data  # read_pdf returns the extracted text (str)
 
     elif extension == ".docx":
 
@@ -39,7 +39,7 @@ def get_document_text(document_path):
             + " ".join(data["paragraphs"])
         )
 
-    raise Exception(
+    raise ValueError(
         f"Unsupported type: {extension}"
     )
 
@@ -161,7 +161,7 @@ def explain_match(
     for item in keyword_matches[:30]:
         print("  ✓", item)
 
-    
+
 if __name__ == "__main__":
 
     explain_match(

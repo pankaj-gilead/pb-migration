@@ -17,8 +17,11 @@ venv/
 # Generated pipeline results (may contain confidential extracted metadata)
 pva-data-extraction/output/pipeline_runs/
 pva-data-extraction/output/register_matching/
+pva-data-extraction/output/preflight/
 *.partial.jsonl
 processing_state.json
+# Parsed-text cache for replay runs (confidential extracted text; default location is under pipeline_runs)
+text_cache/
 
 # Document registers (business data, e.g. document_register.xlsx)
 pva-data-extraction/registers/

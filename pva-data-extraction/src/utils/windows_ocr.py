@@ -43,7 +43,7 @@ def recognize_images(png_images, runner=subprocess.run, timeout_per_image=30):
     command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                "-File", str(SCRIPT)]
     try:
-        result = runner(command, input=_encode_batch(png_images), capture_output=True,
+        result = runner(command, input=_encode_batch(png_images), capture_output=True, check=False,
                         timeout=60 + timeout_per_image * len(png_images))
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise OcrError(f"Windows OCR could not run: {type(exc).__name__}") from None
